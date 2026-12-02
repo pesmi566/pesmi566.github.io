@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nächste Abfahrten — Öffentlicher Verkehr Luxemburg</title>
+<meta name="description" content="Bus-, Zug- und Tramabfahrten in Luxemburg. Ohne API-Key, Daten von data.public.lu (GTFS).">
+<meta name="theme-color" content="#d52b1e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bus Abfahrten">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      console.log('SW registered', reg.scope);
+    }).catch((err) => console.log('SW error', err));
+  }
+</script>
+<style>
+  :root{
+    --lux-red:#d52b1e;
+    --lux-blue:#009edb;
+    --lux-bg:#f3f5f9;
+    --card:#ffffff;
+    --surface:#ffffff;
+    --surface-soft:#f8fafc;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#e2e8f0;
+    --shadow:0 20px 25px -5px rgba(0,0,0,0.06),0 8px 10px -6px rgba(0,0,0,0.03);
+    --shadow-sm:0 1px 2px 0 rgba(0,0,0,0.05);
+    --radius:20px;
+    --radius-sm:12px;
+    --transition:all 0.2s ease;
+  }
+  [data-theme="dark"]{
+    --lux-bg:#020617;
+    --card:#0f172a;
+    --surface:#162033;
+    --surface-soft:#1e293b;
+    --text:#f8fafc;
+    --muted:#94a3b8;
+    --border:#334155;
+    --shadow:0 20px 25px -5px rgba(0,0,0,0.4),0 8px 10px -6px rgba(0,0,0,0.3);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--lux-bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background 0.3s,color 0.3s}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  a{color:var(--lux-blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header{
+    background:linear-gradient(135deg,var(--lux-red) 0%,#b02418 100%);
+    color:#fff;padding:24px 20px;box-shadow:0 4px 20px -5px rgba(213,43,30,0.35)
+  }
+  .header-inner{max-width:1200px;margin:0 auto}
+  .top-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+  h1{margin:0 0 4px 0;font-size:1.6rem;letter-spacing:-0.5px;display:flex;align-items:center;gap:10px;font-weight:700}
+  .sub{font-size:0.9rem;opacity:.9;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sub a{color:#bbdefb;font-weight:600}
+  #liveClock{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.15rem;background:rgba(255,255,255,.18);padding:7px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);margin-left:auto;backdrop-filter:blur(4px)}
+  @media(max-width:560px){
+    #liveClock{margin-left:0;margin-top:8px;width:100%;text-align:center}
+    header{padding:18px 16px}
+    h1{font-size:1.35rem}
+    main{padding:20px 12px 70px}
+    .intro{padding:16px;border-radius:16px}
+    .card-header{padding:14px 16px}
+    .card-body{padding:16px}
+  }
+
+  header .actions{display:flex;gap:8px;align-items:center}
+  header .icon-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem}
+  header .icon-btn:hover{background:rgba(255,255,255,.25)}
+
+  main{max-width:1200px;margin:0 auto;padding:28px 20px 80px;width:100%;flex:1}
+
+  .intro{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;margin-bottom:24px;box-shadow:var(--shadow-sm)}
+  .intro p{margin:0 0 12px 0;font-size:0.95rem;color:var(--muted)}
+  .intro .hint{background:#fefce8;border:1px solid #fde047;padding:14px 18px;border-radius:12px;margin-top:12px}
+  .intro .hint b{color:#854d0e}
+  .intro .hint small{color:#713f12;font-size:0.82rem;display:block;margin-top:5px}
+
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--border);margin-bottom:28px;padding-bottom:6px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tab-btn{
+    background:transparent;border:none;padding:10px 16px;border-bottom:3px solid transparent;color:var(--muted);font-weight:600;cursor:pointer;font-size:0.95rem;transition:var(--transition);white-space:nowrap;flex:0 0 auto
+  }
+  .tab-btn:hover{color:var(--text);background:var(--surface-soft)}
+  .tab-btn.active{color:var(--lux-blue);border-bottom-color:var(--lux-blue);background:rgba(0,158,219,0.12)}
+
+  .grid{display:block}
+  .tab-panel{display:none;grid-template-columns:1fr;gap:20px}
+  .tab-panel.active{display:grid}
+  @media(min-width:768px){.tab-panel.active{grid-template-columns:360px minmax(0,1fr)}}
+  @media(min-width:1024px){.tab-panel.active{grid-template-columns:380px minmax(0,1fr)}}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--transition)}
+  .card:hover{box-shadow:var(--shadow)}
+  .card-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card-header h2{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--text)}
+  .card-body{padding:20px 22px}
+
+  label{font-size:0.78rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:block;margin:0 0 8px 0;font-weight:700}
+  input{
+    width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-soft);font-size:0.95rem;color:var(--text);transition:var(--transition)
+  }
+  input:focus{outline:none;border-color:var(--lux-blue);box-shadow:0 0 0 3px rgba(0,158,219,0.12);background:var(--surface)}
+
+  button{
+    border:none;border-radius:var(--radius-sm);padding:11px 18px;font-size:0.95rem;font-weight:600;cursor:pointer;transition:var(--transition);display:inline-flex;align-items:center;gap:7px;justify:center
+  }
+  button:active{transform:scale(.97)}
+  button.primary{background:var(--lux-blue);color:#fff}
+  button.primary:hover{background:#0284c7}
+  button.secondary{background:var(--surface-soft);color:var(--text);border:1px solid var(--border)}
+  button.secondary:hover{background:var(--border)}
+  button.full{width:100%}
+  button.small{padding:7px 12px;font-size:0.85rem}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  button.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+  button.danger:hover{background:#fca5a5}
+  button.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+  button.ghost:hover{background:#f8fafc}
+
+  .source-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:var(--radius-sm);background:var(--surface-soft);border:1px solid var(--border);font-size:0.85rem;color:var(--muted);margin-bottom:16px}
+
+  #stopSearch{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:0.95rem;margin-bottom:16px;background:#f8fafc}
+
+  /* Search collapsed state */
+  .search-collapsed{display:none}
+  .search-expand-btn{display:none;margin-top:16px}
+  .search-collapsed + .search-expand-btn{display:block}
+
+  /* Suggestions */
+  .suggestions-title{font-size:0.78rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);display:block;margin:0 0 10px 0;font-weight:700}
+  .suggestions-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:20px}
+  .suggestion-chip{
+    display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;transition:var(--transition);gap:8px
+  }
+  .suggestion-chip:hover{border-color:var(--lux-blue);box-shadow:0 4px 12px -6px rgba(0,158,219,0.25);transform:translateY(-1px)}
+  .suggestion-chip .chip-name{font-weight:600;font-size:0.9rem;color:var(--text)}
+  .suggestion-chip .chip-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.72rem;background:var(--surface-soft);padding:3px 8px;border-radius:6px;color:var(--muted)}
+  .suggestion-chip .chip-arrow{font-size:0.65rem;color:var(--muted)}
+
+  /* Stops list */
+  .stop-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto}
+  .stop-item{
+    padding:14px 18px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;transition:var(--transition);display:flex;align-items:center;justify-content:space-between;gap:12px
+  }
+  .stop-item:hover{border-color:var(--lux-blue);box-shadow:0 4px 12px -6px rgba(0,158,219,0.25);transform:translateY(-1px)}
+  .stop-item.selected{border-color:var(--lux-red);background:rgba(213,43,30,0.08);box-shadow:0 0 0 3px rgba(213,43,30,0.1)}
+  .stop-info .name{font-weight:700;font-size:0.95rem;color:var(--text)}
+  .stop-info .meta{font-size:0.8rem;color:var(--muted)}
+  .stop-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.75rem;background:var(--surface-soft);padding:3px 8px;border-radius:6px;color:var(--muted)}
+  .stop-dist{font-size:0.78rem;color:var(--muted);font-weight:600}
+
+  /* Departures — flexible, readable layout */
+  .departures{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .dep-item{
+    display:grid;grid-template-columns:minmax(64px,auto) minmax(0,1fr) auto;
+    grid-template-areas:"time line firm" "time dir dir";
+    gap:8px 12px;align-items:start;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);transition:var(--transition);position:relative
+  }
+  .dep-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lux-blue);opacity:0;transition:var(--transition)}
+  .dep-item:hover::before,.dep-item:focus-within::before{opacity:1}
+  .dep-item:hover,.dep-item:focus-within{border-color:var(--lux-blue);box-shadow:0 4px 12px -6px rgba(0,158,219,0.15);background:var(--surface-soft)}
+  @media(max-width:640px){
+    .dep-item{grid-template-columns:62px minmax(0,1fr);grid-template-areas:"time line" "time firm" "dir dir";gap:6px 10px;padding:12px 14px}
+    .dep-item .time{font-size:1.35rem}
+  }
+  .time{grid-area:time;font-size:1.35rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.15}
+  .countdown{font-size:0.78rem;color:var(--muted);font-weight:700;margin-top:2px}
+  .line-badge{font-size:0.8rem;font-weight:800;padding:4px 9px;border-radius:8px;color:#fff;display:inline-block;min-width:26px;text-align:center}
+  .line.bus{background:#16a34a}
+  .line.train{background:#be185d}
+  .line.tram{background:#d97706}
+  .line.unknown{background:#94a3b8}
+
+  /* Line tooltip */
+  .line-hint{position:relative;display:inline-block;cursor:help;border-bottom:1px dotted rgba(255,255,255,.5)}
+  .line-hint::after{
+    content:attr(data-tip);
+    position:absolute;bottom:125%;left:50%;transform:translateX(-50%);
+    background:#0f172a;color:#fff;padding:10px 14px;border-radius:8px;font-size:0.82rem;
+    white-space:normal;width:max-content;max-width:min(280px,calc(100vw - 32px));text-align:left;line-height:1.4;
+    pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:50;
+    box-shadow:0 4px 12px -6px rgba(0,0,0,0.35);
+  }
+  .line-hint::before{
+    content:'';position:absolute;bottom:112%;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:#0f172a;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;z-index:49;
+  }
+  .line-hint:hover::after,.line-hint:hover::before{opacity:1;visibility:visible}
+
+  .line-badge-grp{grid-area:line;display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-width:0}
+  .firm-badge{grid-area:firm;font-size:0.72rem;font-weight:800;padding:3px 10px;border-radius:20px;color:#fff;white-space:normal;text-align:right;justify-self:end;max-width:100%;line-height:1.25;overflow-wrap:anywhere}
+  .firm.rgtr{background:#c2410c}
+  .firm.rgtr-unknown{background:#9ca3af}
+  .firm.tice{background:#0891b2}
+  .firm.avl{background:#059669}
+  .firm.cfl{background:#be185d}
+  .firm.tram{background:#b45309}
+  .firm.default{background:#64748b}
+  .firm.schoolbus{background:#7c3aed;box-shadow:0 0 0 2px #fff}
+  .schoolbus-tag{font-size:0.7rem;font-weight:800;padding:1px 6px;border-radius:4px;background:#7c3aed;color:#fff;margin-left:4px;letter-spacing:0.3px}
+
+  .direction{grid-area:dir;font-size:0.9rem;color:var(--text);font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .direction small{font-weight:400;color:var(--muted);display:block;margin-top:3px}
+  .platform{display:none}
+  .dep-details{grid-column:1/-1;margin-top:6px;padding:10px 12px;border:1px dashed var(--border);border-radius:10px;background:var(--surface-soft);font-size:0.8rem;color:var(--text);line-height:1.5}
+  .dep-details b{color:var(--muted);font-weight:700}
+  .dep-details .detail-line{display:flex;gap:6px;flex-wrap:wrap}
+  .dep-details .detail-line span{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 7px}
+  .delay.plan{background:#eff6ff;color:#3730a3;font-size:0.78rem;font-weight:800;padding:2px 8px;border-radius:10px}
+  .direction-label{font-size:0.7rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.3px;display:block;margin-bottom:2px}
+
+  .empty, .error, .success{
+    padding:24px;border-radius:var(--radius-sm);text-align:center;color:var(--muted)
+  }
+  .empty{background:var(--surface-soft);border:1px dashed var(--border)}
+  .error{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+  .success{background:#f0fdf4;border:1px solid #86efac;color:#166534}
+
+  .muted{color:var(--muted);font-size:0.85rem}
+  .tiny-note{font-size:0.78rem;color:var(--muted);margin-top:4px}
+  footer{margin-top:30px;padding-bottom:40px;font-size:0.8rem;color:var(--muted);text-align:center}
+
+  .keybox{margin-top:16px;padding:16px;border:1px solid #fde047;background:#fefce8;border-radius:12px}
+  .keybox b{color:#854d0e}
+  .keybox small{color:#713f12;font-size:0.82rem;display:block;margin-top:5px}
+
+  details.debug{border-top:1px solid var(--border);margin-top:24px;padding-top:14px}
+  details.debug summary{cursor:pointer;color:var(--muted);font-size:0.85rem;font-weight:600}
+  pre.raw{background:#0f172a;color:#88c4f0;padding:14px 18px;border-radius:10px;font-size:0.78rem;overflow:auto;max-height:300px}
+
+  /* Favorites */
+  .fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .fav-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:var(--transition)
+  }
+  .fav-card:hover{border-color:var(--lux-blue);box-shadow:0 4px 12px -6px rgba(0,158,219,0.25);transform:translateY(-1px)}
+  .fav-card.selected{border-color:var(--lux-red);box-shadow:0 0 0 3px rgba(213,43,30,0.1)}
+  .fav-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .fav-name{font-weight:700;font-size:0.95rem;color:var(--text);line-height:1.3}
+  .fav-remove{background:#fee2e2;color:#991b1b;border:none;border-radius:8px;padding:6px;font-size:0.8rem;cursor:pointer}
+  .fav-remove:hover{background:#fecaca}
+  .fav-next{margin-top:4px;padding-top:10px;border-top:1px solid #f1f5f9}
+  .fav-dep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:0.85rem}
+  .fav-line{font-weight:800;padding:3px 9px;border-radius:6px;color:#fff;min-width:24px;text-align:center;font-size:0.8rem}
+  .fav-line.bus{background:#16a34a}.fav-line.train{background:#be185d}.fav-line.tram{background:#d97706}.fav-line.unknown{background:#64748b}
+  .fav-time{font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+  .fav-dir{font-size:0.78rem;color:var(--muted);flex:1}
+  .fav-op{font-size:0.72rem;color:var(--muted);font-weight:600;background:var(--surface-soft);border:1px solid var(--border);padding:2px 8px;border-radius:20px;max-width:100%;overflow-wrap:anywhere}
+  .fav-detail{font-size:0.72rem;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+  .fav-detail b{color:var(--text)}
+  .fav-empty{text-align:center;padding:48px 20px;color:var(--muted)}
+  .fav-empty b{color:var(--text)}
+  .fav-remind{margin-left:auto;background:var(--surface-soft);border:1px solid var(--border);color:var(--text);font-size:0.72rem;padding:3px 8px;border-radius:10px;cursor:pointer}
+  .fav-remind:hover{background:var(--border)}
+  .fav-remind.active{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}
+
+  /* Linien-Browser */
+  .line-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:540px;overflow-y:auto}
+  .line-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;transition:var(--transition);min-width:0}
+  .line-item:hover{border-color:var(--lux-blue);box-shadow:0 4px 12px -6px rgba(0,158,219,0.25);transform:translateY(-1px)}
+  .line-item.selected{border-color:var(--lux-red);background:rgba(213,43,30,0.07);box-shadow:0 0 0 3px rgba(213,43,30,0.08)}
+  .line-item .line-badge{flex:0 0 auto;min-width:42px}
+  .line-info{flex:1;min-width:0}
+  .line-info .name{font-weight:700;font-size:0.88rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .line-info .meta{font-size:0.72rem;color:var(--muted);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+  .company-badge{
+    flex:0 0 auto;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:0.8rem;letter-spacing:.5px;text-transform:uppercase;
+    background:rgba(0,158,219,0.12);color:var(--lux-blue);border:1px solid rgba(0,158,219,0.32)
+  }
+  .company-item .line-info .name{white-space:normal;overflow-wrap:anywhere}
+  .company-detail-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap}
+  .company-detail-head .company-badge{width:52px;height:52px;border-radius:14px;font-size:1.05rem}
+  .company-detail-head h3{margin:0 0 4px 0;font-size:1.1rem;line-height:1.3;overflow-wrap:anywhere}
+  .company-detail-head .meta{font-size:0.8rem;color:var(--muted);line-height:1.4}
+  .company-line-list{max-height:none}
+  .company-line-list .line-item{cursor:pointer}
+  .map-canvas{width:100%;height:58vh;min-height:360px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#e8edf2;z-index:0}
+  @media(min-width:768px){.map-canvas{height:70vh;min-height:480px}}
+  .map-canvas .leaflet-container{font-family:inherit}
+  .leaflet-popup-content button{margin-top:6px}
+  .line-count{flex:0 0 auto;font-size:0.7rem;color:var(--muted);font-weight:600}
+  .line-detail-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
+  .line-detail-head h3{margin:0 0 3px;font-size:1.15rem;line-height:1.3;color:var(--text)}
+  .line-detail-head .meta{font-size:0.82rem;color:var(--muted);line-height:1.45}
+  .line-detail-head .operator-source{font-size:0.8rem;color:var(--text);line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
+  .line-detail-head .operator-source b{color:var(--muted);font-weight:700}
+  .line-detail-head .operator-source .tiny-note{display:block;margin-top:1px}
+  .trip-operator{font-size:0.72rem;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .line-section-title{font-size:0.78rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;margin:18px 0 8px}
+  .line-direction-field{margin:0 0 4px}
+  select{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-soft);font-size:0.9rem;color:var(--text)}
+  select:focus{outline:none;border-color:var(--lux-blue);box-shadow:0 0 0 3px rgba(0,158,219,0.12)}
+  .trip-list{list-style:none;margin:0;padding:6px;display:flex;flex-direction:column;gap:5px;max-height:290px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft)}
+  .trip-item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:var(--surface);cursor:pointer;transition:var(--transition)}
+  .trip-item:hover{border-color:var(--lux-blue)}
+  .trip-item.selected{border-color:var(--lux-blue);box-shadow:0 0 0 2px rgba(0,158,219,0.12)}
+  .trip-item.past{opacity:.5}
+  .trip-time{font-weight:800;font-variant-numeric:tabular-nums;font-size:0.9rem}
+  .trip-dir{font-size:0.82rem;color:var(--text);min-width:0;overflow-wrap:anywhere}
+  .trip-tag{font-size:0.68rem;font-weight:700;color:var(--muted);background:var(--surface-soft);border:1px solid var(--border);border-radius:6px;padding:1px 5px;white-space:nowrap}
+  .trip-stops{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .trip-stop{display:grid;grid-template-columns:58px 18px minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .trip-stop:last-child{border-bottom:none}
+  .trip-stop .t{font-size:0.82rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+  .trip-stop .dot{width:9px;height:9px;border-radius:50%;background:var(--lux-blue);justify-self:center;position:relative}
+  .trip-stop .s{font-size:0.85rem;color:var(--text);min-width:0;overflow-wrap:anywhere}
+  .trip-stop.first .dot,.trip-stop.last .dot{background:var(--lux-red);box-shadow:0 0 0 3px rgba(213,43,30,0.15)}
+  .trip-stop.first .s,.trip-stop.last .s{font-weight:700}
+  .trip-stop.past{opacity:0.45}
+  .trip-stop .stop-role{font-size:0.68rem;color:var(--muted);font-weight:600;margin-left:6px}
+  @media(max-width:640px){
+    .trip-item{grid-template-columns:50px minmax(0,1fr)}
+    .trip-tag{display:none}
+    .trip-stop{grid-template-columns:50px 14px minmax(0,1fr);padding:7px 10px}
+  }
+
+  /* Filters */
+  .filter-chip-group{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .filter-chip{background:var(--surface-soft);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:20px;font-size:0.85rem;cursor:pointer;transition:var(--transition)}
+  .filter-chip:hover{border-color:var(--lux-blue)}
+  .filter-chip.active{background:var(--lux-blue);color:#fff;border-color:var(--lux-blue)}
+
+  /* Nearby */
+  .nearby-badge{font-size:0.72rem;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:10px;margin-left:6px}
+
+  /* Toast */
+  #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 20px;border-radius:10px;font-size:0.9rem;box-shadow:var(--shadow);opacity:0;transition:opacity .3s;pointer-events:none;z-index:100}
+  #toast.show{opacity:1}
+  .install-banner{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:10px;font-size:0.9rem;box-shadow:var(--shadow);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:100;display:flex;align-items:center;gap:10px}
+  .install-banner.show{opacity:1;pointer-events:auto}
+
+  /* Reminder badge */
+  .remind-set{color:var(--lux-red);font-weight:700}
+
+  /* Keyboard access for tooltips */
+  .line-hint:focus-visible{outline:2px solid var(--lux-blue);outline-offset:2px}
+  .line-hint:focus-visible::after,.line-hint:focus-visible::before{opacity:1;visibility:visible}
+
+  /* Demo / schedule status */
+  .demo-banner{
+    display:flex;gap:8px;align-items:flex-start;padding:10px 12px;margin:0 0 12px;
+    border:1px solid #fde047;border-radius:10px;background:#fefce8;color:#713f12;font-size:0.8rem;line-height:1.45
+  }
+  .demo-banner[hidden]{display:none}
+  .demo-banner b{color:#854d0e}
+  .tomorrow-tag{font-size:0.7rem;background:#dbeafe;color:#1e40af;padding:1px 6px;border-radius:6px;margin-left:5px;font-weight:700}
+  [data-theme="dark"] .demo-banner{background:#3b2f0b;border-color:#a16207;color:#fde68a}
+  [data-theme="dark"] .demo-banner b{color:#fcd34d}
+  [data-theme="dark"] .intro .hint,[data-theme="dark"] .keybox{background:#3b2f0b;border-color:#a16207}
+  [data-theme="dark"] .intro .hint b,[data-theme="dark"] .keybox b{color:#fcd34d}
+  [data-theme="dark"] .intro .hint small,[data-theme="dark"] .keybox small{color:#fde68a}
+  [data-theme="dark"] .fav-next{border-top-color:var(--border)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="top-bar">
+      <h1>🚌 Nächste Abfahrten</h1>
+      <div class="actions">
+        <button class="icon-btn" id="btnTheme" title="Dunkelmodus">🌙</button>
+        <button class="icon-btn" id="btnRefresh" title="Aktualisieren">🔄</button>
+        <button class="icon-btn" id="btnShare" title="Teilen">🔗</button>
+      </div>
+      <div id="liveClock">--:--:--</div>
+    </div>
+    <div class="sub">
+      <span>Öffentlicher Verkehr Luxemburg</span>
+      <span>&middot;</span>
+      <a href="https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/" target="_blank" rel="noopener">Daten: data.public.lu</a>
+    </div>
+  </div>
+</header>
+
+<div id="installBanner" class="install-banner">
+  <span>Als App installieren?</span>
+  <button id="btnInstall" class="primary small">Installieren</button>
+  <button id="btnInstallDismiss" class="ghost small">✕</button>
+</div>
+
+<main>
+
+  <div id="toast"></div>
+
+  <section class="intro">
+    <p><b>Haltestelle suchen</b> · <b>Favoriten speichern</b> · <b>Linien &amp; Unternehmen erkunden</b> · <b>Haltestellen auf der Karte finden</b> · <b>nächste Abfahrten sehen</b></p></section>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" id="tabHomeBtn" data-tab="home">🏠 Startseite</button>
+    <button type="button" class="tab-btn" id="tabSearchBtn" data-tab="search">🔍 Suche</button>
+    <button type="button" class="tab-btn" id="tabLinesBtn" data-tab="lines">🚌 Linien</button>
+    <button type="button" class="tab-btn" id="tabCompaniesBtn" data-tab="companies">🏢 Unternehmen</button>
+    <button type="button" class="tab-btn" id="tabMapBtn" data-tab="map">🗺️ Karte</button>
+  </div>
+
+  <div class="grid">
+    <!-- STARTSEITE -->
+    <section id="tab-home" class="tab-panel active">
+      <aside class="card">
+        <div class="card-header"><h2>⭐ Deine Favoriten</h2></div>
+        <div class="card-body">
+          <p class="muted" style="margin:0 0 12px 0">Hier erscheinen deine gespeicherten Haltestellen mit der nächsten Abfahrt.</p>
+          <div id="favGrid" class="fav-grid">
+            <div class="fav-empty" id="favEmpty">
+              <b>Noch keine Favoriten</b><br>
+              <span class="tiny-note">Suche eine Haltestelle und speichere sie mit ⭐.</span>
+            </div>
+          </div>
+          <button type="button" id="btnAddFavSearch" class="secondary full" style="margin-top:12px">+ Haltestelle zu Favoriten hinzufügen</button>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-header"><h2 id="homeDepTitle">Nächste Abfahrten</h2></div>
+        <div class="card-body">
+          <div class="field" style="margin-top:8px;margin-bottom:8px">
+            <label>Linien filtern</label>
+            <input type="text" id="homeDepFilter" placeholder="z. B. 4, CFL, Tram …">
+          </div>
+          <div id="homeDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
+          <div id="homeDepEmpty" class="empty">Wähle eine Haltestelle aus den Favoriten oder suche eine Haltestelle.</div>
+          <ul id="homeDepartures" class="departures" style="display:none"></ul>
+          <div id="homeDepError" class="error" style="display:none;margin-top:10px"></div>
+          <div id="homeDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- SUCHE -->
+    <section id="tab-search" class="tab-panel">
+      <aside id="searchAside" class="card">
+        <div class="card-header"><h2>🔍 Haltestelle suchen</h2></div>
+        <div class="card-body">
+          <div class="source-chip badge gtfs" id="sourceChip">🟡 Fahrplandaten werden geladen …</div>
+
+          <div class="filter-chip-group">
+            <button class="filter-chip active" data-filter="all">Alle</button>
+            <button class="filter-chip" data-filter="bus">🚌 Bus</button>
+            <button class="filter-chip" data-filter="train">🚆 Zug</button>
+            <button class="filter-chip" data-filter="tram">🚊 Tram</button>
+            <button class="filter-chip" data-filter="schoolbus">🏫 Schulbus</button>
+          </div>
+
+          <div class="field">
+            <label>Haltestelle suchen oder auswählen</label>
+            <input type="text" id="stopSearch" placeholder="z. B. Gare, Kirchberg, Kayl, Tétange …">
+            <span class="suggestions-title" id="suggestionsTitle">Vorschläge / Beispiele</span>
+            <div id="suggestionsGrid" class="suggestions-grid"></div>
+          </div>
+          <div class="field" style="margin-top:10px">
+            <button type="button" id="btnNearby" class="secondary full" style="margin-bottom:8px">📍 Nahegelegene Haltestellen</button>
+            <label>Alle Suchergebnisse</label>
+            <ul id="stopList" class="stop-list"></ul>
+          </div>
+          <div id="stopEmpty" class="empty" style="display:none;margin-top:14px">Keine Haltestellen gefunden.</div>
+          <div class="keybox">
+            <b>🚌 Firmen &amp; Schulbusse</b><br>
+            Das konkrete Busunternehmen je RGTR-Fahrt stammt aus den offiziellen NeTEx-Daten der ATP.<br>
+            Schulbusse erkennen wir an Präfixen wie <b>S</b>, <b>SC</b>, <b>Schul</b>.<br>
+            <small>Details stehen direkt in jeder Abfahrt unter „Linie &amp; Firma“.</small>
+          </div>
+        </div>
+      </aside>
+      <button type="button" id="btnExpandSearch" class="search-expand-btn secondary full">🔍 Neu suchen</button>
+
+      <section class="card">
+        <div class="card-header"><h2 id="searchDepTitle">Abfahrten</h2></div>
+        <div class="card-body">
+          <div class="field" style="margin-top:8px;margin-bottom:8px">
+            <label>Linien filtern</label>
+            <input type="text" id="searchDepFilter" placeholder="z. B. 4, CFL, Tram …">
+          </div>
+          <div id="searchDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
+          <div id="searchDepEmpty" class="empty">Wähle eine Haltestelle aus der Liste.</div>
+          <ul id="searchDepartures" class="departures" style="display:none"></ul>
+          <div id="searchDepError" class="error" style="display:none;margin-top:10px"></div>
+          <div id="searchDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- LINIEN -->
+    <section id="tab-lines" class="tab-panel">
+      <aside class="card">
+        <div class="card-header"><h2>🚌 Linien</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label>Linie suchen</label>
+            <input type="text" id="lineSearch" placeholder="z. B. 16, RE, T1, CN8 …">
+          </div>
+          <div class="filter-chip-group" id="lineModeFilter">
+            <button class="filter-chip active" data-line-mode="all">Alle</button>
+            <button class="filter-chip" data-line-mode="bus">🚌 Bus</button>
+            <button class="filter-chip" data-line-mode="train">🚆 Zug</button>
+            <button class="filter-chip" data-line-mode="tram">🚊 Tram</button>
+          </div>
+          <ul id="lineList" class="line-list"></ul>
+          <div id="lineEmpty" class="empty" style="display:none">Keine Linien gefunden.</div>
+          <div class="tiny-note" id="lineStatus" style="margin-top:10px">Linien werden geladen …</div>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-header"><h2 id="lineDetailTitle">Linienverlauf</h2></div>
+        <div class="card-body">
+          <div id="lineDetailEmpty" class="empty">Wähle links eine Linie aus, um Richtung, Fahrten und Haltestellen zu sehen.</div>
+          <div id="lineDetail" style="display:none">
+            <div id="lineDetailHead" class="line-detail-head"></div>
+            <div class="field line-direction-field">
+              <label for="lineDirectionSelect">Richtung</label>
+              <select id="lineDirectionSelect"></select>
+            </div>
+            <div class="line-section-title">Nächste Fahrten</div>
+            <ul id="lineTripList" class="trip-list"></ul>
+            <div class="line-section-title" id="lineStopsTitle">Haltestellen &amp; Zeiten</div>
+            <ol id="lineStopList" class="trip-stops"></ol>
+            <div id="lineDetailNote" class="tiny-note" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="localInfoCard">
+        <div class="card-header"><h2>🚐 Bedarfsorientierte Busse</h2></div>
+        <div class="card-body">
+          <p class="tiny-note" style="margin-top:0">Diese Kleinbusse fahren auf Anfrage oder nach lokalem Fahrplan. Sie sind nicht in den nationalen GTFS-Fahrplandaten enthalten; die festen lokalen Linien oben sind bereits eingeblendet.</p>
+          <ul id="localInfoList" class="line-list"></ul>
+        </div>
+      </section>
+    </section>
+
+    <!-- UNTERNEHMEN -->
+    <section id="tab-companies" class="tab-panel">
+      <aside class="card">
+        <div class="card-header"><h2>🏢 Busunternehmen</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label>Unternehmen oder Linie suchen</label>
+            <input type="text" id="companySearch" placeholder="z. B. Weber, Clement, AVL, 232 …">
+          </div>
+          <ul id="companyList" class="line-list company-list"></ul>
+          <div id="companyEmpty" class="empty" style="display:none">Keine Unternehmen gefunden.</div>
+          <div class="tiny-note" id="companyStatus" style="margin-top:10px">Unternehmen werden geladen …</div>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-header"><h2 id="companyDetailTitle">Unternehmen</h2></div>
+        <div class="card-body">
+          <div id="companyDetailEmpty" class="empty">Wähle links ein Busunternehmen aus, um dessen Linien zu sehen.</div>
+          <div id="companyDetail" style="display:none">
+            <div id="companyDetailHead" class="company-detail-head"></div>
+            <div class="line-section-title">Linien dieses Unternehmens</div>
+            <ul id="companyLineList" class="line-list company-line-list"></ul>
+            <div id="companyDetailNote" class="tiny-note" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- KARTE -->
+    <section id="tab-map" class="tab-panel">
+      <aside class="card">
+        <div class="card-header"><h2>🗺️ Haltestellen finden</h2></div>
+        <div class="card-body">
+          <div class="field">
+            <label for="mapStopSearch">Haltestelle suchen</label>
+            <input type="text" id="mapStopSearch" placeholder="Name oder Haltestellen-ID …">
+          </div>
+          <button type="button" id="mapBtnNearby" class="ghost small full">📍 In der Nähe suchen</button>
+          <ul id="mapStopList" class="stop-list" style="margin-top:14px"></ul>
+          <div id="mapStopEmpty" class="empty" style="display:none">Keine Haltestellen gefunden.</div>
+          <div class="field" style="margin-top:18px">
+            <label for="mapLineSelect">Linienroute auf der Karte</label>
+            <select id="mapLineSelect"><option value="">Keine Route</option></select>
+          </div>
+          <div class="tiny-note" id="mapStatus" style="margin-top:10px">Karte wird vorbereitet …</div>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Luxemburg · Haltestellenkarte</h2>
+          <button type="button" id="mapResetBtn" class="ghost small">Ganze Karte</button>
+        </div>
+        <div class="card-body">
+          <div id="map" class="map-canvas"></div>
+          <div id="mapError" class="error" style="display:none;margin-top:10px"></div>
+          <div class="tiny-note" style="margin-top:10px">
+            Karte: OpenStreetMap-Mitwirkende · Haltestellen aus den GTFS-Fahrplandaten. Keine Live-Positionen.
+          </div>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <footer>
+    Grundlage: Öffentliche GTFS-Fahrplandaten von <a href="https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/" target="_blank" rel="noopener">data.public.lu</a> (CC0).<br>
+    Busunternehmen: <a href="https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-netex/" target="_blank" rel="noopener">NeTEx-Daten der ATP</a> (Stand 25.11.2026).<br>
+    Verwaltung: Administration des transports publics, Luxemburg. Favoriten werden lokal im Browser gespeichert.
+  </footer>
+</main>
+
+<script>
+(function(){
+  /* ---------- Konfiguration ---------- */
+  const GTFS_API = 'https://data.public.lu/api/1/datasets/horaires-et-arrets-des-transport-publics-gtfs/';
+  const GTFS_ZIP_FALLBACK = 'https://download.data.public.lu/resources/horaires-et-arrets-des-transport-publics-gtfs/20261126-054921/gtfs-20261125-20261231.zip';
+  const TIME_ZONE = 'Europe/Luxembourg';
+  const GTFS_CACHE_KEY = 'luxbus_gtfs_meta';
+
+  const POPULAR_NAMES = [
+    'Luxembourg, Gare Centrale',
+    'Luxembourg, Hamilius (Bus)',
+    'Kirchberg, Philharmonie / Mudam (Tram)',
+    'Esch-sur-Alzette, Gare',
+    'Ettelbruck, Gare',
+    'Differdange, Gare',
+    'Kayl, Post',
+    'Tétange, Kiirfecht'
+  ];
+
+  /* ---------- Eingebaute Fallback-Daten (offline) ---------- */
+  const STOPS = [
+    {id: '200426002', name: 'Luxembourg, Gare Centrale', lat: 49.6108, lon: 6.1313},
+    {id: '200426003', name: 'Luxembourg, Gare Routière', lat: 49.6112, lon: 6.1309},
+    {id: '200426010', name: 'Luxembourg, Hamilius', lat: 49.6116, lon: 6.1319},
+    {id: '200426015', name: 'Luxembourg, Kirchberg, Court de Justice', lat: 49.6171, lon: 6.1512},
+    {id: '200426020', name: 'Luxembourg, Kirchberg, Philharmonie', lat: 49.6195, lon: 6.1556},
+    {id: '200426025', name: 'Luxembourg, Limpertsberg, Place de Paris', lat: 49.6180, lon: 6.1230},
+    {id: '200426030', name: 'Luxembourg, Gare, Rue de Strasbourg', lat: 49.6105, lon: 6.1325},
+    {id: '200430001', name: 'Esch-sur-Alzette, Gare', lat: 49.4975, lon: 6.0021},
+    {id: '200430002', name: 'Esch-sur-Alzette, Centre', lat: 49.4968, lon: 6.0055},
+    {id: '200435001', name: 'Differdange, Gare', lat: 49.5242, lon: 5.8966},
+    {id: '200440001', name: 'Ettelbruck, Gare', lat: 49.8483, lon: 6.1056},
+    {id: '200445001', name: 'Diekirch, Gare', lat: 49.8708, lon: 6.1600},
+    {id: '200450001', name: 'Wiltz, Gare', lat: 49.9636, lon: 5.9378},
+    {id: '200455001', name: 'Grevenmacher, Gare', lat: 49.6878, lon: 6.4386},
+    {id: '200460001', name: 'Remich, Gare', lat: 49.5169, lon: 6.3461},
+    {id: '200465001', name: 'Vianden, Gare', lat: 49.9336, lon: 6.2036},
+    {id: '200470001', name: 'Echternach, Gare', lat: 49.8125, lon: 6.4125},
+    {id: '200475001', name: 'Clervaux, Gare', lat: 49.9453, lon: 6.0453},
+    {id: '200480001', name: 'Redange, Gare', lat: 49.6453, lon: 5.9053},
+    {id: '200485001', name: 'Mersch, Gare', lat: 49.7536, lon: 6.1028},
+    {id: '200430010', name: 'Kayl, Centre', lat: 49.4856, lon: 6.0456},
+    {id: '200430011', name: 'Kayl, Gare', lat: 49.4842, lon: 6.0472},
+    {id: '200430012', name: 'Tétange, Centre', lat: 49.4786, lon: 6.0586},
+    {id: '200430013', name: 'Tétange, Gare', lat: 49.4772, lon: 6.0612},
+  ];
+
+  const AGENCY_MAP = {
+    'AVL': 'Autobus-Verein der Stadt Luxemburg',
+    'CFL': 'Chemins de Fer Luxembourgeois',
+    'RGTR': 'Régime Général des Transports Routiers',
+    'TRAM': 'Tram de Luxembourg',
+    'default': 'Öffentlicher Verkehr Luxemburg'
+  };
+
+  /* ---------- RGTR-Subunternehmer: exakte Zuordnung aus NeTEx (ATP), Stand 25.11.2026 ----------
+     Quelle: data.public.lu, "Horaires et arrêts des transports publics (NeTEx)".
+     Kompakt gespeichert: Standardbetreiber je Linie + Ausnahmen je Fahrt (Fremdunternehmer). */
+  const RGTR_OPERATOR_NAMES = ["Autobus STEPHANY (Troivierges)", "Autocars Emile FRISCH (Bettembourg)", "AutocarsMEYERS (Flébour)", "Demy Schandler (Keispelt)", "Demy Schandler (Steinfort (B))", "Demy Schandler (Strassen)", "Demy Schandler - Rapide des Ardennes (Perlé)", "Demy Schandler - Voy.Schmit (Keispelt)", "Demy Schandler - Voy.Schmit (Schieren)", "DemyS Schandler - Voy.KOOB (Perlé)", "Groupe Vandivinit - Vandivinit (Ellange)", "Groupe Weber - Voyages Unsen (Eschette)", "Mosea Ellange", "Mosea Metzange", "Sales - Bartholmé (Hosingen)", "Sales - Frisch Rambrouch (Koetschette)", "Sales - Huberty (Aubange)", "Sales - Lentz (Bascharage)", "Sales - Lentz (Esch-sur-Alzette)", "Sales - Lentz (Kirchberg)", "Sales - Lentz (Mersch)", "Sales - Lentz (Troisvierges)", "Sales - Ross Troine (Allerborn)", "Société nationale des chemins de fer luxembourgeois", "Voyages Erny WEWER (Eschweiler)", "Voyages Josy Clement SA (Junglinster)", "Weber - Autocars Zenners (Remerschen)", "Weber - Pletschette (Bettembourg)", "Weber - Simon Tours (Esch-sur-Alzette)", "Weber - Simon Tours (Pétange)", "Weber - Voyages Ecker (Bissen)", "Weber - Voyages Ecker (Steinsel)", "Weber - Voyages Emile Weber (Canach)", "Weber - Voyages Emile Weber (Perl)", "Weber - Voyages Emile Weber (Trier)", "Weber Mobility N- Simon D (Fischbach)", "Weber Mobility N. - Bollig (Echternach)", "Weber Mobility N. - Bollig (Fridhaff)", "Weber Mobility N. - Simon D (Ingeldorf/Diekirch)", "Weber Mobility N. - Simon D (Weidingen/Wiltz)", "Weber Mobility N. - Wagener (Mertzig)", "Weber Mobility N.(Escweiler)"];
+  const RGTR_OP_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  /* Lokale Stadt- und Gemeindebusse: HAFAS/Scotty (ATP) und Gemeindefahrpläne,
+     Stand Dezember 2026. Feste Linien werden in die GTFS-Strukturen gemergt. */
+  const LOCAL_BUS_DATA = {"source":"HAFAS/Scotty (ATP) & lokale Gemeindefahrpläne, Stand Dezember 2026","agencies":["Citybus Echternach","Citybus Esch","Citybus Ettelbruck","Citybus Mertert-Wasserbillig","Citybus Nidderaanwen","Citybus Wiltz","Citynavette Echternach","Dudbus"],"stops":{"Aéroport Luxembourg/Findel":{"lat":49.634856,"lon":6.215605},"Dudelange, A Bëlleg":{"lat":49.492558,"lon":6.084476},"Dudelange, An der Soibelkaul":{"lat":49.495197,"lon":6.0852},"Dudelange, Belair":{"lat":49.478512,"lon":6.093214},"Dudelange, Casino":{"lat":49.472133,"lon":6.083546},"Dudelange, Centre Culturel / CNA":{"lat":49.474094,"lon":6.083978},"Dudelange, Commerce":{"lat":49.47881,"lon":6.086093},"Dudelange, Fohrmann":{"lat":49.477284,"lon":6.083378},"Dudelange, Gaffelt":{"lat":49.481732,"lon":6.080158},"Dudelange, Gare":{"lat":49.482676,"lon":6.083205},"Dudelange, Gemeng":{"lat":49.478134,"lon":6.084448},"Dudelange, Greisendall":{"lat":49.463196,"lon":6.081955},"Dudelange, Kräizbierg":{"lat":49.478978,"lon":6.099191},"Dudelange, L.N.B. Annexe Alliance":{"lat":49.472218,"lon":6.073637},"Dudelange, Niddeschgaass":{"lat":49.480224,"lon":6.085149},"Dudelange, Nuddelsfabrik":{"lat":49.485439,"lon":6.081989},"Dudelange, Route de Burange":{"lat":49.486489,"lon":6.084951},"Dudelange, Route de Luxembourg":{"lat":49.489063,"lon":6.082614},"Dudelange, Rue Antoine Zinnen":{"lat":49.478525,"lon":6.088111},"Dudelange, Rue Grand-Duc Adolphe":{"lat":49.470836,"lon":6.084096},"Dudelange, Rue Jean Simon":{"lat":49.48968,"lon":6.083234},"Dudelange, Rue Marcel Schmit":{"lat":49.488871,"lon":6.085544},"Dudelange, Rue Nic Biever":{"lat":49.484386,"lon":6.096755},"Dudelange, Rue Ribeschpont":{"lat":49.493006,"lon":6.084444},"Dudelange, Rue de la Fontaine":{"lat":49.479802,"lon":6.080976},"Dudelange, Rue de la Rivière":{"lat":49.476443,"lon":6.084438},"Dudelange, Rue de la Vallée":{"lat":49.482686,"lon":6.080021},"Dudelange, Rue des Bobineurs":{"lat":49.495291,"lon":6.075509},"Dudelange, Rue des Lamineurs":{"lat":49.496067,"lon":6.081727},"Dudelange, Rue des Modeleurs":{"lat":49.494826,"lon":6.081346},"Dudelange, Rue des Mouleurs":{"lat":49.495168,"lon":6.077298},"Dudelange, Schlakemillen":{"lat":49.465336,"lon":6.081622},"Dudelange, Schmelz":{"lat":49.468497,"lon":6.08202},"Dudelange, Schoul Ribeschpont":{"lat":49.493223,"lon":6.081759},"Dudelange, Skatepark P+R":{"lat":49.470623,"lon":6.079638},"Dudelange, Spidol":{"lat":49.470677,"lon":6.087792},"Dudelange, Square Mayrisch":{"lat":49.482403,"lon":6.085576},"Dudelange, Waldschoul":{"lat":49.483576,"lon":6.102484},"Echternach, Belle Vue":{"lat":49.810736,"lon":6.415876},"Echternach, Centre Ville":{"lat":49.811806,"lon":6.418945},"Echternach, Centre de secours":{"lat":49.808285,"lon":6.411135},"Echternach, Charly's Halt":{"lat":49.810378,"lon":6.415635},"Echternach, Ermesinde":{"lat":49.815245,"lon":6.416112},"Echternach, Gare Centre":{"lat":49.81023,"lon":6.417321},"Echternach, Lycée":{"lat":49.813104,"lon":6.424668},"Echternach, Manertchen":{"lat":49.799318,"lon":6.453078},"Echternach, Morgenstern":{"lat":49.810055,"lon":6.42488},"Echternach, Nonnenmillen-Lac":{"lat":49.805883,"lon":6.405802},"Echternach, Ste Croix":{"lat":49.808712,"lon":6.42997},"Ernster, Duerfplaz":{"lat":49.679511,"lon":6.248175},"Ernster, Engelshaff":{"lat":49.673924,"lon":6.244028},"Erpeldange (Wiltz), Erpeldange":{"lat":49.977332,"lon":5.946857},"Esch-sur-Alzette, Barbourg":{"lat":49.486381,"lon":5.97291},"Esch-sur-Alzette, Conservatoire de musique":{"lat":49.489599,"lon":5.975606},"Esch-sur-Alzette, Gare routière":{"lat":49.494813,"lon":5.986205},"Esch-sur-Alzette, Grand-rue":{"lat":49.496882,"lon":5.98282},"Esch-sur-Alzette, Hiehl":{"lat":49.484862,"lon":5.977782},"Esch-sur-Alzette, Kazebierg":{"lat":49.480107,"lon":5.97797},"Esch-sur-Alzette, Passerelle Gaalgebierg":{"lat":49.492754,"lon":5.983566},"Esch-sur-Alzette, Place Pierre Ponath":{"lat":49.47741,"lon":5.9794},"Esch-sur-Alzette, Place de Stalingrad":{"lat":49.49537,"lon":5.972105},"Esch-sur-Alzette, Place de l'Hôtel de Ville":{"lat":49.496257,"lon":5.985334},"Esch-sur-Alzette, Rue Renaudin":{"lat":49.488026,"lon":5.976865},"Esch-sur-Alzette, Rue Victor Hugo":{"lat":49.496792,"lon":5.976785},"Esch-sur-Alzette, Rue d'Audun":{"lat":49.489276,"lon":5.977602},"Esch-sur-Alzette, Rue des Mines":{"lat":49.485527,"lon":5.975939},"Esch-sur-Alzette, Rue du X Septembre":{"lat":49.493528,"lon":5.979391},"Esch-sur-Alzette, Terres Rouges":{"lat":49.49154,"lon":5.974498},"Esch-sur-Alzette, Waeschbour":{"lat":49.48764,"lon":5.978195},"Ettelbruck, Apdikt Petry":{"lat":49.845984,"lon":6.098552},"Ettelbruck, CNFPC":{"lat":49.839627,"lon":6.094728},"Ettelbruck, Camping":{"lat":49.845869,"lon":6.081985},"Ettelbruck, Cité Thill":{"lat":49.840143,"lon":6.098066},"Ettelbruck, Ecole Primaire":{"lat":49.845865,"lon":6.099038},"Ettelbruck, Gare routière":{"lat":49.847235,"lon":6.106127},"Ettelbruck, Hall Deich":{"lat":49.844503,"lon":6.094911},"Ettelbruck, Hall Omnisports":{"lat":49.841062,"lon":6.093312},"Ettelbruck, Place du Marché":{"lat":49.845892,"lon":6.096419},"Ettelbruck, Rond Point":{"lat":49.843609,"lon":6.098714},"Ettelbruck, Rue de Bastogne":{"lat":49.847118,"lon":6.094102},"Ettelbruck, Rue du Camping 53":{"lat":49.846966,"lon":6.08718},"Ettelbruck, Rue du Deich (CHNP)":{"lat":49.843808,"lon":6.096379},"Ettelbruck, Um Boeschel":{"lat":49.846085,"lon":6.093617},"Ettelbruck, rue Eugène Simon":{"lat":49.844449,"lon":6.086983},"Ettelbruck, rue M. Rodange":{"lat":49.850588,"lon":6.079865},"Ettelbruck, rue M. Rodange 39":{"lat":49.850919,"lon":6.076826},"Ettelbruck, rue Pierre Kraus":{"lat":49.845078,"lon":6.089023},"Hostert (Niederanven), Betzberg":{"lat":49.652616,"lon":6.239389},"Hostert (Niederanven), Binnewee":{"lat":49.654507,"lon":6.236271},"Hostert (Niederanven), Charlys Gare":{"lat":49.658412,"lon":6.231694},"Hostert (Niederanven), Kierfecht":{"lat":49.655463,"lon":6.232788},"Hostert (Niederanven), Stade Jos Becker":{"lat":49.658546,"lon":6.228043},"Mertert, Copal":{"lat":49.707038,"lon":6.486547},"Mertert, Gare":{"lat":49.703198,"lon":6.478889},"Mertert, Parc":{"lat":49.702632,"lon":6.477074},"Mertert, route Nationale":{"lat":49.703826,"lon":6.477942},"Niederanven, Jacques Lamort":{"lat":49.643034,"lon":6.263843},"Niederanven, Laach":{"lat":49.651511,"lon":6.254754},"Niederanven, Minsbecherstrooss":{"lat":49.651216,"lon":6.256847},"Niederanven, Op de Wolleken":{"lat":49.655482,"lon":6.250692},"Niederanven, Routscheed":{"lat":49.650462,"lon":6.252141},"Oberanven, Fielsenhaus":{"lat":49.657562,"lon":6.243908},"Oberanven, Routstrach":{"lat":49.658136,"lon":6.248494},"Oberanven, Rue Schetzel":{"lat":49.659332,"lon":6.239529},"Oberanven, rue d'Ernster":{"lat":49.661676,"lon":6.239377},"Rameldange, Beiebierg":{"lat":49.669524,"lon":6.234058},"Rameldange, Beim Bësch":{"lat":49.665886,"lon":6.230134},"Rameldange, Bounert":{"lat":49.664126,"lon":6.239018},"Rameldange, Rëtsch":{"lat":49.665648,"lon":6.242177},"Senningen, Duerfplaz":{"lat":49.645941,"lon":6.238916},"Senningen, Kierch":{"lat":49.649746,"lon":6.247275},"Senningen, Um Kiem":{"lat":49.649104,"lon":6.243011},"Senningerberg, Breedewues":{"lat":49.655126,"lon":6.224556},"Senningerberg, Charlys Statioun":{"lat":49.649996,"lon":6.226089},"Senningerberg, Héienhaff P+R":{"lat":49.641606,"lon":6.218337},"Senningerberg, Laangschib":{"lat":49.64442,"lon":6.220892},"Senningerberg, Mënsterbësch":{"lat":49.645584,"lon":6.224788},"Senningerberg, Rue du Golf":{"lat":49.645095,"lon":6.221297},"Wasserbillig, Centre":{"lat":49.715475,"lon":6.500786},"Wasserbillig, Gare":{"lat":49.712952,"lon":6.499305},"Wasserbillig, Marais":{"lat":49.71135,"lon":6.494077},"Wasserbillig, Pont de Langsur":{"lat":49.726559,"lon":6.495902},"Weidingen, Erpeldangerstrooss":{"lat":49.976547,"lon":5.942524},"Wiltz, Aneschbaach":{"lat":49.968282,"lon":5.92189},"Wiltz, Belle Vue":{"lat":49.963394,"lon":5.937738},"Wiltz, Brandbau":{"lat":49.962495,"lon":5.934671},"Wiltz, Clinique":{"lat":49.965098,"lon":5.93445},"Wiltz, Dekanatskierch":{"lat":49.969012,"lon":5.931397},"Wiltz, Gare routière":{"lat":49.966307,"lon":5.927121},"Wiltz, Huuschtewee":{"lat":49.963654,"lon":5.929521},"Wiltz, Huuschtewee/Parking":{"lat":49.962662,"lon":5.926377},"Wiltz, Kapellestrooss":{"lat":49.969048,"lon":5.9376},"Wiltz, Kautebaacherstrooss":{"lat":49.966727,"lon":5.933482},"Wiltz, Lann":{"lat":49.968092,"lon":5.930647},"Wiltz, Pompjeesbau":{"lat":49.965008,"lon":5.925976},"Wiltz, Schwemm":{"lat":49.96254,"lon":5.921782},"Wiltz, Wéinebeerig":{"lat":49.969434,"lon":5.936155},"Wiltz, om Äisknippchen":{"lat":49.971637,"lon":5.937159}},"lines":[{"id":"DU8","short":"DU8","agency":"Dudbus","name":"Dudbus DU8","long":"Greisendall – Spidol – Gare – Soibelkaul – Gemeng","patterns":[{"stops":["Dudelange, Greisendall","Dudelange, Schlakemillen","Dudelange, Schmelz","Dudelange, Rue Grand-Duc Adolphe","Dudelange, Spidol","Dudelange, Casino","Dudelange, Centre Culturel / CNA","Dudelange, Rue de la Rivière","Dudelange, Commerce","Dudelange, Square Mayrisch","Dudelange, Gare","Dudelange, Nuddelsfabrik","Dudelange, Route de Luxembourg","Dudelange, A Bëlleg","Dudelange, An der Soibelkaul","Dudelange, Rue des Lamineurs","Dudelange, Rue des Bobineurs","Dudelange, Rue des Mouleurs","Dudelange, Rue des Modeleurs","Dudelange, Schoul Ribeschpont","Dudelange, Rue Ribeschpont","Dudelange, Rue Jean Simon","Dudelange, Rue Marcel Schmit","Dudelange, Route de Burange","Dudelange, Gare","Dudelange, Niddeschgaass","Dudelange, Gemeng","Dudelange, Fohrmann","Dudelange, Rue de la Rivière","Dudelange, Centre Culturel / CNA","Dudelange, Casino","Dudelange, Spidol","Dudelange, Rue Grand-Duc Adolphe","Dudelange, Schmelz","Dudelange, Schlakemillen","Dudelange, Greisendall"],"offsets":[0,0,60,120,240,360,420,480,540,660,720,780,840,900,1020,1080,1200,1260,1320,1380,1440,1500,1560,1620,1680,1740,1800,1860,1920,1980,2040,2100,2160,2220,2280,2340],"trips":[{"days":"1111110","start":"06:01"},{"days":"1111110","start":"06:31"},{"days":"1111110","start":"07:01"},{"days":"1111110","start":"07:31"},{"days":"1111111","start":"08:01"},{"days":"1111110","start":"08:31"},{"days":"1111111","start":"09:01"},{"days":"1111110","start":"09:31"},{"days":"1111111","start":"10:01"},{"days":"1111110","start":"10:31"},{"days":"1111111","start":"11:01"},{"days":"1111110","start":"11:31"},{"days":"1111111","start":"12:01"},{"days":"1111110","start":"12:31"},{"days":"1111111","start":"13:01"},{"days":"1111110","start":"13:31"},{"days":"1111111","start":"14:01"},{"days":"1111110","start":"14:31"},{"days":"1111111","start":"15:01"},{"days":"1111110","start":"15:31"},{"days":"1111111","start":"16:01"},{"days":"1111110","start":"16:31"},{"days":"1111111","start":"17:01"},{"days":"1111110","start":"17:31"},{"days":"1111111","start":"18:01"},{"days":"1111110","start":"18:31"},{"days":"1111111","start":"19:01"},{"days":"1111110","start":"19:31"},{"days":"1111111","start":"20:01"},{"days":"0111111","start":"23:31"}]}]},{"id":"DU9","short":"DU9","agency":"Dudbus","name":"Dudbus DU9","long":"Skatepark P&R – Italien – Gare – Gemeng – Biereng","patterns":[{"stops":["Dudelange, Gemeng","Dudelange, Fohrmann","Dudelange, Commerce","Dudelange, Square Mayrisch","Dudelange, Gare","Dudelange, Rue de la Vallée","Dudelange, Gaffelt","Dudelange, Rue de la Fontaine","Dudelange, L.N.B. Annexe Alliance","Dudelange, Skatepark P+R"],"offsets":[0,60,120,240,300,360,420,480,720,840],"trips":[{"days":"1111110","start":"06:11"},{"days":"1111110","start":"06:41"},{"days":"1111110","start":"07:11"},{"days":"1111110","start":"07:41"},{"days":"1111110","start":"08:11"},{"days":"1111111","start":"08:41"},{"days":"1111110","start":"09:11"},{"days":"1111111","start":"09:41"},{"days":"1111110","start":"10:11"},{"days":"1111111","start":"10:41"},{"days":"1111110","start":"11:11"},{"days":"1111111","start":"11:41"},{"days":"1111110","start":"12:11"},{"days":"1111111","start":"12:41"},{"days":"1111110","start":"13:11"},{"days":"1111111","start":"13:41"},{"days":"1111110","start":"14:11"},{"days":"1111111","start":"14:41"},{"days":"1111110","start":"15:11"},{"days":"1111111","start":"15:41"},{"days":"1111110","start":"16:11"},{"days":"1111111","start":"16:41"},{"days":"1111110","start":"17:11"},{"days":"1111111","start":"17:41"},{"days":"1111110","start":"18:11"},{"days":"1111111","start":"18:41"},{"days":"1111110","start":"19:11"},{"days":"1111111","start":"19:41"},{"days":"1111110","start":"20:11"},{"days":"1111111","start":"20:41"}]}]},{"id":"DU10","short":"DU10","agency":"Dudbus","name":"Dudbus DU10","long":"Gemeng – Kräizbierg – Wolkeschdall – Gare – Gemeng","patterns":[{"stops":["Dudelange, Gemeng","Dudelange, Fohrmann","Dudelange, Rue Antoine Zinnen","Dudelange, Belair","Dudelange, Kräizbierg","Dudelange, Waldschoul","Dudelange, Rue Nic Biever","Dudelange, Square Mayrisch","Dudelange, Gare","Dudelange, Gemeng"],"offsets":[0,60,120,180,240,360,420,660,720,840],"trips":[{"days":"1111110","start":"05:58"},{"days":"1111110","start":"06:28"},{"days":"1111110","start":"06:58"},{"days":"1111110","start":"07:28"},{"days":"1111111","start":"07:58"},{"days":"1111110","start":"08:28"},{"days":"1111111","start":"08:58"},{"days":"1111110","start":"09:28"},{"days":"1111111","start":"09:58"},{"days":"1111110","start":"10:28"},{"days":"1111111","start":"10:58"},{"days":"1111110","start":"11:28"},{"days":"1111111","start":"11:58"},{"days":"1111110","start":"12:28"},{"days":"1111111","start":"12:58"},{"days":"1111110","start":"13:28"},{"days":"1111111","start":"13:58"},{"days":"1111110","start":"14:28"},{"days":"1111111","start":"14:58"},{"days":"1111110","start":"15:28"},{"days":"1111111","start":"15:58"},{"days":"1111110","start":"16:28"},{"days":"1111111","start":"16:58"},{"days":"1111110","start":"17:28"},{"days":"1111111","start":"17:58"},{"days":"1111110","start":"18:28"},{"days":"1111111","start":"18:58"},{"days":"1111110","start":"19:28"},{"days":"1111111","start":"19:58"},{"days":"1111110","start":"20:28"},{"days":"1111111","start":"20:58"}]}]},{"id":"EA12","short":"12","agency":"Citybus Esch","name":"Esch Citybus 12","long":"Gaalgebierg – Gare – Stadtzentrum – Gaalgebierg","patterns":[{"stops":["Esch-sur-Alzette, Place Pierre Ponath","Esch-sur-Alzette, Hiehl","Esch-sur-Alzette, Waeschbour","Esch-sur-Alzette, Rue d'Audun","Esch-sur-Alzette, Conservatoire de musique","Esch-sur-Alzette, Terres Rouges","Esch-sur-Alzette, Place de Stalingrad","Esch-sur-Alzette, Rue Victor Hugo","Esch-sur-Alzette, Rue du X Septembre","Esch-sur-Alzette, Passerelle Gaalgebierg","Esch-sur-Alzette, Gare routière"],"offsets":[0,60,120,180,240,300,420,480,600,720,780],"trips":[{"days":"1111100","start":"04:52"},{"days":"1111100","start":"05:52"},{"days":"1111100","start":"06:52"},{"days":"1111100","start":"07:22"},{"days":"1111100","start":"07:52"},{"days":"1111110","start":"08:22"},{"days":"1111110","start":"08:52"},{"days":"1111110","start":"09:22"},{"days":"1111110","start":"09:52"},{"days":"1111111","start":"10:22"},{"days":"1111110","start":"10:52"},{"days":"1111111","start":"11:22"},{"days":"1111110","start":"11:52"},{"days":"1111111","start":"12:22"},{"days":"1111110","start":"12:52"},{"days":"1111111","start":"13:22"},{"days":"1111110","start":"13:52"},{"days":"1111111","start":"14:22"},{"days":"1111110","start":"14:52"},{"days":"1111111","start":"15:22"},{"days":"1111110","start":"15:52"},{"days":"1111111","start":"16:22"},{"days":"1111110","start":"16:52"},{"days":"1111111","start":"17:22"},{"days":"1111110","start":"17:52"},{"days":"1111111","start":"18:22"},{"days":"1111110","start":"18:52"},{"days":"1111111","start":"19:22"},{"days":"1111110","start":"19:52"},{"days":"1111111","start":"20:22"}]},{"stops":["Esch-sur-Alzette, Gare routière","Esch-sur-Alzette, Place de l'Hôtel de Ville","Esch-sur-Alzette, Grand-rue","Esch-sur-Alzette, Rue Victor Hugo","Esch-sur-Alzette, Place de Stalingrad","Esch-sur-Alzette, Terres Rouges","Esch-sur-Alzette, Conservatoire de musique","Esch-sur-Alzette, Rue d'Audun","Esch-sur-Alzette, Rue Renaudin","Esch-sur-Alzette, Barbourg","Esch-sur-Alzette, Rue des Mines","Esch-sur-Alzette, Hiehl","Esch-sur-Alzette, Kazebierg","Esch-sur-Alzette, Place Pierre Ponath"],"offsets":[0,120,180,300,360,480,540,600,660,720,780,840,900,960],"trips":[{"days":"1111100","start":"05:34"},{"days":"1111100","start":"06:34"},{"days":"1111100","start":"07:04"},{"days":"1111100","start":"07:34"},{"days":"1111110","start":"08:04"},{"days":"1111110","start":"08:34"},{"days":"1111110","start":"09:04"},{"days":"1111110","start":"09:34"},{"days":"1111111","start":"10:04"},{"days":"1111110","start":"10:34"},{"days":"1111111","start":"11:04"},{"days":"1111110","start":"11:34"},{"days":"1111111","start":"12:04"},{"days":"1111110","start":"12:34"},{"days":"1111111","start":"13:04"},{"days":"1111110","start":"13:34"},{"days":"1111111","start":"14:04"},{"days":"1111110","start":"14:34"},{"days":"1111111","start":"15:04"},{"days":"1111110","start":"15:34"},{"days":"1111111","start":"16:04"},{"days":"1111110","start":"16:34"},{"days":"1111111","start":"17:04"},{"days":"1111110","start":"17:34"},{"days":"1111111","start":"18:04"},{"days":"1111110","start":"18:34"},{"days":"1111111","start":"19:04"},{"days":"1111110","start":"19:34"},{"days":"1111111","start":"20:04"},{"days":"1111110","start":"20:34"}]}]},{"id":"ET1","short":"ET1","agency":"Citybus Ettelbruck","name":"Ettelbruck Citybus 1","long":"Gare routière – Stadtzentrum – Gare routière","patterns":[{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Hall Deich","Ettelbruck, rue Pierre Kraus","Ettelbruck, rue Eugène Simon","Ettelbruck, Um Boeschel","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,240,360,660,840,960,1080,1200,1320],"trips":[{"days":"1111100","start":"06:00"},{"days":"1111110","start":"11:00"},{"days":"1111110","start":"13:00"},{"days":"1111110","start":"15:00"},{"days":"1111110","start":"16:00"},{"days":"1111110","start":"17:00"}]},{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Hall Deich","Ettelbruck, rue Pierre Kraus","Ettelbruck, rue Eugène Simon","Ettelbruck, Um Boeschel","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,240,360,660,840,960,1080,1200,1380],"trips":[{"days":"1111100","start":"06:30"}]},{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Hall Deich","Ettelbruck, rue Pierre Kraus","Ettelbruck, rue Eugène Simon","Ettelbruck, Um Boeschel","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,600,720,1020,1200,1320,1440,1560,1680],"trips":[{"days":"1111100","start":"07:00"},{"days":"1111110","start":"08:00"},{"days":"1111110","start":"10:00"},{"days":"1111110","start":"12:00"},{"days":"1111110","start":"14:00"},{"days":"1111110","start":"18:00"}]},{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Hall Deich","Ettelbruck, rue Pierre Kraus","Ettelbruck, rue Eugène Simon","Ettelbruck, Um Boeschel","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,600,720,1020,1200,1320,1440,1560,1740],"trips":[{"days":"1111100","start":"07:30"},{"days":"1111110","start":"12:30"},{"days":"1111110","start":"17:30"}]},{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Rond Point","Ettelbruck, Cité Thill","Ettelbruck, CNFPC","Ettelbruck, Hall Omnisports","Ettelbruck, Rue du Deich (CHNP)","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,240,300,360,420,480,600,1200,1320,1380],"trips":[{"days":"1111110","start":"08:30"},{"days":"1111110","start":"09:00"},{"days":"1111110","start":"09:30"},{"days":"1111110","start":"10:30"},{"days":"1111110","start":"11:30"},{"days":"1111110","start":"13:30"},{"days":"1111110","start":"14:30"},{"days":"1111110","start":"15:30"},{"days":"1111110","start":"16:30"},{"days":"1111110","start":"18:30"}]}]},{"id":"ET2","short":"ET2","agency":"Citybus Ettelbruck","name":"Ettelbruck Citybus 2","long":"Gare routière – Bastogne – Gare routière","patterns":[{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Place du Marché","Ettelbruck, Rue de Bastogne","Ettelbruck, rue M. Rodange","Ettelbruck, rue M. Rodange 39","Ettelbruck, Rue de Bastogne","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,240,300,360,660,720,840,900,960,1080],"trips":[{"days":"1111100","start":"05:30"},{"days":"1111100","start":"06:00"},{"days":"1111100","start":"06:30"},{"days":"1111100","start":"07:30"},{"days":"1111110","start":"08:30"},{"days":"1111110","start":"10:30"},{"days":"1111110","start":"12:30"},{"days":"1111110","start":"14:30"},{"days":"1111110","start":"16:30"},{"days":"1111110","start":"18:30"}]},{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Place du Marché","Ettelbruck, Rue de Bastogne","Ettelbruck, rue M. Rodange","Ettelbruck, rue M. Rodange 39","Ettelbruck, Rue de Bastogne","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,240,300,360,660,780,900,960,1020,1140],"trips":[{"days":"1111100","start":"07:00"},{"days":"1111110","start":"08:00"},{"days":"1111110","start":"09:00"},{"days":"1111110","start":"10:00"},{"days":"1111110","start":"11:00"},{"days":"1111110","start":"12:00"},{"days":"1111110","start":"13:00"},{"days":"1111110","start":"14:00"},{"days":"1111110","start":"15:00"},{"days":"1111110","start":"16:00"},{"days":"1111110","start":"17:00"},{"days":"1111110","start":"18:00"}]},{"stops":["Ettelbruck, Gare routière","Ettelbruck, Apdikt Petry","Ettelbruck, Place du Marché","Ettelbruck, Rue de Bastogne","Ettelbruck, Camping","Ettelbruck, Rue du Camping 53","Ettelbruck, Rue de Bastogne","Ettelbruck, Place du Marché","Ettelbruck, Ecole Primaire","Ettelbruck, Gare routière"],"offsets":[0,240,300,360,420,480,600,660,720,840],"trips":[{"days":"1111110","start":"09:30"},{"days":"1111110","start":"11:30"},{"days":"1111110","start":"13:30"},{"days":"1111110","start":"15:30"},{"days":"1111110","start":"17:30"}]}]},{"id":"WI1","short":"WI1","agency":"Citybus Wiltz","name":"Wiltz Citybus 1","long":"Gare routière – Clinique – Gare routière","patterns":[{"stops":["Wiltz, Gare routière","Wiltz, Pompjeesbau","Wiltz, Schwemm","Wiltz, Huuschtewee/Parking","Wiltz, Huuschtewee","Wiltz, Clinique","Wiltz, Brandbau","Wiltz, Belle Vue","Wiltz, Belle Vue","Wiltz, Gare routière"],"offsets":[0,120,180,300,360,420,480,540,1140,1500],"trips":[{"days":"1111100","start":"06:17"},{"days":"1111100","start":"07:16"},{"days":"1111100","start":"08:16"},{"days":"1111100","start":"09:16"},{"days":"1111100","start":"10:16"},{"days":"1111100","start":"11:16"},{"days":"1111100","start":"12:16"},{"days":"1111100","start":"13:16"},{"days":"1111100","start":"14:16"},{"days":"1111100","start":"15:16"},{"days":"1111100","start":"16:16"},{"days":"1111100","start":"17:16"},{"days":"1111100","start":"18:16"},{"days":"1111100","start":"19:16"}]}]},{"id":"WI2","short":"WI2","agency":"Citybus Wiltz","name":"Wiltz Citybus 2","long":"Gare routière – Stadtzentrum – Gare routière","patterns":[{"stops":["Wiltz, Gare routière","Wiltz, Kautebaacherstrooss","Wiltz, Kapellestrooss","Wiltz, om Äisknippchen","Weidingen, Erpeldangerstrooss","Erpeldange (Wiltz), Erpeldange","Erpeldange (Wiltz), Erpeldange","Weidingen, Erpeldangerstrooss","Wiltz, Wéinebeerig","Wiltz, Gare routière"],"offsets":[0,120,180,240,600,660,780,960,1200,1440],"trips":[{"days":"1111100","start":"06:48"},{"days":"1111100","start":"07:48"},{"days":"1111100","start":"08:48"},{"days":"1111100","start":"09:48"},{"days":"1111100","start":"10:48"},{"days":"1111100","start":"11:48"},{"days":"1111100","start":"12:48"},{"days":"1111100","start":"13:48"},{"days":"1111100","start":"14:48"},{"days":"1111100","start":"15:48"},{"days":"1111100","start":"16:48"},{"days":"1111100","start":"17:48"},{"days":"1111100","start":"18:48"},{"days":"1111100","start":"19:48"}]}]},{"id":"WI3","short":"WI3","agency":"Citybus Wiltz","name":"Wiltz Citybus 3","long":"Gare routière – Stadtzentrum – Gare routière","patterns":[{"stops":["Wiltz, Gare routière","Wiltz, Lann","Wiltz, Pompjeesbau","Wiltz, Schwemm","Wiltz, Huuschtewee/Parking","Wiltz, Huuschtewee","Wiltz, Clinique","Wiltz, Lann","Wiltz, Lann","Wiltz, Gare routière"],"offsets":[0,120,240,300,420,480,540,840,1500,1620],"trips":[{"days":"1111100","start":"06:46"},{"days":"1111100","start":"07:46"},{"days":"1111100","start":"08:46"},{"days":"1111100","start":"09:46"},{"days":"1111100","start":"10:46"},{"days":"1111100","start":"11:46"},{"days":"1111100","start":"12:46"},{"days":"1111100","start":"13:46"},{"days":"1111100","start":"14:46"},{"days":"1111100","start":"15:46"},{"days":"1111100","start":"16:46"},{"days":"1111100","start":"17:46"},{"days":"1111100","start":"18:46"},{"days":"1111100","start":"19:46"}]}]},{"id":"WI4","short":"WI4","agency":"Citybus Wiltz","name":"Wiltz Citybus 4","long":"Gare routière – Stadtzentrum – Gare routière","patterns":[{"stops":["Wiltz, Gare routière","Wiltz, Lann","Wiltz, Kautebaacherstrooss","Wiltz, Kapellestrooss","Wiltz, om Äisknippchen","Wiltz, Wéinebeerig","Wiltz, Dekanatskierch","Wiltz, Aneschbaach","Wiltz, Lann","Wiltz, Gare routière"],"offsets":[0,120,300,360,660,720,780,1140,1380,1500],"trips":[{"days":"1111100","start":"07:18"},{"days":"1111100","start":"08:18"},{"days":"1111100","start":"09:18"},{"days":"1111100","start":"10:18"},{"days":"1111100","start":"11:18"},{"days":"1111100","start":"12:18"},{"days":"1111100","start":"13:18"},{"days":"1111100","start":"14:18"},{"days":"1111100","start":"15:18"},{"days":"1111100","start":"16:18"},{"days":"1111100","start":"17:18"},{"days":"1111100","start":"18:18"},{"days":"1111100","start":"19:18"}]}]},{"id":"NA1","short":"NA1","agency":"Citybus Nidderaanwen","name":"Citybus Nidderaanwen 1","long":"Aéroport – Charly's Statioun – Am Sand – Aéroport","patterns":[{"stops":["Aéroport Luxembourg/Findel","Senningerberg, Héienhaff P+R","Senningerberg, Rue du Golf","Senningerberg, Charlys Statioun","Senningerberg, Breedewues","Hostert (Niederanven), Stade Jos Becker","Hostert (Niederanven), Charlys Gare","Hostert (Niederanven), Kierfecht","Hostert (Niederanven), Betzberg","Hostert (Niederanven), Binnewee","Rameldange, Beim Bësch","Rameldange, Beiebierg","Ernster, Engelshaff","Ernster, Duerfplaz","Ernster, Duerfplaz","Ernster, Engelshaff","Rameldange, Beiebierg","Rameldange, Rëtsch","Rameldange, Bounert","Oberanven, rue d'Ernster","Oberanven, Rue Schetzel","Oberanven, Fielsenhaus","Oberanven, Routstrach","Niederanven, Op de Wolleken","Niederanven, Laach","Niederanven, Routscheed","Niederanven, Minsbecherstrooss","Niederanven, Jacques Lamort","Senningen, Kierch","Senningen, Um Kiem","Senningen, Duerfplaz","Senningerberg, Mënsterbësch","Senningerberg, Laangschib","Senningerberg, Héienhaff P+R","Aéroport Luxembourg/Findel"],"offsets":[0,120,240,300,360,420,480,540,600,660,660,720,780,840,1020,1080,1140,1260,1320,1380,1440,1500,1560,1620,1680,1740,1860,1920,1980,1980,2040,2280,2340,2460,2700],"trips":[{"days":"1111111","start":"05:55"},{"days":"1111111","start":"06:55"},{"days":"1111111","start":"07:55"},{"days":"1111111","start":"08:55"},{"days":"1111111","start":"09:55"},{"days":"1111111","start":"10:55"},{"days":"1111111","start":"11:55"},{"days":"1111111","start":"12:55"},{"days":"1111111","start":"13:55"},{"days":"1111111","start":"14:55"},{"days":"1111111","start":"15:55"},{"days":"1111111","start":"16:55"},{"days":"1111111","start":"17:55"},{"days":"1111111","start":"18:55"},{"days":"1111111","start":"19:55"},{"days":"1111111","start":"20:55"},{"days":"1111111","start":"21:55"},{"days":"1111111","start":"22:55"}]}]},{"id":"NA2","short":"NA2","agency":"Citybus Nidderaanwen","name":"Citybus Nidderaanwen 2","long":"Aéroport – Am Sand – Charly's Statioun – Aéroport","patterns":[{"stops":["Aéroport Luxembourg/Findel","Senningerberg, Héienhaff P+R","Senningerberg, Laangschib","Senningerberg, Mënsterbësch","Senningen, Duerfplaz","Senningen, Um Kiem","Senningen, Kierch","Niederanven, Minsbecherstrooss","Niederanven, Jacques Lamort","Niederanven, Routscheed","Niederanven, Laach","Niederanven, Op de Wolleken","Oberanven, Routstrach","Oberanven, Fielsenhaus","Oberanven, Rue Schetzel","Oberanven, rue d'Ernster","Rameldange, Bounert","Rameldange, Rëtsch","Rameldange, Beiebierg","Ernster, Engelshaff","Ernster, Duerfplaz","Ernster, Duerfplaz","Ernster, Engelshaff","Rameldange, Beiebierg","Rameldange, Beim Bësch","Hostert (Niederanven), Binnewee","Hostert (Niederanven), Betzberg","Hostert (Niederanven), Kierfecht","Hostert (Niederanven), Charlys Gare","Hostert (Niederanven), Stade Jos Becker","Senningerberg, Breedewues","Senningerberg, Charlys Statioun","Senningerberg, Rue du Golf","Senningerberg, Héienhaff P+R","Aéroport Luxembourg/Findel"],"offsets":[0,120,180,180,420,480,480,600,660,720,780,840,840,900,960,1020,1080,1080,1200,1260,1320,1500,1560,1620,1680,1680,1740,1800,1860,1980,2100,2220,2280,2400,2700],"trips":[{"days":"1111111","start":"06:10"},{"days":"1111111","start":"07:10"},{"days":"1111111","start":"08:10"},{"days":"1111111","start":"09:10"},{"days":"1111111","start":"10:10"},{"days":"1111111","start":"11:10"},{"days":"1111111","start":"12:10"},{"days":"1111111","start":"13:10"},{"days":"1111111","start":"14:10"},{"days":"1111111","start":"15:10"},{"days":"1111111","start":"16:10"},{"days":"1111111","start":"17:10"},{"days":"1111111","start":"18:10"},{"days":"1111111","start":"19:10"},{"days":"1111111","start":"20:10"},{"days":"1111111","start":"21:10"},{"days":"1111111","start":"22:10"},{"days":"1111111","start":"23:10"}]}]},{"id":"MW","short":"MW","agency":"Citybus Mertert-Wasserbillig","name":"City-Bus Mertert–Wasserbillig","long":"Centre Culturel – Wasserbillig – Mertert – Gare","patterns":[{"stops":["Wasserbillig, Centre","Wasserbillig, Gare","Wasserbillig, Marais","Wasserbillig, Pont de Langsur","Wasserbillig, Gare","Wasserbillig, Centre","Wasserbillig, Centre","Wasserbillig, Gare","Wasserbillig, Marais","Mertert, Copal","Mertert, Gare","Mertert, Gare","Mertert, Gare","Mertert, Parc","Mertert, Parc","Mertert, Parc","Mertert, Parc","Mertert, route Nationale","Wasserbillig, Pont de Langsur","Wasserbillig, Pont de Langsur","Wasserbillig, Centre","Wasserbillig, Gare"],"offsets":[0,120,240,300,360,420,540,600,780,900,1080,1140,1200,1260,1320,1380,1440,1500,1620,1680,1920,2040],"trips":[{"days":"1111100","start":"08:00"},{"days":"1111100","start":"08:50"},{"days":"1111100","start":"09:40"},{"days":"1111100","start":"10:25"},{"days":"1111100","start":"11:10"},{"days":"1111100","start":"12:55"},{"days":"1111100","start":"15:15"},{"days":"1111100","start":"16:00"}]},{"stops":["Wasserbillig, Centre","Wasserbillig, Gare","Wasserbillig, Marais","Wasserbillig, Pont de Langsur","Wasserbillig, Gare","Wasserbillig, Centre","Wasserbillig, Centre","Wasserbillig, Gare","Wasserbillig, Marais","Mertert, Copal","Mertert, Gare","Mertert, Gare","Mertert, Gare","Mertert, Parc","Mertert, Parc","Mertert, Parc","Mertert, Parc","Mertert, route Nationale","Wasserbillig, Pont de Langsur","Wasserbillig, Pont de Langsur","Wasserbillig, Centre","Wasserbillig, Gare"],"offsets":[0,120,240,300,360,420,540,600,780,900,1080,1080,1200,1260,1320,1380,1440,1500,1620,1680,1920,2040],"trips":[{"days":"1111100","start":"13:45"}]},{"stops":["Wasserbillig, Centre","Wasserbillig, Gare","Wasserbillig, Marais","Wasserbillig, Pont de Langsur","Wasserbillig, Gare","Wasserbillig, Centre","Wasserbillig, Centre","Wasserbillig, Gare","Wasserbillig, Marais","Mertert, Copal","Mertert, Gare","Mertert, Gare","Mertert, Gare","Mertert, Parc","Mertert, Parc","Mertert, Parc","Mertert, Parc","Mertert, route Nationale","Wasserbillig, Pont de Langsur","Wasserbillig, Pont de Langsur","Wasserbillig, Centre","Wasserbillig, Gare"],"offsets":[0,120,240,300,360,420,540,600,780,900,1080,1080,1140,1200,1260,1320,1380,1440,1560,1620,1860,1980],"trips":[{"days":"1111100","start":"14:30"}]}]},{"id":"ECH-CB","short":"Citybus","agency":"Citybus Echternach","name":"Citybus Echternach","long":"Nonnemillen – Centre – Nonnemillen","patterns":[{"stops":["Echternach, Nonnenmillen-Lac","Echternach, Centre de secours","Echternach, Charly's Halt","Echternach, Centre de secours","Echternach, Morgenstern","Echternach, Ste Croix","Echternach, Lycée","Echternach, Centre Ville","Echternach, Belle Vue","Echternach, Centre de secours","Echternach, Nonnenmillen-Lac"],"offsets":[0,60,180,240,360,480,600,720,840,960,1080],"trips":[{"days":"1111110","start":"07:10"},{"days":"1111110","start":"07:30"},{"days":"1111110","start":"07:50"},{"days":"1111110","start":"08:10"},{"days":"1111110","start":"08:30"},{"days":"1111110","start":"08:50"},{"days":"1111110","start":"09:10"},{"days":"1111110","start":"09:30"},{"days":"1111110","start":"09:50"},{"days":"1111110","start":"10:10"},{"days":"1111110","start":"10:30"},{"days":"1111110","start":"10:50"},{"days":"1111110","start":"11:10"},{"days":"1111110","start":"11:30"},{"days":"1111110","start":"11:50"},{"days":"1111110","start":"12:10"},{"days":"1111110","start":"12:30"},{"days":"1111110","start":"12:50"},{"days":"1111110","start":"13:10"},{"days":"1111110","start":"13:30"},{"days":"1111110","start":"13:50"},{"days":"1111110","start":"14:10"},{"days":"1111110","start":"14:30"},{"days":"1111110","start":"14:50"},{"days":"1111110","start":"15:10"},{"days":"1111110","start":"15:30"},{"days":"1111110","start":"15:50"},{"days":"1111110","start":"16:10"},{"days":"1111110","start":"16:30"},{"days":"1111110","start":"16:50"},{"days":"1111110","start":"17:10"},{"days":"1111110","start":"17:30"},{"days":"1111110","start":"17:50"},{"days":"1111110","start":"18:10"},{"days":"1111110","start":"18:30"},{"days":"1111110","start":"18:50"},{"days":"1111110","start":"19:10"}]}]},{"id":"ECH-NAV","short":"Citynavette","agency":"Citynavette Echternach","name":"Citynavette Echternach","long":"ZAE Henri Tudor – Centre – ZAE Henri Tudor","patterns":[{"stops":["Echternach, Gare Centre","Echternach, Ermesinde","Echternach, Gare Centre","Echternach, Morgenstern","Echternach, Ste Croix","Echternach, Manertchen","Echternach, Manertchen","Echternach, Manertchen","Echternach, Lycée","Echternach, Centre Ville","Echternach, Gare Centre"],"offsets":[0,60,180,300,420,600,660,720,1020,1140,1260],"trips":[{"days":"1111100","start":"07:10"},{"days":"1111100","start":"07:40"},{"days":"1111100","start":"08:10"},{"days":"1111100","start":"16:40"},{"days":"1111100","start":"17:10"},{"days":"1111100","start":"17:40"}]}]}],"info":[{"name":"Flexibus Neiduerf","area":"Luxemburg-Neudorf","note":"Bedarfsorientierter Kleinbus, Fahrt auf Anfrage."},{"name":"Ruffbus Sanem","area":"Sanem","note":"Bedarfsorientierter Kleinbus, Fahrt auf Anfrage."},{"name":"Schengi","area":"Schengen","note":"Bedarfsorientierter Kleinbus, Fahrt auf Anfrage."},{"name":"Lëntgen Express","area":"Lëntgen","note":"Bedarfsorientierter Kleinbus, Fahrt auf Anfrage."},{"name":"Syriexpresse","area":"Schuttrange","note":"Bedarfsorientierter Kleinbus, Fahrt auf Anfrage."},{"name":"Gaalgebus","area":"Esch-sur-Alzette","note":"Bedarfsorientiert (descente/montée), kein fester Linienfahrplan."},{"name":"Navette Remich-Bas / Remich-Haut","area":"Remich","note":"Stündlich ca. 09:00–16:00, Fahrzeiten je nach Verkehrslage. Max. 3 Personen."}]};
+
+  const RGTR_LINE_ORDER = ["110","111","112","113","114","115","116","117","118","119","120","121","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","151","152","153","154","160","161","162","163","164","165","170","171","172","173","174","175","176","180","181","182","188","189","190","191","201","211","212","221","222","223","231","232","233","234","235","241","242","243","244","250","261","262","271","272","273","274","291","292","301","302","303","304","305","306","309","311","321","322","323","324","325","326","327","331","332","333","341","342","350","361","362","401","402","403","404","405","406","407","411","412","413","414","421","422","423","424","431","432","455","456","461","501","502","503","504","505","506","507","508","511","512","513","550","551","591","592","601","602","603","604","605","606","607","608","609","611","612","621","622","623","631","632","633","641","642","643","650","651","655","691","701","702","703","711","731","732","741","742","750","755","791","792","801","802","811","812","821","822","823","824","831","832","833","850","901","902","903","904","911","921","931","932","933","934","935","936","937","941","942","950","961","962","991","992","A01","A02","A03","A04","A05","A06","A07","A08","A09","A10","A12","A13","A14","A15","A19","A20","A21","B01","B02","B03","B04","B05","B06","B07","B08","B09","B10","B11","B12","B13","B14","B15","B16","B17","B18","B19","B20","B21","B22","B23","B24","B26","B28","B29","C01","C02","C03","C04","C05","C06","C07","C08","C09","C10","C11","C12","C14","C15","C16","C17","C18","C19","C20","C21","CE1","CE2","D01","D02","D03","D04","D05","D06","D07","D08","D09","D10","D11","D12","D13","D14","D15","D16","D17","D18","D19","D20","D21","D22","D23","D24","D25","D26","D27","D28","D29","D30","D31","D32","D33","D37","D38","D40","D42","D43","D44","D45","D46","D47","D48","D49","D50","D51","D52","D53","D54","D55","E01","E02","E03","E04","E05","E06","E07","E08","E09","E10","E11","E12","E13","E14","E15","E16","E17","E18","E19","E20","E21","E22","E23","E24","E25","E26","E27","E28","E29","E30","E31","E32","E33","E34","E35","E36","E37","E38","E39","E40","E41","E42","E43","E44","E45","E46","E47","E48","E49","E50","EE1","EE2","EE3","EE4","EE5","EE6","EE7","EE8","F01","F02","F03","F04","G01","G02","G03","G04","G05","G06","G07","G08","G09","G10","G11","G12","G13","G14","H01","H02","H03","H04","H05","H06","H07","H08","H09","H10","H11","J01","J02","J03","J04","J05","J06","J07","J08","J09","J10","J11","J12","J13","J14","J15","J16","J17","J18","J19","J20","J21","J22","J23","J24","J25","J26","J27","J28","J29","K01","K02","K03","K04","K05","K06","K07","K08","K09","K10","K11","K12","K13","K14","K15","K16","K17","K18","K19","K20","K21","K23","K24","K25","K26","K27","K28","K29","K30","K31","K32","K33","K34","K35","K36","K37","K38","K39","K40","K41","K42","K43","K44","K45","K47","K48","K49","K50","K51","K52","K53","K54","K55","K56","K57","KI4","KI5","L01","L02","L03","L04","L05","L06","L07","L08","M01","M02","M03","M04","M05","M06","M07","M08","M09","M10","M11","M12","M13","M14","M15","M16","M17","M18","M19","M20","M21","MH1","MH2","MH3","MH4","N01","N02","N03","N04","N05","N06","N07","N08","N09","N10","N11","N12","P01","P02","P03","P04","P05","P06","P07","P09","P10","P11","P12","P13","P14","P15","P16","P17","P18","P19","P20","P21","P22","P24","P25","P26","P27","Q01","Q02","Q03","Q04","Q05","Q06","Q07","Q08","Q09","Q10","Q11","Q12","Q13","Q14","R01","R02","R03","R04","R05","R06","R07","RE0","RE1","RE2","RE3","RE4","RE5","RE6","RE7","RE8","RE9","S01","S02","S03","T01","T02","T03","T04","T05","T06","T07","T08","T09","T10","T11","U01","U02","U03","V01","V02","V03","W01","X01","X02","X03","X04","X05","X06","X07","Y01","Y02","Y03"];
+  const RGTR_LINE_DEFAULT = "eeellllllePPWPPPUUOCCmAPWjjnnCCACjCWWAAVWjVVAOVWkCCCmXXXXXXXXZZZZelpkkZXkXkkkDDiiighigggggggggigYagYBghahhhghgMMgggggMMgggNNNNNNNBgggMNbgBgbgRTSRQggbRRbbbbSKbbRDSTQTQQEEERFREEFFFFFFEEETPPPPPFUUUUHUUHIIJJHGOOOOOOOOOOOOOOOOOkkggklkgagggkgkkkkkkkkkmkgkgggkggkggkggkkkkkkggRRgggggggggggbbgbbbdcdcffdfLffLfffefdgggggabccffffafpkgggggggbgbbdcffdfLffLfffffeefgpgbkegcggcccfgkgfffggfffffmmmLdfeefddedfcdedoekgggeeeegcccccccccccccccccccccccccccccmkmkmmmgooLLLLLmmmmnmjmmmoommjmmmLLmjjjjLojoomjkmomLmmmbbhhhagaggLoLoeoLLLLLLLLLLLLoLLfeLmbbbcdddgccbcWWWWWWWWWWWWWWWWWWWWWWWWWbbbbbbbbbbbbbbaagaacgPVOOOWWOPWmmmRRRRRRRRRRRmmmgggTSSSSSSSSSS";
+  const RGTR_TRIP_EXCEPTIONS = "24247625l24247630l24247648l24247668l24247858l24247888l24296947o24297430k24297855g24298158k24298347g24298903a24299725k24299808L24299885m24300631k24300632k24300694g24534913l24534918l24534936l24534956l24535146l24535176l24584692g24247650*24534938*";
+  const RGTR_LINE_ALL = {"143":[35,37],"144":[35,37],"B07":[36,40],"C12":[32,36],"D17":[27,32],"D37":[31,36],"D54":[26,32],"E41":[26,32],"K05":[36,38],"K10":[11,40],"K14":[11,38],"K56":[36,38],"L04":[26,32]};
+
+  const DEPARTURES_DATA = {
+    '200426002': [
+      {line:'16', direction:'Luxembourg, Kirchberg', operator:'AVL', time:'08:15', mins:12},
+      {line:'1', direction:'Kirchberg, Luxexpo', operator:'AVL', time:'08:20', mins:17},
+      {line:'CFL', direction:'Esch-sur-Alzette', operator:'CFL', time:'08:23', mins:20},
+      {line:'2', direction:'Clausen', operator:'AVL', time:'08:25', mins:22},
+      {line:'17', direction:'Gasperich', operator:'AVL', time:'08:28', mins:25},
+    ],
+    '200426003': [
+      {line:'1', direction:'Kirchberg', operator:'AVL', time:'08:10', mins:7},
+      {line:'16', direction:'Kirchberg, Court', operator:'AVL', time:'08:12', mins:9},
+      {line:'7', direction:'Limpertsberg', operator:'AVL', time:'08:14', mins:11},
+      {line:'11', direction:'Gasperich', operator:'AVL', time:'08:18', mins:15},
+    ],
+    '200426010': [
+      {line:'1', direction:'Gare', operator:'AVL', time:'08:08', mins:5},
+      {line:'16', direction:'Kirchberg', operator:'AVL', time:'08:11', mins:8},
+      {line:'2', direction:'Clausen', operator:'AVL', time:'08:13', mins:10},
+    ],
+    '200426015': [
+      {line:'1', direction:'Gare', operator:'AVL', time:'08:05', mins:2},
+      {line:'16', direction:'Gare', operator:'AVL', time:'08:09', mins:6},
+      {line:'Tram', direction:'Kirchberg, Luxexpo', operator:'TRAM', time:'08:12', mins:9},
+    ],
+    '200430001': [
+      {line:'CFL', direction:'Luxembourg', operator:'CFL', time:'08:12', mins:9},
+      {line:'1', direction:'Esch, Belval', operator:'AVL', time:'08:15', mins:12},
+      {line:'2', direction:'Dudelange', operator:'AVL', time:'08:20', mins:17},
+    ],
+    '200430010': [
+      {line:'1', direction:'Esch-sur-Alzette', operator:'AVL', time:'08:05', mins:2},
+      {line:'7', direction:'Luxembourg, Gare', operator:'AVL', time:'08:15', mins:12},
+      {line:'1', direction:'Dudelange', operator:'AVL', time:'08:25', mins:22},
+    ],
+    '200430011': [
+      {line:'CFL', direction:'Esch-sur-Alzette', operator:'CFL', time:'08:10', mins:7},
+      {line:'CFL', direction:'Luxembourg', operator:'CFL', time:'08:28', mins:25},
+    ],
+    '200430012': [
+      {line:'1', direction:'Esch-sur-Alzette', operator:'AVL', time:'08:08', mins:5},
+      {line:'7', direction:'Luxembourg, Gare', operator:'AVL', time:'08:18', mins:15},
+      {line:'1', direction:'Dudelange', operator:'AVL', time:'08:28', mins:25},
+    ],
+    '200430013': [
+      {line:'CFL', direction:'Esch-sur-Alzette', operator:'CFL', time:'08:13', mins:10},
+      {line:'CFL', direction:'Luxembourg', operator:'CFL', time:'08:31', mins:28},
+    ],
+    '200435001': [
+      {line:'CFL', direction:'Luxembourg', operator:'CFL', time:'08:14', mins:11},
+      {line:'CFL', direction:'Esch-sur-Alzette', operator:'CFL', time:'08:22', mins:19},
+    ],
+    '200440001': [
+      {line:'CFL', direction:'Luxembourg', operator:'CFL', time:'08:18', mins:15},
+      {line:'CFL', direction:'Wiltz', operator:'CFL', time:'08:35', mins:32},
+    ],
+    '200445001': [
+      {line:'CFL', direction:'Luxembourg', operator:'CFL', time:'08:25', mins:22},
+    ],
+  };
+
+  /* ---------- GTFS Live-Daten ---------- */
+  let gtfs = null;
+  let gtfsReady = false;
+  let gtfsFailed = false;
+  let refreshTimer = null;
+  let reminderTimers = {};
+
+  function csvParse(text){
+    const rows=[]; let row=[], field='', inQ=false;
+    for(let i=0;i<text.length;i++){
+      const c=text[i];
+      if(inQ){
+        if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else inQ=false; }
+        else field+=c;
+      } else {
+        if(c==='"') inQ=true;
+        else if(c===','){ row.push(field); field=''; }
+        else if(c==='\n'){ row.push(field); if(row.length>1 || row[0]!=='') rows.push(row); row=[]; field=''; }
+        else if(c!=='\r') field+=c;
+      }
+    }
+    if(field!=='' || row.length){ row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  function luxParts(date=new Date()){
+    const f = new Intl.DateTimeFormat('en-GB',{timeZone:TIME_ZONE,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+    const p = {};
+    for(const part of f.formatToParts(date)) if(part.type!=='literal') p[part.type]=part.value;
+    return {h:(+p.hour)%24, m:+p.minute, s:+p.second};
+  }
+  function luxDateKey(offsetDays=0){
+    const d = new Date(Date.now()+offsetDays*86400000);
+    return new Intl.DateTimeFormat('en-CA',{timeZone:TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replace(/-/g,'');
+  }
+  function luxWeekdayIndex(offsetDays=0){
+    const d = new Date(Date.now()+offsetDays*86400000);
+    const short = new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,weekday:'short'}).format(d);
+    return ({Sun:0,Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6})[short] ?? 0;
+  }
+  function luxDisplayDate(offsetDays=0){
+    const d = new Date(Date.now()+offsetDays*86400000);
+    return new Intl.DateTimeFormat('de-LU',{timeZone:TIME_ZONE,day:'2-digit',month:'2-digit',year:'numeric'}).format(d);
+  }
+  function fmtHms(sec){
+    let s = sec;
+    while(s<0) s+=86400;
+    s = s % 86400;
+    const h = Math.floor(s/3600);
+    const m = Math.floor((s%3600)/60);
+    return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+  }
+  function nowSecs(){
+    const p = luxParts();
+    return p.h*3600 + p.m*60 + p.s;
+  }
+
+  async function loadGtfs(){
+    if(typeof JSZip === 'undefined'){
+      gtfsFailed = true;
+      return;
+    }
+
+    let zipUrl = GTFS_ZIP_FALLBACK;
+    let meta = null;
+    try{ meta = JSON.parse(localStorage.getItem(GTFS_CACHE_KEY)||'null'); }catch(e){}
+    const metaFresh = meta && meta.url && (Date.now() - (meta.checkedAt||0) < 12*60*60*1000);
+
+    if(metaFresh){
+      zipUrl = meta.url;
+    }else{
+      try{
+        const r = await fetch(GTFS_API, {mode:'cors'});
+        if(r.ok){
+          const d = await r.json();
+          const zips = (d.resources||[]).filter(x => (x.format||'').toLowerCase()==='zip');
+          zips.sort((a,b) => String(b.last_modified||'').localeCompare(String(a.last_modified||'')));
+          if(zips[0] && zips[0].url) zipUrl = zips[0].url;
+          localStorage.setItem(GTFS_CACHE_KEY, JSON.stringify({url:zipUrl, checkedAt:Date.now()}));
+        }
+      }catch(e){ /* keep fallback */ }
+    }
+
+    try{
+      let blob;
+      let zipCache = null;
+      let cached = null;
+      try{
+        if('caches' in window){
+          zipCache = await caches.open('luxbus-gtfs-zip-v1');
+          cached = await zipCache.match(zipUrl);
+        }
+      }catch(e){ /* cache unavailable */ }
+
+      if(cached){
+        blob = await cached.blob();
+      }else{
+        const res = await fetch(zipUrl);
+        if(!res.ok) throw new Error('HTTP '+res.status);
+        try{ if(zipCache) await zipCache.put(zipUrl, res.clone()); }catch(e){ /* quota */ }
+        blob = await res.blob();
+      }
+
+      const zip = new JSZip();
+      await zip.loadAsync(blob);
+      const get = (name)=>{
+        const f = zip.file(name);
+        if(!f) throw new Error('Datei nicht im Archiv: '+name);
+        return f.async('string');
+      };
+      const [stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt] = await Promise.all([
+        get('stops.txt'), get('routes.txt'), get('agency.txt'), get('calendar.txt'),
+        get('calendar_dates.txt').catch(()=>''), get('trips.txt'), get('stop_times.txt')
+      ]);
+      buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt);
+      linesIndex = null;
+      gtfsReady = true;
+    }catch(e){
+      gtfsFailed = true;
+      localStorage.removeItem(GTFS_CACHE_KEY);
+      console.warn('GTFS-Download fehlgeschlagen, verwende eingebaute Beispieldaten:', e);
+    }
+  }
+
+  function buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt){
+    const stops = new Map();
+    const stopIds = [];
+    const stopIndex = new Map();
+    for(const r of csvParse(stopsTxt).slice(1)){
+      stops.set(r[0], {id:r[0], name:r[2], lat:+r[4]||0, lon:+r[5]||0});
+      stopIndex.set(r[0], stopIds.length);
+      stopIds.push(r[0]);
+    }
+    const routes = new Map();
+    for(const r of csvParse(routesTxt).slice(1)){
+      routes.set(r[0], {agency:r[1], short:r[2], type:r[4], long:r[3]||''});
+    }
+    const agencies = new Map();
+    for(const r of csvParse(agencyTxt).slice(1)){
+      agencies.set(r[0], r[1]);
+    }
+
+    const calendarRows = csvParse(calendarTxt).slice(1);
+    const exceptionRows = csvParse(calendarDatesTxt||'').slice(1);
+    const activeByDate = new Map();
+    for(let offset=0; offset<=1; offset++){
+      const dateKey = luxDateKey(offset);
+      const wd = luxWeekdayIndex(offset);
+      const calendarIndex = wd===0 ? 6 : wd-1; // GTFS: 0=Montag … 6=Sonntag
+      const active = new Set();
+      for(const r of calendarRows){
+        if(dateKey < r[8] || dateKey > r[9]) continue;
+        if(r[1+calendarIndex] !== '1') continue;
+        active.add(r[0]);
+      }
+      for(const r of exceptionRows){
+        if(r[0] !== dateKey) continue;
+        if(r[2] === '1') active.add(r[1]);
+        else if(r[2] === '2') active.delete(r[1]);
+      }
+      activeByDate.set(offset, active);
+    }
+
+    const tripService = new Map(), tripHeadsign = new Map(), tripRoute = new Map(), routeTrips = new Map();
+    for(const r of csvParse(tripsTxt).slice(1)){
+      const routeId = r[0], tripId = r[2];
+      tripService.set(tripId, r[1]);
+      tripHeadsign.set(tripId, r[3]);
+      tripRoute.set(tripId, routeId);
+      if(!routeTrips.has(routeId)) routeTrips.set(routeId, []);
+      routeTrips.get(routeId).push(tripId);
+    }
+
+    const stopTimes = new Map();
+    const lastStop = new Map();
+    const firstStop = new Map();
+    const tripStops = new Map();
+    for(const r of csvParse(stopTimesTxt).slice(1)){
+      const t = r[0], sid = r[1], seq = +r[2];
+      const p = (r[7]||'0:0:0').split(':');
+      let sec = (+p[0]||0)*3600 + (+p[1]||0)*60 + (+p[2]||0);
+      if(!stopTimes.has(sid)) stopTimes.set(sid, []);
+      stopTimes.get(sid).push({t, s: sec});
+      const cur = lastStop.get(t);
+      if(cur===undefined || seq > cur[0]) lastStop.set(t, [seq, sid]);
+      const first = firstStop.get(t);
+      if(first===undefined || seq < first[0]) firstStop.set(t, [seq, sid, sec]);
+      let flat = tripStops.get(t);
+      if(!flat){ flat = []; tripStops.set(t, flat); }
+      flat.push(stopIndex.has(sid) ? stopIndex.get(sid) : -1, sec, seq);
+    }
+
+    gtfs = {stops, stopIds, stopIndex, routes, agencies, stopTimes, tripService, tripHeadsign, tripRoute, lastStop, firstStop, routeTrips, tripStops, activeByDate};
+    mergeLocalBuses();
+  }
+
+  /* Merged die eingebetteten lokalen Stadt-/Gemeindebusse in die GTFS-Strukturen.
+     Haltestellen werden nach Name mit dem nationalen GTFS zusammengeführt; neue
+     lokale Haltestellen bekommen eine stabile eigene ID. */
+  function mergeLocalBuses(){
+    if(!gtfs || typeof LOCAL_BUS_DATA === 'undefined') return;
+    const data = LOCAL_BUS_DATA;
+    const byName = new Map();
+    for(const stop of gtfs.stops.values()) if(!byName.has(stop.name)) byName.set(stop.name, stop);
+
+    let localStopCounter = 0;
+    const localStopIds = new Map();
+    function ensureStop(name){
+      if(localStopIds.has(name)) return localStopIds.get(name);
+      let stop = byName.get(name);
+      if(!stop){
+        const info = data.stops[name] || {};
+        const id = 'local-' + (++localStopCounter);
+        stop = {id, name, lat:+info.lat || 0, lon:+info.lon || 0, local:true};
+        gtfs.stops.set(id, stop);
+        gtfs.stopIds.push(id);
+        gtfs.stopIndex.set(id, gtfs.stopIds.length - 1);
+        byName.set(name, stop);
+      } else {
+        stop.local = true;
+      }
+      localStopIds.set(name, stop.id);
+      return stop.id;
+    }
+
+    const serviceByMask = new Map();
+    function serviceFor(mask){
+      if(!serviceByMask.has(mask)){
+        const id = 'local-svc:' + mask;
+        serviceByMask.set(mask, id);
+      }
+      return serviceByMask.get(mask);
+    }
+
+    const allMasks = new Set();
+    for(const line of data.lines){
+      const routeId = 'local-route:' + line.id;
+      const agencyId = 'local-agency:' + line.agency;
+      if(!gtfs.agencies.has(agencyId)) gtfs.agencies.set(agencyId, line.agency);
+      gtfs.routes.set(routeId, {
+        agency: agencyId,
+        short: line.short,
+        type: '3',
+        long: line.name + ' · ' + line.long
+      });
+      if(!gtfs.routeTrips.has(routeId)) gtfs.routeTrips.set(routeId, []);
+      const routeTripIds = gtfs.routeTrips.get(routeId);
+
+      let patternIndex = 0;
+      for(const pattern of line.patterns){
+        const stopIds = pattern.stops.map(ensureStop);
+        for(const trip of pattern.trips){
+          const tripId = 'local-trip:' + line.id + ':' + patternIndex + ':' + trip.start + ':' + trip.days;
+          patternIndex++;
+          const startSec = parseClock(trip.start);
+          const service = serviceFor(trip.days);
+          allMasks.add(trip.days);
+
+          gtfs.tripService.set(tripId, service);
+          gtfs.tripHeadsign.set(tripId, pattern.stops[pattern.stops.length - 1] || '');
+          gtfs.tripRoute.set(tripId, routeId);
+          routeTripIds.push(tripId);
+
+          let lastSec = startSec;
+          const flat = [];
+          for(let i = 0; i < stopIds.length; i++){
+            const sec = startSec + (pattern.offsets[i] || 0);
+            lastSec = sec;
+            const stopId = stopIds[i];
+            if(!gtfs.stopTimes.has(stopId)) gtfs.stopTimes.set(stopId, []);
+            gtfs.stopTimes.get(stopId).push({t: tripId, s: sec});
+            flat.push(gtfs.stopIndex.has(stopId) ? gtfs.stopIndex.get(stopId) : -1, sec, i);
+          }
+          gtfs.tripStops.set(tripId, flat);
+          gtfs.firstStop.set(tripId, [0, stopIds[0], startSec]);
+          gtfs.lastStop.set(tripId, [stopIds.length - 1, stopIds[stopIds.length - 1], lastSec]);
+        }
+      }
+    }
+
+    for(const offset of [0, 1]){
+      const active = gtfs.activeByDate.get(offset);
+      if(!active) continue;
+      const maskIndex = (luxWeekdayIndex(offset) + 6) % 7; // Montag = 0
+      for(const mask of allMasks){
+        if(mask[maskIndex] === '1') active.add(serviceFor(mask));
+      }
+    }
+  }
+
+  function modeOf(type){
+    return type==='0' ? 'tram' : (type==='1'||type==='2' ? 'train' : (type==='3' ? 'bus' : 'unknown'));
+  }
+
+  function operatorShort(name){
+    if(!name) return '—';
+    const n = String(name);
+    if(n.includes('Luxtram')) return 'Luxtram';
+    if(n.includes('Chemins de Fer') || n.includes('Société Nationale')) return 'CFL';
+    if(n.includes('Régime Général')) return 'RGTR';
+    if(n.includes('Ville de Luxembourg') || n.includes('Autobus-Verein')) return 'AVL';
+    if(n.includes('TICE')) return 'TICE';
+    if(n.startsWith('Dudbus') || n.includes('Citybus') || n.includes('Citynavette')) return n;
+    return n.length>22 ? n.slice(0,19)+'…' : n;
+  }
+
+  const RGTR_OPERATORS = (()=>{
+    const alphaIndex = new Map([...RGTR_OP_ALPHABET].map((c,i)=>[c,i]));
+    const decode = c => RGTR_OPERATOR_NAMES[alphaIndex.get(c)];
+    const lineDefaults = new Map();
+    RGTR_LINE_ORDER.forEach((line,i)=> lineDefaults.set(line, decode(RGTR_LINE_DEFAULT[i])));
+    const tripExceptions = new Map();
+    for(let i=0; i<RGTR_TRIP_EXCEPTIONS.length; i+=9){
+      const code = RGTR_TRIP_EXCEPTIONS[i+8];
+      tripExceptions.set(RGTR_TRIP_EXCEPTIONS.slice(i,i+8), code === '*' ? '*' : decode(code));
+    }
+    const lineAll = new Map();
+    Object.keys(RGTR_LINE_ALL).forEach(line=>{
+      lineAll.set(line, RGTR_LINE_ALL[line].map(i=>RGTR_OPERATOR_NAMES[i]));
+    });
+    return {lineDefaults, tripExceptions, lineAll};
+  })();
+
+  function rgtrLineOperators(line){
+    const key = String(line);
+    const all = RGTR_OPERATORS.lineAll.get(key);
+    if(all && all.length) return all;
+    const one = RGTR_OPERATORS.lineDefaults.get(key);
+    return one ? [one] : [];
+  }
+
+  function rgtrOperatorForLine(line, tripId){
+    const key = String(line);
+    if(tripId){
+      const exact = RGTR_OPERATORS.tripExceptions.get(String(tripId));
+      if(exact === '*'){
+        const all = rgtrLineOperators(key);
+        return all.length ? all.join(' / ') : null;
+      }
+      if(exact) return exact;
+    }
+    return RGTR_OPERATORS.lineDefaults.get(key) || null;
+  }
+
+  /* Schulbus-Erkennung: Linien, die speziell für Schulkinder verkehren.
+     Im öffentlichen GTFS steht oft nur die Agentur RGTR; Schulbusse erkennt man
+     häufig an Präfixen wie S, SC, Schul, School oder bekannten Schulbus-Liniennummern. */
+  const SCHOOLBUS_PREFIXES = ['S', 'SC', 'SCHUL', 'SCHOOL', 'SK', 'SB'];
+  const SCHOOLBUS_LINES = ['S1','S2','S3','S4','S5','S6','S7','S8','S9','SC1','SC2','SC3'];
+  function isSchoolBus(line, route){
+    const s = String(line).toUpperCase().trim();
+    if (SCHOOLBUS_LINES.includes(s)) return true;
+    const p = s.match(/^[A-Za-z]+/)?.[0];
+    if (p && SCHOOLBUS_PREFIXES.includes(p)) return true;
+    // Auch bei route_long_name oder headsign auf "Schul" prüfen
+    const routeLong = route ? (route.long || route.routeLong || '') : '';
+    const rl = String(routeLong).toUpperCase();
+    if (rl.includes('SCHUL') || rl.includes('SCHOOL')) return true;
+    return false;
+  }
+
+  /* ---------- Datenquellen-Helfer ---------- */
+  function allStops(){
+    if(gtfsReady && gtfs) return [...gtfs.stops.values()];
+    return STOPS;
+  }
+
+  function stopName(stopId){
+    if(gtfsReady && gtfs){
+      const s = gtfs.stops.get(stopId);
+      if(s) return s.name;
+    }
+    const fallback = STOPS.find(x=>x.id===stopId);
+    return fallback ? fallback.name : stopId;
+  }
+
+  function realDepartures(stopId, limit=12){
+    const out = [];
+    const list = gtfs.stopTimes.get(stopId);
+    if(!list) return out;
+    const ns = nowSecs();
+    for(let offset=0; offset<=1; offset++){
+      const active = gtfs.activeByDate.get(offset);
+      if(!active) continue;
+      for(const e of list){
+        const svc = gtfs.tripService.get(e.t);
+        if(!svc || !active.has(svc)) continue;
+        const absoluteSecs = e.s + offset*86400;
+        if(absoluteSecs < ns) continue;
+        const routeId = gtfs.tripRoute.get(e.t);
+        const rt = gtfs.routes.get(routeId);
+        let dir = gtfs.tripHeadsign.get(e.t)||'';
+        if(!dir){
+          const ls = gtfs.lastStop.get(e.t);
+          dir = ls ? (gtfs.stops.get(ls[1])||{}).name : '';
+        }
+        const agencyName = rt ? gtfs.agencies.get(rt.agency) : '—';
+        const operatorAgency = operatorShort(agencyName);
+        let operatorDisplay = operatorAgency;
+        let operatorDetail = operatorAgency;
+        if(operatorAgency === 'RGTR' && rt){
+          const comp = rgtrOperatorForLine(rt.short, e.t);
+          if(comp){
+            operatorDisplay = comp + ' (RGTR)';
+            operatorDetail = 'Linie ' + rt.short + ' • Betreiber: ' + comp + ' (RGTR) • laut NeTEx';
+          } else {
+            operatorDisplay = 'RGTR (Firma unbekannt)';
+            operatorDetail = 'Linie ' + rt.short + ' • Firma: In den NeTEx-Daten nicht zugeordnet';
+          }
+        }
+        out.push({
+          time: fmtHms(e.s),
+          line: rt ? rt.short : '?',
+          dir: dir || '—',
+          operator: operatorAgency,
+          operatorDisplay: operatorDisplay,
+          operatorFull: operatorDetail,
+          mode: modeOf(rt ? rt.type : '3'),
+          routeType: rt ? rt.type : '3',
+          routeLong: rt ? (rt.long||'') : '',
+          secs: absoluteSecs,
+          tomorrow: offset===1 || e.s>=86400,
+          demo: false
+        });
+      }
+    }
+    out.sort((a,b) => a.secs - b.secs);
+    return out.slice(0, limit);
+  }
+
+  function asDemoDeparture(d){
+    const op = operatorShort(AGENCY_MAP[d.operator]||AGENCY_MAP.default);
+    return {
+      time:d.time, line:d.line, dir:d.direction,
+      operator:op,
+      operatorDisplay: op === 'RGTR' ? 'RGTR (Firma unbekannt)' : op,
+      operatorFull: AGENCY_MAP[d.operator]||AGENCY_MAP.default,
+      mode: d.line==='CFL'?'train':(d.line==='Tram'?'tram':'bus'),
+      routeType: d.line==='CFL'?'2':'3',
+      routeLong:'', secs:null, tomorrow:false, demo:true
+    };
+  }
+  function getDeparturesForStop(stopId){
+    if(gtfsReady && gtfs){
+      let list = realDepartures(stopId);
+      if(!list.length){
+        const name = stopName(stopId);
+        const match = [...gtfs.stops.values()].find(s=>s.name===name);
+        if(match && match.id!==stopId) list = realDepartures(match.id);
+      }
+      if(list.length) return list;
+    }
+    const embedded = DEPARTURES_DATA[stopId];
+    if(embedded && embedded.length) return embedded.map(asDemoDeparture);
+    return generateGenericDepartures(stopName(stopId)).map(asDemoDeparture);
+  }
+
+  function hashString(s){
+    let h = 0;
+    for(let i=0;i<s.length;i++) h = ((h<<5)-h + s.charCodeAt(i))|0;
+    return Math.abs(h);
+  }
+  function generateGenericDepartures(name){
+    const lines = ['1','2','16','17','CFL'];
+    const dirs = ['Luxembourg Centre','Kirchberg','Gare','Esch-sur-Alzette'];
+    const ops = ['AVL','CFL','TRAM'];
+    const deps = [];
+    const base = hashString(String(name)) % 12;
+    for(let i=0;i<4;i++){
+      const mins = 5 + base + i*6;
+      const t = luxParts(new Date(Date.now()+mins*60000));
+      deps.push({
+        line: lines[i % lines.length],
+        direction: dirs[i % dirs.length],
+        operator: ops[i % ops.length],
+        time: String(t.h).padStart(2,'0') + ':' + String(t.m).padStart(2,'0')
+      });
+    }
+    return deps;
+  }
+
+  function getNextDepartureForStop(stopId){
+    const list = getDeparturesForStop(stopId);
+    return list[0] || null;
+  }
+
+  /* ---------- UI ---------- */
+  const el = {
+    liveClock: document.getElementById('liveClock'),
+    tabHomeBtn: document.getElementById('tabHomeBtn'),
+    tabSearchBtn: document.getElementById('tabSearchBtn'),
+    tabLinesBtn: document.getElementById('tabLinesBtn'),
+    tabHome: document.getElementById('tab-home'),
+    tabSearch: document.getElementById('tab-search'),
+    tabLines: document.getElementById('tab-lines'),
+    stopSearch: document.getElementById('stopSearch'),
+    stopList: document.getElementById('stopList'),
+    stopEmpty: document.getElementById('stopEmpty'),
+    suggestionsGrid: document.getElementById('suggestionsGrid'),
+    suggestionsTitle: document.getElementById('suggestionsTitle'),
+    searchAside: document.getElementById('searchAside'),
+    btnExpandSearch: document.getElementById('btnExpandSearch'),
+    sourceChip: document.getElementById('sourceChip'),
+    favGrid: document.getElementById('favGrid'),
+    favEmpty: document.getElementById('favEmpty'),
+    btnAddFavSearch: document.getElementById('btnAddFavSearch'),
+    homeDepTitle: document.getElementById('homeDepTitle'),
+    homeDemoNotice: document.getElementById('homeDemoNotice'),
+    homeDepEmpty: document.getElementById('homeDepEmpty'),
+    homeDepFilter: document.getElementById('homeDepFilter'),
+    homeDepartures: document.getElementById('homeDepartures'),
+    homeDepError: document.getElementById('homeDepError'),
+    homeDepUpdated: document.getElementById('homeDepUpdated'),
+    searchDepTitle: document.getElementById('searchDepTitle'),
+    searchDemoNotice: document.getElementById('searchDemoNotice'),
+    searchDepEmpty: document.getElementById('searchDepEmpty'),
+    searchDepFilter: document.getElementById('searchDepFilter'),
+    searchDepartures: document.getElementById('searchDepartures'),
+    searchDepError: document.getElementById('searchDepError'),
+    searchDepUpdated: document.getElementById('searchDepUpdated'),
+    lineSearch: document.getElementById('lineSearch'),
+    lineList: document.getElementById('lineList'),
+    lineEmpty: document.getElementById('lineEmpty'),
+    lineStatus: document.getElementById('lineStatus'),
+    lineDetailTitle: document.getElementById('lineDetailTitle'),
+    lineDetailEmpty: document.getElementById('lineDetailEmpty'),
+    lineDetail: document.getElementById('lineDetail'),
+    lineDetailHead: document.getElementById('lineDetailHead'),
+    lineDirectionSelect: document.getElementById('lineDirectionSelect'),
+    lineTripList: document.getElementById('lineTripList'),
+    lineStopList: document.getElementById('lineStopList'),
+    lineStopsTitle: document.getElementById('lineStopsTitle'),
+    lineDetailNote: document.getElementById('lineDetailNote'),
+    localInfoList: document.getElementById('localInfoList'),
+    tabCompaniesBtn: document.getElementById('tabCompaniesBtn'),
+    tabCompanies: document.getElementById('tab-companies'),
+    companySearch: document.getElementById('companySearch'),
+    companyList: document.getElementById('companyList'),
+    companyEmpty: document.getElementById('companyEmpty'),
+    companyStatus: document.getElementById('companyStatus'),
+    companyDetailTitle: document.getElementById('companyDetailTitle'),
+    companyDetailEmpty: document.getElementById('companyDetailEmpty'),
+    companyDetail: document.getElementById('companyDetail'),
+    companyDetailHead: document.getElementById('companyDetailHead'),
+    companyLineList: document.getElementById('companyLineList'),
+    companyDetailNote: document.getElementById('companyDetailNote'),
+    tabMapBtn: document.getElementById('tabMapBtn'),
+    tabMap: document.getElementById('tab-map'),
+    mapStopSearch: document.getElementById('mapStopSearch'),
+    mapStopList: document.getElementById('mapStopList'),
+    mapStopEmpty: document.getElementById('mapStopEmpty'),
+    mapBtnNearby: document.getElementById('mapBtnNearby'),
+    mapLineSelect: document.getElementById('mapLineSelect'),
+    mapStatus: document.getElementById('mapStatus'),
+    mapResetBtn: document.getElementById('mapResetBtn'),
+    mapError: document.getElementById('mapError'),
+  };
+
+  let currentStopId = null;
+  let currentStopName = null;
+  let currentFilter = 'all';
+  let currentLineMode = 'all';
+  let currentLineKey = null;
+  let currentLineDirection = '';
+  let currentLineTripKey = null;
+  let currentCompanyKey = null;
+
+  function escapeHtml(t){ return String(t===''?t:t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  /* Clock */
+  function updateClock(){
+    const p = luxParts();
+    el.liveClock.textContent = [p.h,p.m,p.s].map(n=>String(n).padStart(2,'0')).join(':');
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  /* Theme */
+  const themeBtn = document.getElementById('btnTheme');
+  function applyTheme(theme){
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('luxbus_theme', theme);
+  }
+  const savedTheme = localStorage.getItem('luxbus_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(savedTheme);
+  themeBtn.addEventListener('click', ()=>{
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  });
+
+  /* Toast */
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+
+  /* Auto-refresh */
+  const refreshBtn = document.getElementById('btnRefresh');
+  let autoRefresh = localStorage.getItem('luxbus_autorefresh') === '1';
+  function startAutoRefresh(){
+    if(refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(()=>{
+      if(currentStopId){
+        renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+        renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+        renderFavorites();
+      }
+    }, 60000);
+  }
+  function stopAutoRefresh(){
+    if(refreshTimer){ clearInterval(refreshTimer); refreshTimer=null; }
+  }
+  refreshBtn.addEventListener('click', ()=>{
+    autoRefresh = !autoRefresh;
+    localStorage.setItem('luxbus_autorefresh', autoRefresh ? '1' : '0');
+    refreshBtn.textContent = autoRefresh ? '⏸️' : '🔄';
+    refreshBtn.title = autoRefresh ? 'Auto-Refresh an (60s)' : 'Auto-Refresh aus';
+    if(autoRefresh) startAutoRefresh(); else stopAutoRefresh();
+    toast(autoRefresh ? 'Auto-Refresh aktiviert' : 'Auto-Refresh deaktiviert');
+  });
+  if(autoRefresh){
+    refreshBtn.textContent = '⏸️';
+    refreshBtn.title = 'Auto-Refresh an (60s)';
+    startAutoRefresh();
+  }
+
+  /* Tabs */
+  el.tabHomeBtn.addEventListener('click', ()=>switchTab('home'));
+  el.tabSearchBtn.addEventListener('click', ()=>switchTab('search'));
+  el.tabLinesBtn.addEventListener('click', ()=>switchTab('lines'));
+  el.tabCompaniesBtn.addEventListener('click', ()=>switchTab('companies'));
+  el.tabMapBtn.addEventListener('click', ()=>switchTab('map'));
+  function switchTab(tab){
+    el.tabHomeBtn.classList.toggle('active', tab==='home');
+    el.tabSearchBtn.classList.toggle('active', tab==='search');
+    el.tabLinesBtn.classList.toggle('active', tab==='lines');
+    el.tabCompaniesBtn.classList.toggle('active', tab==='companies');
+    el.tabMapBtn.classList.toggle('active', tab==='map');
+    el.tabHome.classList.toggle('active', tab==='home');
+    el.tabSearch.classList.toggle('active', tab==='search');
+    el.tabLines.classList.toggle('active', tab==='lines');
+    el.tabCompanies.classList.toggle('active', tab==='companies');
+    el.tabMap.classList.toggle('active', tab==='map');
+    if(tab==='home') renderFavorites();
+    if(tab==='lines'){ renderLineList(); renderLocalInfo(); }
+    if(tab==='companies') renderCompanyList();
+    if(tab==='map') openMapTab();
+  }
+
+  /* Favorites */
+  function getFavorites(){ try{ return JSON.parse(localStorage.getItem('luxbus_favorites')||'[]'); }catch(e){ return []; } }
+  function saveFavorites(favs){ localStorage.setItem('luxbus_favorites', JSON.stringify(favs)); }
+  function addFavorite(id, name){ const favs=getFavorites(); if(!favs.some(f=>f.id===id)) favs.push({id,name}); saveFavorites(favs); }
+  function removeFavorite(id){ const favs=getFavorites().filter(f=>f.id!==id); saveFavorites(favs); renderFavorites(); if(currentStopId===id) currentStopId=null; clearReminder(id); }
+
+  function renderFavorites(){
+    const favs = getFavorites();
+    el.favGrid.querySelectorAll('.fav-card').forEach(card=>card.remove());
+    if(favs.length===0){ el.favEmpty.style.display='block'; return; }
+    el.favEmpty.style.display='none';
+    const items = favs.map(f=>({...f, dep:getNextDepartureForStop(f.id)}))
+      .sort((a,b)=>(a.dep?.secs ?? Infinity)-(b.dep?.secs ?? Infinity));
+    items.forEach(({id,name,dep})=>{
+      const card = document.createElement('div');
+      card.className='fav-card'+(currentStopId===id ? ' selected' : '');
+      const lineMode = dep ? dep.mode : 'unknown';
+      const school = dep && isSchoolBus(dep.line, dep);
+      const detail = dep
+        ? `<b>Linie ${escapeHtml(dep.line)}</b> · ${escapeHtml(dep.operatorFull || dep.operatorDisplay)}<br>Richtung ${escapeHtml(dep.dir)}${dep.tomorrow ? ' (morgen)' : ''}${dep.demo ? ' · ⚠️ Demo' : ''}`
+        : 'Keine Abfahrten heute';
+      card.innerHTML = `
+        <div class="fav-header">
+          <div class="fav-name">${escapeHtml(name)}</div>
+          <button class="fav-remove" title="Entfernen">✕</button>
+        </div>
+        <div class="fav-next">
+          ${dep ? `
+            <div class="fav-dep">
+              <span class="fav-line ${lineMode} line-hint" data-tip="${escapeHtml(dep.operatorFull || dep.operatorDisplay)}">${escapeHtml(dep.line)}</span>${school ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
+              <span class="fav-time">${escapeHtml(dep.time)}</span>
+              <span class="fav-dir line-hint" data-tip="Linie ${escapeHtml(dep.line)}">${escapeHtml(dep.dir)}</span>
+              <span class="fav-op">${escapeHtml(dep.operatorDisplay)}</span>
+              <span class="fav-remind ${reminderTimers[id]?'active':''}" title="Erinnerung setzen">🔔</span>
+            </div>
+          ` : ''}
+          <div class="fav-detail">${detail}</div>
+        </div>
+      `;
+      card.addEventListener('click', (e)=>{
+        if(e.target.classList.contains('fav-remove')){ removeFavorite(id); return; }
+        if(e.target.classList.contains('fav-remind')){ toggleReminder(id, dep); return; }
+        currentStopId = id; currentStopName = name;
+        collapseSearch();
+        showDepartures(id, name);
+        switchTab('home');
+      });
+      el.favGrid.appendChild(card);
+    });
+  }
+
+  el.btnAddFavSearch.addEventListener('click', ()=>{
+    if(currentStopId && currentStopName){
+      addFavorite(currentStopId, currentStopName);
+      renderFavorites();
+      switchTab('home');
+    } else {
+      switchTab('search'); el.stopSearch.focus();
+    }
+  });
+
+  /* Reminders */
+  function toggleReminder(stopId, dep){
+    if(reminderTimers[stopId]){
+      clearReminder(stopId);
+      renderFavorites();
+      toast('Erinnerung entfernt');
+      return;
+    }
+    if(!dep || !dep.secs){
+      toast('Keine Zeit für Erinnerung verfügbar');
+      return;
+    }
+    const now = nowSecs();
+    let diff = dep.secs - now;
+    if(diff < 0) diff += 86400;
+    const ms = diff * 1000;
+    if(ms <= 0){
+      toast('Abfahrt ist bereits vorbei');
+      return;
+    }
+    reminderTimers[stopId] = setTimeout(()=>{
+      delete reminderTimers[stopId];
+      renderFavorites();
+      if(Notification.permission === 'granted'){
+        new Notification('🚌 Abfahrt bald!', {body: `${dep.line} nach ${dep.dir} um ${dep.time}`, icon:'./icon-192.png'});
+      }
+      toast(`Abfahrt ${dep.line} startet bald`);
+    }, ms);
+    renderFavorites();
+    toast('Erinnerung gesetzt ('+Math.round(ms/60000)+' Min)');
+  }
+  function clearReminder(stopId){
+    if(reminderTimers[stopId]){ clearTimeout(reminderTimers[stopId]); delete reminderTimers[stopId]; }
+  }
+  if('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied'){
+    // nicht automatisch fragen, nur bei Bedarf
+  }
+
+  /* Share */
+  document.getElementById('btnShare').addEventListener('click', async ()=>{
+    const text = `Abfahrten an ${currentStopName || 'Haltestelle'}`;
+    const shareUrl = new URL(window.location.href);
+    if(currentStopId) shareUrl.searchParams.set('stop', currentStopId);
+    else shareUrl.searchParams.delete('stop');
+    const url = shareUrl.toString();
+    if(navigator.share){
+      try{ await navigator.share({title:text,text:text,url:url}); return; }catch(e){}
+    }
+    try{
+      await navigator.clipboard.writeText(url);
+      toast('Link kopiert');
+    }catch(e){
+      prompt('Link kopieren:', url);
+    }
+  });
+
+  /* Search & Suggestions */
+  function popularStops(){
+    const stops = allStops();
+    const byName = new Map(stops.map(s=>[s.name, s]));
+    const result = [];
+    for(const n of POPULAR_NAMES){ if(byName.has(n)) result.push(byName.get(n)); }
+    let i=0;
+    while(result.length < 8 && i < stops.length){
+      if(!result.includes(stops[i])) result.push(stops[i]);
+      i++;
+    }
+    return result.slice(0, 8);
+  }
+
+  function renderSuggestions(filterStops){
+    const grid = el.suggestionsGrid;
+    grid.innerHTML='';
+    const list = filterStops || popularStops();
+    list.slice(0, 24).forEach(s=>{
+      const chip = document.createElement('div');
+      chip.className='suggestion-chip';
+      chip.innerHTML = `
+        <span class="chip-name">📍 ${escapeHtml(s.name)}</span>
+        <span class="chip-id">${escapeHtml(s.id)}</span>
+        <span class="chip-arrow">›</span>
+      `;
+      chip.addEventListener('click', ()=>{
+        currentStopId = s.id; currentStopName = s.name;
+        el.stopSearch.value = s.name;
+        hideSuggestions();
+        collapseSearch();
+        showDepartures(s.id, s.name);
+        switchTab('home');
+      });
+      grid.appendChild(chip);
+    });
+    el.suggestionsTitle.style.display = list.length ? 'block' : 'none';
+    el.stopList.style.display='none';
+    el.stopEmpty.style.display='none';
+  }
+
+  function hideSuggestions(){
+    el.suggestionsGrid.innerHTML='';
+    el.suggestionsTitle.style.display='none';
+  }
+
+  function collapseSearch(){
+    el.searchAside.classList.add('search-collapsed');
+    el.btnExpandSearch.classList.remove('search-collapsed');
+  }
+
+  function expandSearch(){
+    el.searchAside.classList.remove('search-collapsed');
+    el.btnExpandSearch.classList.add('search-collapsed');
+    el.stopSearch.focus();
+  }
+
+  document.getElementById('btnExpandSearch').addEventListener('click', ()=>{
+    expandSearch();
+    switchTab('search');
+  });
+
+  function renderStops(stops){
+    el.stopList.innerHTML='';
+    if(stops.length===0){ el.stopEmpty.style.display='block'; el.stopList.style.display='none'; return; }
+    el.stopEmpty.style.display='none';
+    el.stopList.style.display='block';
+    stops.forEach(s=>{
+      const li = document.createElement('li');
+      li.className='stop-item';
+      li.innerHTML = `
+        <div class="stop-info">
+          <div class="name">📍 ${escapeHtml(s.name)}</div>
+          <div class="meta"><span class="stop-id">${escapeHtml(s.id)}</span></div>
+        </div>
+      `;
+      li.addEventListener('click', ()=>{
+        el.stopList.querySelectorAll('.stop-item').forEach(x=>x.classList.remove('selected'));
+        li.classList.add('selected');
+        currentStopId = s.id; currentStopName = s.name;
+        hideSuggestions();
+        collapseSearch();
+        showDepartures(s.id, s.name);
+        switchTab('home');
+      });
+      el.stopList.appendChild(li);
+    });
+  }
+
+  el.stopSearch.addEventListener('input', ()=>{
+    const q = el.stopSearch.value.trim().toLowerCase();
+    if(q===''){
+      renderSuggestions();
+      return;
+    }
+    const filtered = allStops().filter(s => (s.name||'').toLowerCase().includes(q) || (s.id||'').toLowerCase().includes(q));
+    renderSuggestions(filtered);
+  });
+
+  /* Linienfilter für Abfahrten */
+  el.homeDepFilter.addEventListener('input', ()=>{
+    currentLineFilter = el.homeDepFilter.value.trim();
+    if(currentStopId){
+      renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+    }
+  });
+  el.searchDepFilter.addEventListener('input', ()=>{
+    currentLineFilter = el.searchDepFilter.value.trim();
+    if(currentStopId){
+      renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+    }
+  });
+
+  /* Filter chips (Abfahrten) */
+  document.querySelectorAll('.filter-chip[data-filter]').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      document.querySelectorAll('.filter-chip[data-filter]').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      currentFilter = chip.dataset.filter;
+      if(currentStopId){
+        const depList = document.getElementById('homeDepartures');
+        renderDeparturesList(depList, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+      }
+    });
+  });
+
+  function filterDeparturesByMode(departures){
+    if(currentFilter === 'all') return departures;
+    if(currentFilter === 'schoolbus') return departures.filter(d => isSchoolBus(d.line, d));
+    return departures.filter(d => d.mode === currentFilter);
+  }
+
+  /* ---------- Linien-Browser ---------- */
+  let linesIndex = null;
+  let lineDetailState = null;
+
+  function modeLabel(mode){
+    return mode==='train' ? '🚆 Zug' : mode==='tram' ? '🚊 Tram' : mode==='bus' ? '🚌 Bus' : 'Fahrzeug';
+  }
+
+  function compareLines(a,b){
+    const aNum = /^\d+$/.test(a.short), bNum = /^\d+$/.test(b.short);
+    if(aNum && bNum) return (+a.short - +b.short) || String(a.short).localeCompare(String(b.short)) || String(a.agencyShort||'').localeCompare(String(b.agencyShort||''));
+    if(aNum) return -1;
+    if(bNum) return 1;
+    return String(a.short).localeCompare(String(b.short), 'de', {numeric:true}) || String(a.agencyShort||'').localeCompare(String(b.agencyShort||''));
+  }
+
+  function lineOperatorFor(routeObjs){
+    const counts = new Map();
+    routeObjs.forEach(rt=>{
+      const name = (gtfs && gtfs.agencies.get(rt.agency)) || '';
+      const short = operatorShort(name);
+      const key = short + '|' + name;
+      counts.set(key, (counts.get(key)||0)+1);
+    });
+    let best = null, bestCount = -1;
+    for(const [key,count] of counts){
+      if(count > bestCount){
+        bestCount = count;
+        const i = key.indexOf('|');
+        best = {short:key.slice(0,i), full:key.slice(i+1)};
+      }
+    }
+    return best || {short:'—', full:'Firma unbekannt'};
+  }
+
+  function lineOperatorDisplay(line){
+    if(line.agencyShort === 'RGTR'){
+      const ops = rgtrLineOperators(line.short);
+      if(!ops.length) return 'RGTR (Firma unbekannt)';
+      return ops.join(' / ') + ' (RGTR)';
+    }
+    return line.agencyShort || 'Firma unbekannt';
+  }
+
+  function buildLinesIndex(){
+    if(linesIndex) return linesIndex;
+    if(!gtfsReady || !gtfs) return null;
+    const map = new Map();
+    for(const [routeId, route] of gtfs.routes){
+      const shortName = String(route.short||'').trim() || String(route.long||'').trim() || routeId;
+      if(!shortName) continue;
+      const agencyName = gtfs.agencies.get(route.agency) || '';
+      const opKey = operatorShort(agencyName);
+      const key = shortName + '|' + opKey;
+      let line = map.get(key);
+      if(!line){
+        line = {key, short:shortName, routeIds:[], routeObjs:[], tripIds:[], modes:{}, long:'', demo:false};
+        map.set(key, line);
+      }
+      const mode = modeOf(route.type);
+      line.routeIds.push(routeId);
+      line.routeObjs.push(route);
+      line.modes[mode] = (line.modes[mode]||0)+1;
+      if(!line.long && route.long) line.long = route.long;
+      const trips = gtfs.routeTrips.get(routeId) || [];
+      for(const t of trips) line.tripIds.push(t);
+    }
+
+    const lines = [...map.values()];
+    for(const line of lines){
+      let bestMode='bus', bestCount=-1;
+      for(const m in line.modes){
+        if(line.modes[m] > bestCount){ bestCount = line.modes[m]; bestMode = m; }
+      }
+      line.mode = bestMode;
+      const op = lineOperatorFor(line.routeObjs);
+      line.agencyShort = op.short;
+      line.agencyFull = op.full;
+      line.local = line.routeIds.some(id=>String(id).startsWith('local-route:'));
+      const dirs = new Set();
+      for(const tripId of line.tripIds){
+        let dir = (gtfs.tripHeadsign.get(tripId)||'').trim();
+        if(!dir){
+          const ls = gtfs.lastStop.get(tripId);
+          if(ls) dir = (gtfs.stops.get(ls[1])||{}).name || '';
+        }
+        dirs.add(dir || 'Unbekannte Richtung');
+      }
+      line.directionCount = dirs.size;
+      line.tripCount = line.tripIds.length;
+      line.school = isSchoolBus(line.short, {long:line.long});
+    }
+    lines.sort(compareLines);
+    linesIndex = {lines, byKey:map, demo:false};
+    return linesIndex;
+  }
+
+  function parseClock(text){
+    const p = String(text||'0:0').split(':');
+    return (+p[0]||0)*3600 + (+p[1]||0)*60;
+  }
+
+  function buildFallbackLines(){
+    const map = new Map();
+    for(const [stopId, deps] of Object.entries(DEPARTURES_DATA)){
+      for(const d of deps){
+        const shortName = String(d.line);
+        const opShort = operatorShort(d.operator);
+        const key = shortName + '|' + opShort;
+        let line = map.get(key);
+        if(!line){
+          line = {
+            key, short:shortName, mode:d.line==='CFL'?'train':(d.line==='Tram'?'tram':'bus'),
+            demo:true, tripIds:[], routeObjs:[], dirSet:new Set(), stops:new Map(), deps:[],
+            agencyShort:opShort, agencyFull:d.operator, school:isSchoolBus(shortName,{})
+          };
+          map.set(key, line);
+        }
+        line.dirSet.add(d.direction);
+        line.stops.set(stopId, stopName(stopId));
+        line.deps.push({stopId, stopName:stopName(stopId), dir:d.direction, time:d.time, sec:parseClock(d.time)});
+      }
+    }
+    const lines = [...map.values()];
+    lines.forEach(line=>{
+      line.directionCount = line.dirSet.size;
+      line.tripCount = line.deps.length;
+    });
+    lines.sort(compareLines);
+    return {lines, byKey:map, demo:true};
+  }
+
+  function renderLineList(){
+    if(!el.lineList) return;
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
+    if(!index) return;
+    const q = el.lineSearch.value.trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const lines = index.lines.filter(line=>{
+      if(currentLineMode !== 'all' && line.mode !== currentLineMode) return false;
+      if(!tokens.length) return true;
+      const haystack = [line.short, line.long||'', line.agencyFull||'', line.agencyShort||'', lineOperatorDisplay(line)]
+        .join(' ').toLowerCase();
+      return tokens.every(tok=>haystack.includes(tok));
+    });
+    el.lineList.innerHTML='';
+    el.lineEmpty.style.display = lines.length ? 'none' : 'block';
+    el.lineStatus.textContent = (index.demo ? '⚠️ Demo-Daten (offline). ' : '')
+      + lines.length + ' Linie' + (lines.length===1?'':'n')
+      + (index.demo ? '' : ' · Fahrplandaten');
+    lines.forEach(line=>{
+      const li = document.createElement('li');
+      li.className = 'line-item' + (currentLineKey===line.key ? ' selected' : '');
+      const meta = [
+        index.demo ? 'Demo' : modeLabel(line.mode),
+        lineOperatorDisplay(line),
+        line.directionCount + ' Richtung' + (line.directionCount===1?'':'en'),
+        line.tripCount + ' Fahrt' + (line.tripCount===1?'':'en')
+      ];
+      li.innerHTML = `
+        <span class="line ${line.mode} line-badge">${escapeHtml(line.short)}</span>
+        <div class="line-info">
+          <div class="name">${escapeHtml(line.long || 'Linie '+line.short)}</div>
+          <div class="meta">${meta.map(escapeHtml).join(' · ')}</div>
+        </div>
+        ${line.school ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
+      `;
+      li.addEventListener('click', ()=>selectLine(line.key));
+      el.lineList.appendChild(li);
+    });
+  }
+
+  function renderLocalInfo(){
+    if(!el.localInfoList || typeof LOCAL_BUS_DATA === 'undefined') return;
+    el.localInfoList.innerHTML = LOCAL_BUS_DATA.info.map(item=>`
+      <li class="line-item" style="cursor:default">
+        <span class="line bus line-badge" style="font-size:0.8rem">🚐</span>
+        <div class="line-info">
+          <div class="name">${escapeHtml(item.name)}</div>
+          <div class="meta">${escapeHtml(item.area)} · ${escapeHtml(item.note)}</div>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function selectLine(key){
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
+    if(!index) return;
+    const line = index.byKey.get(key);
+    if(!line) return;
+    if(currentLineKey !== key){
+      currentLineDirection = '';
+      currentLineTripKey = null;
+      lineDetailState = null;
+    }
+    currentLineKey = key;
+    renderLineList();
+    if(line.demo) renderDemoLineDetail(line);
+    else renderGtfsLineDetail(line);
+  }
+
+  /* ---------- Unternehmen ---------- */
+  let companiesIndex = null;
+
+  function companyInitials(name){
+    const skip = new Set(['sa','sàrl','sarl','ag','gmbh','n.','de','des','du','la','le','les','voyages','autobus','mobility','transports','transport']);
+    const clean = String(name).replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s\-–/]/gu, ' ');
+    const words = clean.split(/[\s\-–/]+/).filter(Boolean);
+    const picked = words.filter(w=>!skip.has(w.toLowerCase()));
+    const src = (picked.length ? picked : words).slice(0,2);
+    return src.map(w=>w[0]).join('').toUpperCase() || '🏢';
+  }
+
+  function lineCompanyEntries(line){
+    if(line.agencyShort === 'RGTR'){
+      const ops = rgtrLineOperators(line.short);
+      if(ops.length){
+        return ops.map(name=>({name, group:'RGTR', rgtr:true, shared:ops.length>1, allOps:ops}));
+      }
+      return [{name:'RGTR – Firma unbekannt', group:'RGTR', rgtr:true, shared:false, allOps:[]}];
+    }
+    return [{
+      name: line.agencyFull || line.agencyShort || 'Firma unbekannt',
+      group: line.agencyShort || 'OP',
+      rgtr: false,
+      shared: false,
+      allOps: []
+    }];
+  }
+
+  function buildCompaniesIndex(){
+    if(companiesIndex && !(companiesIndex.demo && gtfsReady)) return companiesIndex;
+    companiesIndex = null;
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
+    if(!index) return null;
+    const map = new Map();
+    for(const line of index.lines){
+      for(const entry of lineCompanyEntries(line)){
+        const key = entry.group + '|' + entry.name;
+        let company = map.get(key);
+        if(!company){
+          company = {key, name:entry.name, group:entry.group, rgtr:entry.rgtr, lines:[], tripCount:0, modes:{}};
+          map.set(key, company);
+        }
+        company.lines.push({line, shared:entry.shared, allOps:entry.allOps});
+        company.tripCount += line.tripCount || 0;
+        company.modes[line.mode] = (company.modes[line.mode]||0)+1;
+      }
+    }
+    const companies = [...map.values()];
+    for(const company of companies){
+      company.lines.sort((a,b)=>compareLines(a.line, b.line));
+      company.lineCount = company.lines.length;
+      let bestMode='bus', bestCount=-1;
+      for(const m in company.modes){
+        if(company.modes[m] > bestCount){ bestCount = company.modes[m]; bestMode = m; }
+      }
+      company.mode = bestMode;
+      company.initials = companyInitials(company.name);
+    }
+    companies.sort((a,b)=>{
+      if(a.rgtr !== b.rgtr) return a.rgtr ? -1 : 1;
+      return a.name.localeCompare(b.name, 'de', {numeric:true});
+    });
+    companiesIndex = {companies, byKey:map, demo:index.demo, lineCount:index.lines.length};
+    return companiesIndex;
+  }
+
+  function companyMetaParts(company){
+    return [
+      modeLabel(company.mode),
+      company.lineCount + ' Linie' + (company.lineCount===1?'':'n'),
+      company.tripCount + ' Fahrt' + (company.tripCount===1?'':'en')
+    ];
+  }
+
+  function renderCompanyList(){
+    if(!el.companyList) return;
+    const index = buildCompaniesIndex();
+    if(!index) return;
+    const q = el.companySearch.value.trim().toLowerCase();
+    const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+    const companies = index.companies.filter(company=>{
+      if(!tokens.length) return true;
+      const lineHaystack = company.lines.map(x=>x.line.short + ' ' + (x.line.long||'')).join(' ');
+      const haystack = [company.name, company.group, lineHaystack].join(' ').toLowerCase();
+      return tokens.every(tok=>haystack.includes(tok));
+    });
+    el.companyList.innerHTML='';
+    el.companyEmpty.style.display = companies.length ? 'none' : 'block';
+    el.companyStatus.textContent = (index.demo ? '⚠️ Demo-Daten (offline). ' : '')
+      + companies.length + ' Unternehmen · ' + index.lineCount + ' Linien'
+      + (index.demo ? '' : ' · Fahrplandaten');
+    companies.forEach(company=>{
+      const li = document.createElement('li');
+      li.className = 'line-item company-item' + (currentCompanyKey===company.key ? ' selected' : '');
+      li.innerHTML = `
+        <span class="company-badge">${escapeHtml(company.initials)}</span>
+        <div class="line-info">
+          <div class="name">${escapeHtml(company.name)}</div>
+          <div class="meta">${companyMetaParts(company).map(escapeHtml).join(' · ')}</div>
+        </div>
+      `;
+      li.addEventListener('click', ()=>selectCompany(company.key));
+      el.companyList.appendChild(li);
+    });
+  }
+
+  function selectCompany(key){
+    const index = buildCompaniesIndex();
+    if(!index) return;
+    const company = index.byKey.get(key);
+    if(!company) return;
+    currentCompanyKey = key;
+    renderCompanyList();
+    el.companyDetailEmpty.style.display='none';
+    el.companyDetail.style.display='block';
+    el.companyDetailTitle.textContent = company.name;
+    el.companyDetailHead.innerHTML = `
+      <span class="company-badge">${escapeHtml(company.initials)}</span>
+      <div style="min-width:0;flex:1">
+        <h3>${escapeHtml(company.name)}</h3>
+        <div class="meta">${companyMetaParts(company).map(escapeHtml).join(' · ')}</div>
+        <div class="tiny-note">${company.rgtr ? 'RGTR-Subunternehmer laut NeTEx (ATP), Stand 25.11.2026' : 'Betreiber laut GTFS-Fahrplandaten'}</div>
+      </div>
+    `;
+    el.companyLineList.innerHTML='';
+    company.lines.forEach(({line, shared, allOps})=>{
+      const li = document.createElement('li');
+      li.className = 'line-item';
+      const others = shared ? allOps.filter(op=>op!==company.name) : [];
+      const meta = [
+        modeLabel(line.mode),
+        line.directionCount + ' Richtung' + (line.directionCount===1?'':'en'),
+        line.tripCount + ' Fahrt' + (line.tripCount===1?'':'en'),
+        line.school ? 'Schulbus' : null,
+        others.length ? 'auch: ' + others.join(' / ') : null
+      ].filter(Boolean);
+      li.innerHTML = `
+        <span class="line ${line.mode} line-badge">${escapeHtml(line.short)}</span>
+        <div class="line-info">
+          <div class="name">${escapeHtml(line.long || 'Linie '+line.short)}</div>
+          <div class="meta">${meta.map(escapeHtml).join(' · ')}</div>
+        </div>
+      `;
+      li.addEventListener('click', ()=>openLineFromCompany(line.key));
+      el.companyLineList.appendChild(li);
+    });
+    const sharedCount = company.lines.filter(x=>x.shared).length;
+    el.companyDetailNote.textContent = sharedCount
+      ? sharedCount + ' Linie' + (sharedCount===1?' wird':'n werden') + ' von mehreren Unternehmen gemeinsam bedient und erscheint bei jedem beteiligten Unternehmen. Tippe auf eine Linie, um Fahrten und Haltestellen zu öffnen.'
+      : 'Tippe auf eine Linie, um Fahrten und Haltestellen zu öffnen.';
+  }
+
+  function openLineFromCompany(key){
+    switchTab('lines');
+    selectLine(key);
+    const card = el.lineDetail.closest('.card');
+    if(card && card.scrollIntoView) card.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  /* ---------- Karte (OpenStreetMap / Leaflet) ---------- */
+  const mapState = {
+    map:null, L:null, stopLayer:null, routeLayer:null, markers:new Map(),
+    selectedStopId:null, leafletPromise:null
+  };
+  const MAP_CENTER = [49.6116, 6.1319];
+
+  function injectLeafletCss(href){
+    if(document.querySelector('link[data-map-leaflet]')) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = href; link.setAttribute('data-map-leaflet', '');
+    document.head.appendChild(link);
+  }
+
+  function injectScript(src){
+    return new Promise((resolve, reject)=>{
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = ()=>reject(new Error('Skript nicht geladen: '+src));
+      document.head.appendChild(script);
+    });
+  }
+
+  function loadLeaflet(){
+    if(window.L) return Promise.resolve(window.L);
+    if(mapState.leafletPromise) return mapState.leafletPromise;
+    mapState.leafletPromise = (async()=>{
+      const sources = [
+        {css:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', js:'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'},
+        {css:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css', js:'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js'}
+      ];
+      for(const source of sources){
+        try{
+          injectLeafletCss(source.css);
+          await injectScript(source.js);
+          if(window.L) return window.L;
+        }catch(e){ /* nächste Quelle probieren */ }
+      }
+      throw new Error('Leaflet nicht verfügbar');
+    })();
+    return mapState.leafletPromise;
+  }
+
+  function mapStops(){
+    return (gtfsReady && gtfs) ? [...gtfs.stops.values()] : STOPS;
+  }
+
+  function validMapStop(s){
+    const lat = +s.lat, lon = +s.lon;
+    return Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0);
+  }
+
+  function updateMapStatus(count){
+    if(!el.mapStatus) return;
+    const total = (count==null) ? mapStops().filter(validMapStop).length : count;
+    const route = (el.mapLineSelect.value && mapState.routeLayer && mapState.routeLayer.getLayers().length) ? ' · 1 Linienroute' : '';
+    el.mapStatus.textContent = (gtfsReady ? '🟢 Fahrplandaten' : '🟡 Demo-Daten (offline)')
+      + ' · ' + total + ' Haltestellen auf der Karte' + route;
+  }
+
+  function highlightMapStop(){
+    mapState.markers.forEach((marker, id)=>{
+      const selected = id === mapState.selectedStopId;
+      marker.setStyle({
+        radius: selected ? 7 : 3.5,
+        weight: selected ? 3 : 1,
+        color: selected ? '#d52b1e' : '#009edb',
+        fillColor: selected ? '#d52b1e' : '#009edb',
+        fillOpacity: selected ? 0.95 : 0.65
+      });
+      if(selected) marker.bringToFront();
+    });
+  }
+
+  function renderMapStops(){
+    const L = mapState.L;
+    if(!L || !mapState.stopLayer) return;
+    mapState.stopLayer.clearLayers();
+    mapState.markers.clear();
+    const stops = mapStops().filter(validMapStop);
+    const renderer = L.canvas({padding:0.5});
+    stops.forEach(s=>{
+      const selected = s.id === mapState.selectedStopId;
+      const marker = L.circleMarker([+s.lat, +s.lon], {
+        radius: selected ? 7 : 3.5,
+        color: selected ? '#d52b1e' : '#009edb',
+        weight: selected ? 3 : 1,
+        fillColor: selected ? '#d52b1e' : '#009edb',
+        fillOpacity: selected ? 0.95 : 0.65,
+        renderer
+      });
+      marker.bindPopup(
+        `<b>${escapeHtml(s.name)}</b><br><span class="stop-id">${escapeHtml(s.id)}</span>`
+        + `<br><button type="button" class="primary small map-dep-btn" data-stop-id="${escapeHtml(s.id)}">Abfahrten anzeigen</button>`,
+        {maxWidth:280}
+      );
+      marker.on('click', ()=>{
+        mapState.selectedStopId = s.id;
+        highlightMapStop();
+        syncMapStopListSelection();
+      });
+      marker.addTo(mapState.stopLayer);
+      mapState.markers.set(s.id, marker);
+    });
+    updateMapStatus(stops.length);
+  }
+
+  function renderMapRoute(key){
+    const L = mapState.L;
+    if(!L || !mapState.routeLayer) return;
+    mapState.routeLayer.clearLayers();
+    if(!key || !(gtfsReady && gtfs)){ updateMapStatus(); return; }
+    const index = buildLinesIndex();
+    const line = index && index.byKey.get(key);
+    if(!line){ updateMapStatus(); return; }
+    const tripId = (key === currentLineKey && currentLineTripKey) ? currentLineTripKey : line.tripIds[0];
+    if(!tripId){ updateMapStatus(); return; }
+    const stops = stopListForTrip(tripId).map(s=>{
+      const st = gtfs.stops.get(s.id);
+      return st ? {lat:+st.lat, lon:+st.lon, name:st.name} : null;
+    }).filter(s=>s && validMapStop(s));
+    if(stops.length < 2){ updateMapStatus(); return; }
+    const coords = stops.map(s=>[s.lat, s.lon]);
+    L.polyline(coords, {color:'#7c3aed', weight:5, opacity:0.8}).addTo(mapState.routeLayer);
+    L.circleMarker(coords[0], {radius:6, color:'#16a34a', fillColor:'#16a34a', fillOpacity:1})
+      .bindTooltip('Start: '+escapeHtml(stops[0].name)).addTo(mapState.routeLayer);
+    const last = coords[coords.length-1];
+    L.circleMarker(last, {radius:6, color:'#d52b1e', fillColor:'#d52b1e', fillOpacity:1})
+      .bindTooltip('Ziel: '+escapeHtml(stops[stops.length-1].name)).addTo(mapState.routeLayer);
+    if(mapState.map) mapState.map.fitBounds(L.latLngBounds(coords), {padding:[45,45], maxZoom:15});
+    updateMapStatus();
+  }
+
+  function renderMapLineOptions(){
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
+    if(!index) return;
+    const previous = el.mapLineSelect.value;
+    el.mapLineSelect.innerHTML = '<option value="">Keine Route</option>' + index.lines.map(line=>
+      `<option value="${escapeHtml(line.key)}">${escapeHtml(line.short)} – ${escapeHtml(lineOperatorDisplay(line))}</option>`
+    ).join('');
+    const desired = (previous && index.byKey.has(previous)) ? previous
+      : (currentLineKey && index.byKey.has(currentLineKey) ? currentLineKey : '');
+    el.mapLineSelect.value = desired;
+    renderMapRoute(desired);
+  }
+
+  function syncMapStopListSelection(){
+    el.mapStopList.querySelectorAll('.stop-item').forEach(li=>{
+      li.classList.toggle('selected', li.dataset.stopId === mapState.selectedStopId);
+    });
+  }
+
+  function focusMapStop(s){
+    if(!mapState.map) return;
+    mapState.selectedStopId = s.id;
+    syncMapStopListSelection();
+    mapState.map.setView([+s.lat, +s.lon], 15, {animate:true});
+    highlightMapStop();
+    const marker = mapState.markers.get(s.id);
+    if(marker) setTimeout(()=>marker.openPopup(), 350);
+  }
+
+  function renderMapStopList(list){
+    const q = el.mapStopSearch.value.trim().toLowerCase();
+    const stops = list || mapStops().filter(s=>validMapStop(s)
+      && (!q || s.name.toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q))).slice(0,40);
+    el.mapStopList.innerHTML='';
+    el.mapStopEmpty.style.display = stops.length ? 'none' : 'block';
+    stops.forEach(s=>{
+      const li = document.createElement('li');
+      li.className = 'stop-item' + (s.id===mapState.selectedStopId ? ' selected' : '');
+      li.dataset.stopId = s.id;
+      const dist = s.dist ? ' • ' + s.dist.toFixed(1) + ' km' : '';
+      li.innerHTML = `
+        <div class="stop-info">
+          <div class="name">${escapeHtml(s.name)}</div>
+          <div class="meta"><span class="stop-id">${escapeHtml(s.id)}</span>${dist}</div>
+        </div>
+      `;
+      li.addEventListener('click', ()=>focusMapStop(s));
+      el.mapStopList.appendChild(li);
+    });
+  }
+
+  async function ensureMap(){
+    if(mapState.map){
+      setTimeout(()=>mapState.map.invalidateSize(), 80);
+      return true;
+    }
+    try{
+      const L = await loadLeaflet();
+      mapState.L = L;
+      const map = L.map('map', {preferCanvas:true}).setView(MAP_CENTER, 8);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom:19,
+        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'
+      }).addTo(map);
+      mapState.map = map;
+      mapState.stopLayer = L.layerGroup().addTo(map);
+      mapState.routeLayer = L.layerGroup().addTo(map);
+      setTimeout(()=>map.invalidateSize(), 120);
+      renderMapStops();
+      renderMapLineOptions();
+      el.mapError.style.display='none';
+      return true;
+    }catch(e){
+      el.mapError.style.display='block';
+      el.mapError.textContent='⚠️ Karte konnte nicht geladen werden (Kartenbibliothek nicht erreichbar). Prüfe deine Internetverbindung.';
+      return false;
+    }
+  }
+
+  function openMapTab(){
+    renderMapStopList();
+    ensureMap().then(ok=>{ if(ok) updateMapStatus(); });
+  }
+
+  function showStopFromMap(stopId){
+    const stop = mapStops().find(s=>s.id===stopId);
+    currentStopId = stopId;
+    currentStopName = stop ? stop.name : stopId;
+    switchTab('home');
+    showDepartures(stopId, currentStopName);
+  }
+
+  function lineDetailHeadHtml(line){
+    const opDisplay = lineOperatorDisplay(line);
+    const rgtrOps = line.agencyShort === 'RGTR' ? rgtrLineOperators(line.short) : [];
+    const tripWord = line.tripCount === 1 ? 'Fahrt' : 'Fahrten';
+    const dirWord = line.directionCount === 1 ? 'Richtung' : 'Richtungen';
+    const facts = [
+      line.demo ? '⚠️ Demo-Daten' : modeLabel(line.mode),
+      line.agencyShort === 'RGTR' && rgtrOps.length ? null : opDisplay,
+      line.tripCount + ' ' + tripWord,
+      line.directionCount + ' ' + dirWord
+    ].filter(Boolean);
+    const operatorInfo = rgtrOps.length
+      ? `<div class="operator-source"><b>Busunternehmen:</b> ${rgtrOps.map(escapeHtml).join(' · ')}
+          <span class="tiny-note">Fremdunternehmer laut NeTEx (ATP), Stand 25.11.2026</span></div>`
+      : (line.local
+        ? `<div class="operator-source"><b>Lokaler Bus:</b> ${escapeHtml(line.agencyFull || line.agencyShort)}
+            <span class="tiny-note">Fahrplan aus HAFAS/Scotty (ATP) bzw. lokalem Gemeindefahrplan, Stand 12/2026</span></div>`
+        : '');
+    return `
+      <span class="line ${line.mode} line-badge" style="font-size:1rem;padding:7px 13px">${escapeHtml(line.short)}</span>
+      <div style="min-width:0;flex:1">
+        <h3>${escapeHtml(line.long || 'Linie '+line.short)}</h3>
+        <div class="meta">${facts.map(escapeHtml).join(' · ')}${line.school ? '<span class="schoolbus-tag">Schulbus</span>' : ''}</div>
+        ${operatorInfo}
+      </div>
+    `;
+  }
+
+  function stopListForTrip(tripId){
+    const raw = gtfs.tripStops.get(tripId) || [];
+    const items = [];
+    for(let i=0; i<raw.length; i+=3){
+      items.push({idx:raw[i], sec:raw[i+1], seq:raw[i+2]});
+    }
+    items.sort((a,b)=>a.seq-b.seq);
+    return items.map(x=>{
+      const id = x.idx >= 0 ? gtfs.stopIds[x.idx] : null;
+      return {
+        id,
+        name: id ? ((gtfs.stops.get(id)||{}).name || id) : 'Unbekannte Haltestelle',
+        sec: x.sec
+      };
+    });
+  }
+
+  function renderGtfsLineDetail(line){
+    el.lineDetailEmpty.style.display='none';
+    el.lineDetail.style.display='block';
+    el.lineDetailTitle.textContent = 'Linie ' + line.short;
+    el.lineDetailHead.innerHTML = lineDetailHeadHtml(line);
+
+    const activeSet = gtfs.activeByDate.get(0) || new Set();
+    const allTrips = [];
+    for(const tripId of line.tripIds){
+      const first = gtfs.firstStop.get(tripId);
+      if(!first) continue;
+      const last = gtfs.lastStop.get(tripId);
+      let dir = (gtfs.tripHeadsign.get(tripId)||'').trim();
+      if(!dir && last) dir = (gtfs.stops.get(last[1])||{}).name || '';
+      if(!dir) dir = 'Unbekannte Richtung';
+      allTrips.push({
+        id: tripId,
+        dir,
+        firstSec: first[2],
+        lastStopName: last ? ((gtfs.stops.get(last[1])||{}).name || '') : '',
+        activeToday: activeSet.has(gtfs.tripService.get(tripId))
+      });
+    }
+
+    let trips = allTrips.filter(t=>t.activeToday);
+    let note = '';
+    if(!trips.length){
+      trips = allTrips;
+      note = allTrips.length
+        ? 'Heute keine Fahrten im Fahrplan – angezeigt werden alle Fahrten des Linienfahrplans.'
+        : 'Für diese Linie sind keine Fahrzeiten hinterlegt.';
+    }
+
+    lineDetailState = {line, trips, note};
+
+    const dirCounts = new Map();
+    trips.forEach(t=>dirCounts.set(t.dir, (dirCounts.get(t.dir)||0)+1));
+    const directions = [...dirCounts.entries()].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0], 'de'));
+
+    if(!directions.length){
+      el.lineDirectionSelect.innerHTML = '<option>Keine Richtung</option>';
+      el.lineTripList.innerHTML = '';
+      el.lineStopList.innerHTML = '';
+      el.lineStopsTitle.textContent = 'Haltestellen & Zeiten';
+      el.lineDetailNote.textContent = note || 'Keine Fahrten gefunden.';
+      return;
+    }
+
+    if(!currentLineDirection || !dirCounts.has(currentLineDirection)){
+      currentLineDirection = directions[0][0];
+    }
+    el.lineDirectionSelect.innerHTML = directions.map(([dir,count])=>
+      `<option value="${escapeHtml(dir)}">${escapeHtml(dir)} · ${count} Fahrt${count===1?'':'en'}</option>`
+    ).join('');
+    el.lineDirectionSelect.value = currentLineDirection;
+    renderLineTrips();
+  }
+
+  function renderLineTrips(){
+    const state = lineDetailState;
+    if(!state) return;
+    const trips = state.trips.filter(t=>t.dir===currentLineDirection).sort((a,b)=>a.firstSec-b.firstSec);
+    const ns = nowSecs();
+
+    if(!currentLineTripKey || !trips.some(t=>t.id===currentLineTripKey)){
+      const next = trips.find(t=>t.firstSec>=ns) || trips[0];
+      currentLineTripKey = next ? next.id : null;
+    }
+
+    el.lineTripList.innerHTML = '';
+    if(!trips.length){
+      const li = document.createElement('li');
+      li.className = 'trip-item';
+      li.innerHTML = '<span class="trip-dir">Keine Fahrten in dieser Richtung.</span>';
+      el.lineTripList.appendChild(li);
+    }
+    trips.forEach(trip=>{
+      const li = document.createElement('li');
+      const past = trip.activeToday && trip.firstSec < ns;
+      li.className = 'trip-item' + (trip.id===currentLineTripKey ? ' selected' : '') + (past ? ' past' : '');
+      const mins = trip.firstSec >= ns ? Math.ceil((trip.firstSec-ns)/60) : null;
+      const multiOps = state.line.agencyShort === 'RGTR' ? rgtrLineOperators(state.line.short) : [];
+      const tripOp = multiOps.length > 1 ? rgtrOperatorForLine(state.line.short, trip.id) : null;
+      li.innerHTML = `
+        <span class="trip-time">${fmtHms(trip.firstSec)}${mins!==null?`<div class="countdown">in ${mins} min</div>`:''}</span>
+        <span class="trip-dir">→ ${escapeHtml(trip.dir)}${tripOp?`<div class="trip-operator">Bus: ${escapeHtml(tripOp)}</div>`:''}<div class="muted tiny-note">${escapeHtml(trip.lastStopName)}</div></span>
+        <span class="trip-tag">${trip.activeToday ? 'heute' : 'Fahrplan'}</span>
+      `;
+      li.addEventListener('click', ()=>{
+        currentLineTripKey = trip.id;
+        renderLineTrips();
+      });
+      el.lineTripList.appendChild(li);
+    });
+
+    const selectedEl = el.lineTripList.querySelector('.trip-item.selected');
+    if(selectedEl){
+      const listRect = el.lineTripList.getBoundingClientRect();
+      const selRect = selectedEl.getBoundingClientRect();
+      if(selRect.top < listRect.top || selRect.bottom > listRect.bottom){
+        el.lineTripList.scrollTop += (selRect.top - listRect.top) - 8;
+      }
+    }
+
+    el.lineDetailNote.textContent = state.note || 'Fahrplandaten (keine Echtzeit). Zeiten in Luxemburger Ortszeit.';
+    renderLineTripStops();
+  }
+
+  function renderLineTripStops(){
+    const state = lineDetailState;
+    if(!state || !currentLineTripKey){
+      el.lineStopList.innerHTML = '';
+      return;
+    }
+    const trip = state.trips.find(t=>t.id===currentLineTripKey);
+    const stops = stopListForTrip(currentLineTripKey);
+    const ns = nowSecs();
+    const multiOps = state.line.agencyShort === 'RGTR' ? rgtrLineOperators(state.line.short) : [];
+    const tripOp = trip && multiOps.length > 1 ? rgtrOperatorForLine(state.line.short, trip.id) : null;
+    el.lineStopsTitle.textContent = 'Haltestellen & Zeiten' + (trip ? ' · Richtung ' + trip.dir : '') + (tripOp ? ' · Bus: ' + tripOp : '');
+    if(!stops.length){
+      el.lineStopList.innerHTML = '<li class="trip-stop"><span class="s">Für diese Fahrt sind keine Haltestellen hinterlegt.</span></li>';
+      return;
+    }
+    el.lineStopList.innerHTML = stops.map((stop,i)=>{
+      const past = trip && trip.activeToday && stop.sec < ns;
+      const first = i===0, last = i===stops.length-1;
+      return `<li class="trip-stop${first?' first':''}${last?' last':''}${past?' past':''}">
+        <span class="t">${fmtHms(stop.sec)}</span>
+        <span class="dot"></span>
+        <span class="s">${escapeHtml(stop.name)}${first?'<span class="stop-role">Start</span>':''}${last?'<span class="stop-role">Ziel</span>':''}</span>
+      </li>`;
+    }).join('');
+  }
+
+  function renderDemoLineDetail(line){
+    el.lineDetailEmpty.style.display='none';
+    el.lineDetail.style.display='block';
+    el.lineDetailTitle.textContent = 'Linie ' + line.short;
+    el.lineDetailHead.innerHTML = lineDetailHeadHtml(line);
+
+    const dirs = [...line.dirSet].sort((a,b)=>a.localeCompare(b,'de'));
+    if(!dirs.length){
+      el.lineDirectionSelect.innerHTML = '<option>Keine Richtung</option>';
+      el.lineTripList.innerHTML = '';
+      el.lineStopList.innerHTML = '';
+      return;
+    }
+    if(!currentLineDirection || !dirs.includes(currentLineDirection)) currentLineDirection = dirs[0];
+    el.lineDirectionSelect.innerHTML = dirs.map(dir=>`<option value="${escapeHtml(dir)}">${escapeHtml(dir)}</option>`).join('');
+    el.lineDirectionSelect.value = currentLineDirection;
+
+    const deps = line.deps.filter(d=>d.dir===currentLineDirection).sort((a,b)=>a.sec-b.sec);
+    el.lineTripList.innerHTML = deps.map(d=>`
+      <li class="trip-item">
+        <span class="trip-time">${escapeHtml(d.time)}</span>
+        <span class="trip-dir">→ ${escapeHtml(d.dir)}<div class="muted tiny-note">${escapeHtml(d.stopName)}</div></span>
+        <span class="trip-tag">Demo</span>
+      </li>
+    `).join('');
+
+    el.lineStopsTitle.textContent = 'Haltestellen & Zeiten (Demo)';
+    const seen = new Set();
+    const stops = deps.filter(d=>{ if(seen.has(d.stopId)) return false; seen.add(d.stopId); return true; });
+    el.lineStopList.innerHTML = stops.map((d,i)=>{
+      const first = i===0, last = i===stops.length-1;
+      return `<li class="trip-stop${first?' first':''}${last?' last':''}">
+        <span class="t">${escapeHtml(d.time)}</span>
+        <span class="dot"></span>
+        <span class="s">${escapeHtml(d.stopName)}${first?'<span class="stop-role">Start</span>':''}${last?'<span class="stop-role">Ziel</span>':''}</span>
+      </li>`;
+    }).join('');
+    el.lineDetailNote.textContent = '⚠️ Demo-Daten: Ohne GTFS-Download sind nur die eingebauten Beispielabfahrten verfügbar.';
+  }
+
+  el.lineSearch.addEventListener('input', renderLineList);
+  document.querySelectorAll('#lineModeFilter .filter-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      document.querySelectorAll('#lineModeFilter .filter-chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      currentLineMode = chip.dataset.lineMode;
+      renderLineList();
+    });
+  });
+  el.companySearch.addEventListener('input', renderCompanyList);
+  el.mapStopSearch.addEventListener('input', ()=>renderMapStopList());
+  el.mapLineSelect.addEventListener('change', ()=>renderMapRoute(el.mapLineSelect.value));
+  el.mapResetBtn.addEventListener('click', ()=>{
+    if(mapState.map) mapState.map.setView(MAP_CENTER, 8, {animate:true});
+  });
+  document.getElementById('map').addEventListener('click', (e)=>{
+    const btn = e.target.closest('.map-dep-btn');
+    if(btn) showStopFromMap(btn.dataset.stopId);
+  });
+  el.mapBtnNearby.addEventListener('click', ()=>{
+    if(!navigator.geolocation){ toast('Geolocation nicht verfügbar'); return; }
+    el.mapBtnNearby.textContent = '📍 Suchen …';
+    el.mapBtnNearby.disabled = true;
+    navigator.geolocation.getCurrentPosition(pos=>{
+      el.mapBtnNearby.textContent = '📍 In der Nähe suchen';
+      el.mapBtnNearby.disabled = false;
+      const near = mapStops().filter(validMapStop)
+        .map(s=>({...s, dist:haversine(pos.coords.latitude, pos.coords.longitude, +s.lat, +s.lon)}))
+        .sort((a,b)=>a.dist-b.dist).slice(0,15);
+      renderMapStopList(near);
+      if(mapState.map) mapState.map.setView([pos.coords.latitude, pos.coords.longitude], 13, {animate:true});
+    }, ()=>{
+      el.mapBtnNearby.textContent = '📍 In der Nähe suchen';
+      el.mapBtnNearby.disabled = false;
+      toast('Standort nicht verfügbar');
+    });
+  });
+  el.lineDirectionSelect.addEventListener('change', ()=>{
+    currentLineDirection = el.lineDirectionSelect.value;
+    currentLineTripKey = null;
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
+    const line = (index && currentLineKey) ? index.byKey.get(currentLineKey) : null;
+    if(line && line.demo) renderDemoLineDetail(line);
+    else if(lineDetailState) renderLineTrips();
+  });
+
+  /* Departures */
+  let currentLineFilter = '';
+  function renderDeparturesList(container, empty, stopId, stopName, updatedEl, noticeEl){
+    let departures = getDeparturesForStop(stopId);
+    departures = filterDeparturesByMode(departures);
+    if(currentLineFilter){
+      const f = currentLineFilter.toLowerCase();
+      departures = departures.filter(d =>
+        (d.line||'').toLowerCase().includes(f) ||
+        (d.dir||'').toLowerCase().includes(f) ||
+        (d.operator||'').toLowerCase().includes(f) ||
+        (d.operatorDisplay||'').toLowerCase().includes(f)
+      );
+    }
+    container.innerHTML='';
+    const anyDemo = departures.some(d=>d.demo);
+    if(noticeEl) noticeEl.hidden = !anyDemo;
+    if(departures.length===0){
+      const filtered = currentFilter!=='all' || currentLineFilter;
+      empty.textContent = filtered
+        ? `Keine Abfahrten für "${stopName}" mit diesem Filter.`
+        : `Keine Abfahrten für "${stopName}" hinterlegt.`;
+      empty.style.display='block'; container.style.display='none'; return;
+    }
+    empty.style.display='none'; container.style.display='block';
+    const ns = nowSecs();
+    departures.forEach(d=>{
+      const li = document.createElement('li');
+      li.className='dep-item';
+      const mins = d.secs !== null ? Math.max(0, Math.ceil((d.secs - ns)/60)) : null;
+      const firmCls = (d.operator||'').toLowerCase().includes('rgtr')
+        ? ((d.operatorDisplay||'').includes('unbekannt') ? 'rgtr-unknown' : 'rgtr')
+        : d.operator==='TICE' ? 'tice'
+        : d.operator==='AVL' ? 'avl'
+        : d.operator==='CFL' ? 'cfl'
+        : d.operator==='Luxtram' ? 'tram'
+        : 'default';
+      const isSchool = isSchoolBus(d.line, d);
+      const lineTip = escapeHtml(d.operatorFull || d.operatorDisplay || 'Firma unbekannt');
+      li.innerHTML = `
+        <div class="time">${d.time}${d.tomorrow ? '<span class="tomorrow-tag">morgen</span>' : ''}${mins!==null ? `<div class="countdown">in ${mins} min</div>` : ''}</div>
+        <div class="line-badge-grp">
+          <span class="line ${d.mode} line-hint" data-tip="${lineTip}">${escapeHtml(d.line)}</span>
+          ${isSchool ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
+        </div>
+        <div class="firm-badge firm ${firmCls}" title="${lineTip}">${escapeHtml(d.operatorDisplay)}</div>
+        <div class="direction"><span class="direction-label">Richtung</span><span class="direction-text line-hint" data-tip="Linie ${escapeHtml(d.line)}">${escapeHtml(d.dir)}</span></div>
+        <div class="dep-details">
+          <b>Linie &amp; Firma:</b>
+          <div class="detail-line">
+            <span>Linie ${escapeHtml(d.line)}</span>
+            <span>${escapeHtml(d.operatorFull || d.operatorDisplay || 'Firma unbekannt')}</span>
+            ${isSchool ? '<span>Schulbus</span>' : ''}
+          </div>
+        </div>
+      `;
+      container.appendChild(li);
+    });
+    const p = luxParts();
+    updatedEl.textContent = `Berechnet für ${luxDisplayDate()} · ${String(p.h).padStart(2,'0')}:${String(p.m).padStart(2,'0')} (Luxemburg)${anyDemo ? ' · ⚠️ Demo-Daten' : ' · Fahrplandaten'}`;
+    updatedEl.style.display='block';
+  }
+
+  function showDepartures(stopId, stopName){
+    el.homeDepTitle.textContent = stopName;
+    el.homeDepEmpty.style.display='none';
+    el.homeDepartures.style.display='none'; el.homeDepartures.innerHTML='';
+    el.homeDepError.style.display='none'; el.homeDepUpdated.style.display='none';
+    renderDeparturesList(el.homeDepartures, el.homeDepEmpty, stopId, stopName, el.homeDepUpdated, el.homeDemoNotice);
+
+    el.searchDepTitle.textContent = stopName;
+    el.searchDepEmpty.style.display='none';
+    el.searchDepartures.style.display='none'; el.searchDepartures.innerHTML='';
+    el.searchDepError.style.display='none'; el.searchDepUpdated.style.display='none';
+    renderDeparturesList(el.searchDepartures, el.searchDepEmpty, stopId, stopName, el.searchDepUpdated, el.searchDemoNotice);
+
+    renderFavorites();
+  }
+
+  /* ---------- Init ---------- */
+  function openStopFromUrl(){
+    const id = new URLSearchParams(window.location.search).get('stop');
+    if(!id) return;
+    const name = stopName(id);
+    currentStopId = id; currentStopName = name;
+    el.stopSearch.value = name;
+    showDepartures(id, name);
+  }
+  openStopFromUrl();
+
+  loadGtfs().then(()=>{
+    if(gtfsReady && el.sourceChip){
+      el.sourceChip.textContent = `🟢 Fahrplandaten geladen (${gtfs.stops.size} Haltestellen, Stand ${luxDisplayDate()})`;
+      el.sourceChip.style.background='#f0fdf4'; el.sourceChip.style.borderColor='#86efac'; el.sourceChip.style.color='#166534';
+    } else if(el.sourceChip){
+      el.sourceChip.textContent = '🟡 Eingebaute Beispieldaten (kein GTFS-Download verfügbar)';
+    }
+    if(currentStopId) showDepartures(currentStopId, currentStopName);
+    renderSuggestions();
+    renderLineList();
+    renderLocalInfo();
+    renderCompanyList();
+    if(currentCompanyKey && companiesIndex && companiesIndex.byKey.has(currentCompanyKey)){
+      selectCompany(currentCompanyKey);
+    }
+    if(mapState.map){
+      renderMapStops();
+      renderMapLineOptions();
+      renderMapStopList();
+    }
+    if(gtfsReady && currentLineKey){
+      if(linesIndex && linesIndex.byKey.has(currentLineKey)){
+        selectLine(currentLineKey);
+      }else{
+        currentLineKey = null;
+        lineDetailState = null;
+        el.lineDetail.style.display='none';
+        el.lineDetailEmpty.style.display='block';
+        el.lineDetailTitle.textContent='Linienverlauf';
+      }
+    }
+  });
+  /* PWA Install Prompt */
+  let deferredPrompt = null;
+  const installBanner = document.getElementById('installBanner');
+  const btnInstall = document.getElementById('btnInstall');
+  const btnInstallDismiss = document.getElementById('btnInstallDismiss');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBanner) installBanner.classList.add('show');
+  });
+
+  btnInstall?.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      toast('App installiert');
+    }
+    deferredPrompt = null;
+    if (installBanner) installBanner.classList.remove('show');
+  });
+
+  btnInstallDismiss?.addEventListener('click', () => {
+    if (installBanner) installBanner.classList.remove('show');
+  });
+
+  /* Nahegelegene Haltestellen (Geolocation) */
+  const btnNearby = document.getElementById('btnNearby');
+  function haversine(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const toRad = x => x * Math.PI / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+    return R * 2 * Math.asin(Math.sqrt(a));
+  }
+  function loadNearbyStops() {
+    if (!navigator.geolocation) {
+      toast('Geolocation nicht verfügbar');
+      return;
+    }
+    btnNearby.textContent = '📍 Suchen…';
+    btnNearby.disabled = true;
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude, longitude } = pos.coords;
+        const stops = gtfsReady && gtfs ? [...gtfs.stops.values()] : STOPS;
+        const nearby = stops
+          .filter(s => s.lat && s.lon)
+          .map(s => ({ ...s, dist: haversine(latitude, longitude, s.lat, s.lon) }))
+          .sort((a, b) => a.dist - b.dist)
+          .slice(0, 10);
+        el.stopList.innerHTML = '';
+        el.stopEmpty.style.display = 'none';
+        el.stopList.style.display = 'block';
+        nearby.forEach(s => {
+          const li = document.createElement('li');
+          li.className = 'stop-item';
+          li.innerHTML = `
+            <div class="stop-info">
+              <div class="name">📍 ${escapeHtml(s.name)}</div>
+              <div class="meta"><span class="stop-id">${escapeHtml(s.id)}</span> • ${s.dist.toFixed(1)} km</div>
+            </div>
+          `;
+          li.addEventListener('click', () => {
+            el.stopList.querySelectorAll('.stop-item').forEach(x => x.classList.remove('selected'));
+            li.classList.add('selected');
+            currentStopId = s.id;
+            currentStopName = s.name;
+            el.stopSearch.value = s.name;
+            showDepartures(s.id, s.name);
+            switchTab('home');
+          });
+          el.stopList.appendChild(li);
+        });
+        btnNearby.textContent = '📍 Nahegelegene Haltestellen';
+        btnNearby.disabled = false;
+      },
+      (err) => {
+        toast('Standort konnte nicht ermittelt werden');
+        btnNearby.textContent = '📍 Nahegelegene Haltestellen';
+        btnNearby.disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
+  btnNearby?.addEventListener('click', loadNearbyStops);
+})();
+</script>
+</body>
+</html>
