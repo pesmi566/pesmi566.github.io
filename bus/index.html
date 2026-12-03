@@ -90,6 +90,10 @@
   }
   .tab-btn:hover{color:var(--text);background:var(--surface-soft)}
   .tab-btn.active{color:var(--lux-blue);border-bottom-color:var(--lux-blue);background:rgba(0,158,219,0.12)}
+  @media(max-width:560px){
+    .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible;margin-bottom:20px}
+    .tab-btn{padding:9px 6px;font-size:0.82rem;border-bottom-width:2px;border-radius:8px 8px 0 0}
+  }
 
   .grid{display:block}
   .tab-panel{display:none;grid-template-columns:1fr;gap:20px}
@@ -262,6 +266,44 @@
   .fav-remind:hover{background:var(--border)}
   .fav-remind.active{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}
 
+  /* Route planner */
+  .route-leg{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
+  .route-leg.walk{background:var(--surface-soft);border-style:dashed}
+  .route-leg-time{font-variant-numeric:tabular-nums;font-weight:800;color:var(--text);font-size:1rem;line-height:1.3}
+  .route-leg-time small{display:block;font-size:0.74rem;font-weight:600;color:var(--muted)}
+  .route-leg-body{min-width:0}
+  .route-leg-title{font-weight:700;color:var(--text);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .route-leg-detail{font-size:0.82rem;color:var(--muted);margin-top:4px;line-height:1.45}
+  .route-summary{padding:14px 16px;border-radius:var(--radius-sm);background:var(--surface-soft);border:1px solid var(--border);margin-bottom:12px;font-weight:700}
+  .route-summary span{font-weight:500;color:var(--muted)}
+  .route-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .route-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+  .route-choice{
+    position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px 14px;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);
+    cursor:pointer;transition:var(--transition);font-weight:600
+  }
+  .route-choice:hover{border-color:var(--lux-blue);box-shadow:0 4px 12px -6px rgba(0,158,219,0.25)}
+  .route-choice.selected{border-color:var(--lux-blue);background:rgba(0,158,219,0.10);box-shadow:0 0 0 2px rgba(0,158,219,0.16)}
+  .route-choice .rc-time{font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;color:var(--text)}
+  .route-choice .rc-time small{font-size:0.78rem;font-weight:600;color:var(--muted);margin-left:4px}
+  .route-choice .rc-meta{font-size:0.76rem;font-weight:500;color:var(--muted);line-height:1.35}
+  .route-choice .rc-lines{display:flex;gap:4px;flex-wrap:wrap}
+  .route-choice .rc-lines .line-badge{font-size:0.68rem;padding:2px 6px;min-width:auto;border-radius:5px}
+  .route-choice .rc-best{position:absolute;top:-8px;right:8px;font-size:0.6rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:var(--lux-blue);color:#fff;padding:1px 6px;border-radius:8px}
+  .route-detail{border-top:1px solid var(--border);padding-top:12px}
+  .route-detail-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .route-detail-head h3{margin:0;font-size:0.95rem;color:var(--text)}
+  .route-detail-head .muted{font-size:0.78rem}
+  .route-note{font-size:0.74rem;color:var(--muted);margin-top:10px;line-height:1.45}
+  .route-badge{display:inline-flex;align-items:center;gap:4px;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--surface-soft);border:1px solid var(--border);color:var(--muted)}
+  .route-access{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .route-access .route-badge{font-weight:600;line-height:1.35}
+  .route-access-note{display:block;margin-top:4px}
+  .route-check{display:flex;align-items:center;gap:9px;margin:4px 0 10px;font-size:0.82rem;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0;cursor:pointer}
+  .route-check input{width:17px;height:17px;margin:0;accent-color:var(--lux-blue);flex:0 0 auto}
+  @media(max-width:560px){.route-options{grid-template-columns:1fr}}
+
   /* Linien-Browser */
   .line-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:540px;overflow-y:auto}
   .line-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;transition:var(--transition);min-width:0}
@@ -398,6 +440,7 @@
   <div class="tabs">
     <button type="button" class="tab-btn active" id="tabHomeBtn" data-tab="home">🏠 Startseite</button>
     <button type="button" class="tab-btn" id="tabSearchBtn" data-tab="search">🔍 Suche</button>
+    <button type="button" class="tab-btn" id="tabRouteBtn" data-tab="route">🧭 Route</button>
     <button type="button" class="tab-btn" id="tabLinesBtn" data-tab="lines">🚌 Linien</button>
     <button type="button" class="tab-btn" id="tabCompaniesBtn" data-tab="companies">🏢 Unternehmen</button>
     <button type="button" class="tab-btn" id="tabMapBtn" data-tab="map">🗺️ Karte</button>
@@ -485,6 +528,60 @@
           <ul id="searchDepartures" class="departures" style="display:none"></ul>
           <div id="searchDepError" class="error" style="display:none;margin-top:10px"></div>
           <div id="searchDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ROUTE -->
+    <section id="tab-route" class="tab-panel">
+      <aside class="card">
+        <div class="card-header"><h2>🧭 Route planen</h2></div>
+        <div class="card-body">
+          <div class="keybox" style="margin-top:0">
+            <b>Haltestelle → Haltestelle</b><br>
+            Die Verbindung wird aus den geladenen Fahrplandaten und den lokalen Stadtbussen berechnet – ohne API-Key und ohne Echtzeit-Verspätungen.
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="routeFrom">Start</label>
+            <input type="text" id="routeFrom" list="routeStopOptions" placeholder="z. B. Luxembourg, Gare Centrale">
+          </div>
+          <div class="field">
+            <label for="routeTo">Ziel</label>
+            <input type="text" id="routeTo" list="routeStopOptions" placeholder="z. B. Dudelange, Gare">
+          </div>
+          <datalist id="routeStopOptions"></datalist>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="field" style="flex:1;min-width:110px">
+              <label for="routeDay">Tag</label>
+              <select id="routeDay">
+                <option value="0">Heute</option>
+                <option value="1">Morgen</option>
+                <option value="2">Übermorgen</option>
+              </select>
+            </div>
+            <div class="field" style="flex:1;min-width:110px">
+              <label for="routeTime">Abfahrt</label>
+              <input type="time" id="routeTime">
+            </div>
+          </div>
+          <label class="route-check">
+            <input type="checkbox" id="routeDirectOnly">
+            <span>Nur direkte Verbindungen (ohne Umstieg)</span>
+          </label>
+          <div class="route-actions" style="margin-top:2px">
+            <button type="button" id="btnRouteSwap" class="ghost small">⇅ Start und Ziel tauschen</button>
+            <button type="button" id="btnRouteNow" class="ghost small">🕒 Jetzt</button>
+          </div>
+          <button type="button" id="btnRouteCalc" class="primary full" style="margin-top:12px">Verbindungen suchen</button>
+          <div class="tiny-note" id="routeStatus" style="margin-top:10px">Start und Ziel eingeben, dann suchen.</div>
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="card-header"><h2 id="routeResultTitle">Verbindungen</h2></div>
+        <div class="card-body">
+          <div id="routeEmpty" class="empty">Noch keine Route berechnet.</div>
+          <div id="routeResult" style="display:none"></div>
         </div>
       </section>
     </section>
@@ -864,13 +961,36 @@
   }
 
   function buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt){
+    const column = (header, name, fallback)=>{
+      const i = header.indexOf(name);
+      return i >= 0 ? i : fallback;
+    };
     const stops = new Map();
     const stopIds = [];
     const stopIndex = new Map();
-    for(const r of csvParse(stopsTxt).slice(1)){
-      stops.set(r[0], {id:r[0], name:r[2], lat:+r[4]||0, lon:+r[5]||0});
-      stopIndex.set(r[0], stopIds.length);
-      stopIds.push(r[0]);
+    const stopRows = csvParse(stopsTxt);
+    const stopHead = stopRows[0] || [];
+    const sId = column(stopHead, 'stop_id', 0);
+    const sName = column(stopHead, 'stop_name', 2);
+    const sLat = column(stopHead, 'stop_lat', 4);
+    const sLon = column(stopHead, 'stop_lon', 5);
+    const sLocation = column(stopHead, 'location_type', 6);
+    const sWheelchair = column(stopHead, 'wheelchair_boarding', 8);
+    const sPlatform = column(stopHead, 'platform_code', 9);
+    for(const r of stopRows.slice(1)){
+      const id = r[sId];
+      if(!id) continue;
+      stops.set(id, {
+        id,
+        name: r[sName] || '',
+        lat: +r[sLat] || 0,
+        lon: +r[sLon] || 0,
+        locationType: (r[sLocation] || '0').trim(),
+        wheelchair: (r[sWheelchair] || '0').trim(),
+        platform: (r[sPlatform] || '').trim()
+      });
+      stopIndex.set(id, stopIds.length);
+      stopIds.push(id);
     }
     const routes = new Map();
     for(const r of csvParse(routesTxt).slice(1)){
@@ -884,7 +1004,7 @@
     const calendarRows = csvParse(calendarTxt).slice(1);
     const exceptionRows = csvParse(calendarDatesTxt||'').slice(1);
     const activeByDate = new Map();
-    for(let offset=0; offset<=1; offset++){
+    for(let offset=0; offset<=2; offset++){
       const dateKey = luxDateKey(offset);
       const wd = luxWeekdayIndex(offset);
       const calendarIndex = wd===0 ? 6 : wd-1; // GTFS: 0=Montag … 6=Sonntag
@@ -903,11 +1023,21 @@
     }
 
     const tripService = new Map(), tripHeadsign = new Map(), tripRoute = new Map(), routeTrips = new Map();
-    for(const r of csvParse(tripsTxt).slice(1)){
-      const routeId = r[0], tripId = r[2];
-      tripService.set(tripId, r[1]);
-      tripHeadsign.set(tripId, r[3]);
+    const tripWheelchair = new Map();
+    const tripRows = csvParse(tripsTxt);
+    const tripHead = tripRows[0] || [];
+    const tRoute = column(tripHead, 'route_id', 0);
+    const tService = column(tripHead, 'service_id', 1);
+    const tTrip = column(tripHead, 'trip_id', 2);
+    const tHeadsign = column(tripHead, 'trip_headsign', 3);
+    const tWheelchair = column(tripHead, 'wheelchair_accessible', 8);
+    for(const r of tripRows.slice(1)){
+      const routeId = r[tRoute], tripId = r[tTrip];
+      if(!tripId) continue;
+      tripService.set(tripId, r[tService]);
+      tripHeadsign.set(tripId, r[tHeadsign] || '');
       tripRoute.set(tripId, routeId);
+      tripWheelchair.set(tripId, (r[tWheelchair] || '0').trim());
       if(!routeTrips.has(routeId)) routeTrips.set(routeId, []);
       routeTrips.get(routeId).push(tripId);
     }
@@ -918,20 +1048,22 @@
     const tripStops = new Map();
     for(const r of csvParse(stopTimesTxt).slice(1)){
       const t = r[0], sid = r[1], seq = +r[2];
-      const p = (r[7]||'0:0:0').split(':');
-      let sec = (+p[0]||0)*3600 + (+p[1]||0)*60 + (+p[2]||0);
+      const arrP = (r[6]||r[7]||'0:0:0').split(':');
+      const depP = (r[7]||r[6]||'0:0:0').split(':');
+      const arrSec = (+arrP[0]||0)*3600 + (+arrP[1]||0)*60 + (+arrP[2]||0);
+      const depSec = (+depP[0]||0)*3600 + (+depP[1]||0)*60 + (+depP[2]||0);
       if(!stopTimes.has(sid)) stopTimes.set(sid, []);
-      stopTimes.get(sid).push({t, s: sec});
+      stopTimes.get(sid).push({t, s: depSec});
       const cur = lastStop.get(t);
       if(cur===undefined || seq > cur[0]) lastStop.set(t, [seq, sid]);
       const first = firstStop.get(t);
-      if(first===undefined || seq < first[0]) firstStop.set(t, [seq, sid, sec]);
+      if(first===undefined || seq < first[0]) firstStop.set(t, [seq, sid, depSec]);
       let flat = tripStops.get(t);
       if(!flat){ flat = []; tripStops.set(t, flat); }
-      flat.push(stopIndex.has(sid) ? stopIndex.get(sid) : -1, sec, seq);
+      flat.push(stopIndex.has(sid) ? stopIndex.get(sid) : -1, arrSec, depSec, seq);
     }
 
-    gtfs = {stops, stopIds, stopIndex, routes, agencies, stopTimes, tripService, tripHeadsign, tripRoute, lastStop, firstStop, routeTrips, tripStops, activeByDate};
+    gtfs = {stops, stopIds, stopIndex, routes, agencies, stopTimes, tripService, tripHeadsign, tripRoute, tripWheelchair, lastStop, firstStop, routeTrips, tripStops, activeByDate};
     mergeLocalBuses();
   }
 
@@ -952,7 +1084,7 @@
       if(!stop){
         const info = data.stops[name] || {};
         const id = 'local-' + (++localStopCounter);
-        stop = {id, name, lat:+info.lat || 0, lon:+info.lon || 0, local:true};
+        stop = {id, name, lat:+info.lat || 0, lon:+info.lon || 0, local:true, wheelchair:'0', platform:'', locationType:'0'};
         gtfs.stops.set(id, stop);
         gtfs.stopIds.push(id);
         gtfs.stopIndex.set(id, gtfs.stopIds.length - 1);
@@ -1010,7 +1142,7 @@
             const stopId = stopIds[i];
             if(!gtfs.stopTimes.has(stopId)) gtfs.stopTimes.set(stopId, []);
             gtfs.stopTimes.get(stopId).push({t: tripId, s: sec});
-            flat.push(gtfs.stopIndex.has(stopId) ? gtfs.stopIndex.get(stopId) : -1, sec, i);
+            flat.push(gtfs.stopIndex.has(stopId) ? gtfs.stopIndex.get(stopId) : -1, sec, sec, i);
           }
           gtfs.tripStops.set(tripId, flat);
           gtfs.firstStop.set(tripId, [0, stopIds[0], startSec]);
@@ -1019,7 +1151,7 @@
       }
     }
 
-    for(const offset of [0, 1]){
+    for(const offset of [0, 1, 2]){
       const active = gtfs.activeByDate.get(offset);
       if(!active) continue;
       const maskIndex = (luxWeekdayIndex(offset) + 6) % 7; // Montag = 0
@@ -1230,9 +1362,11 @@
     liveClock: document.getElementById('liveClock'),
     tabHomeBtn: document.getElementById('tabHomeBtn'),
     tabSearchBtn: document.getElementById('tabSearchBtn'),
+    tabRouteBtn: document.getElementById('tabRouteBtn'),
     tabLinesBtn: document.getElementById('tabLinesBtn'),
     tabHome: document.getElementById('tab-home'),
     tabSearch: document.getElementById('tab-search'),
+    tabRoute: document.getElementById('tab-route'),
     tabLines: document.getElementById('tab-lines'),
     stopSearch: document.getElementById('stopSearch'),
     stopList: document.getElementById('stopList'),
@@ -1273,6 +1407,19 @@
     lineStopsTitle: document.getElementById('lineStopsTitle'),
     lineDetailNote: document.getElementById('lineDetailNote'),
     localInfoList: document.getElementById('localInfoList'),
+    routeFrom: document.getElementById('routeFrom'),
+    routeTo: document.getElementById('routeTo'),
+    routeStopOptions: document.getElementById('routeStopOptions'),
+    routeDay: document.getElementById('routeDay'),
+    routeTime: document.getElementById('routeTime'),
+    routeDirectOnly: document.getElementById('routeDirectOnly'),
+    btnRouteCalc: document.getElementById('btnRouteCalc'),
+    btnRouteSwap: document.getElementById('btnRouteSwap'),
+    btnRouteNow: document.getElementById('btnRouteNow'),
+    routeStatus: document.getElementById('routeStatus'),
+    routeResultTitle: document.getElementById('routeResultTitle'),
+    routeEmpty: document.getElementById('routeEmpty'),
+    routeResult: document.getElementById('routeResult'),
     tabCompaniesBtn: document.getElementById('tabCompaniesBtn'),
     tabCompanies: document.getElementById('tab-companies'),
     companySearch: document.getElementById('companySearch'),
@@ -1371,22 +1518,30 @@
   /* Tabs */
   el.tabHomeBtn.addEventListener('click', ()=>switchTab('home'));
   el.tabSearchBtn.addEventListener('click', ()=>switchTab('search'));
+  el.tabRouteBtn.addEventListener('click', ()=>switchTab('route'));
   el.tabLinesBtn.addEventListener('click', ()=>switchTab('lines'));
   el.tabCompaniesBtn.addEventListener('click', ()=>switchTab('companies'));
   el.tabMapBtn.addEventListener('click', ()=>switchTab('map'));
   function switchTab(tab){
     el.tabHomeBtn.classList.toggle('active', tab==='home');
     el.tabSearchBtn.classList.toggle('active', tab==='search');
+    el.tabRouteBtn.classList.toggle('active', tab==='route');
     el.tabLinesBtn.classList.toggle('active', tab==='lines');
     el.tabCompaniesBtn.classList.toggle('active', tab==='companies');
     el.tabMapBtn.classList.toggle('active', tab==='map');
     el.tabHome.classList.toggle('active', tab==='home');
     el.tabSearch.classList.toggle('active', tab==='search');
+    el.tabRoute.classList.toggle('active', tab==='route');
     el.tabLines.classList.toggle('active', tab==='lines');
     el.tabCompanies.classList.toggle('active', tab==='companies');
     el.tabMap.classList.toggle('active', tab==='map');
     if(tab==='home') renderFavorites();
     if(tab==='lines'){ renderLineList(); renderLocalInfo(); }
+    if(tab==='route'){
+      if(!el.routeStopOptions.options.length) populateRouteOptions();
+      if(!el.routeFrom.value && currentStopId) el.routeFrom.value = stopName(currentStopId);
+      if(!el.routeTime.value) setRouteTimeNow();
+    }
     if(tab==='companies') renderCompanyList();
     if(tab==='map') openMapTab();
   }
@@ -1825,6 +1980,551 @@
     `).join('');
   }
 
+  /* ---------- Routenplaner ---------- */
+  const routeState = {rideGraph:null, walkGraph:null, last:null, results:[], selectedIndex:0, from:null, to:null};
+
+  function populateRouteOptions(){
+    if(!el.routeStopOptions) return;
+    const names = [...new Set(allStops().map(s=>s.name))].sort((a,b)=>a.localeCompare(b,'de',{numeric:true}));
+    el.routeStopOptions.innerHTML = names.map(n=>`<option value="${escapeHtml(n)}"></option>`).join('');
+  }
+
+  function resolveRouteStop(value){
+    const v = String(value||'').trim();
+    if(!v) return null;
+    const stops = gtfsReady && gtfs ? [...gtfs.stops.values()] : STOPS;
+    const lower = v.toLowerCase();
+    return stops.find(s=>s.id===v)
+      || stops.find(s=>s.name===v)
+      || stops.find(s=>s.name.toLowerCase()===lower)
+      || stops.find(s=>s.name.toLowerCase().startsWith(lower))
+      || stops.find(s=>s.name.toLowerCase().includes(lower))
+      || null;
+  }
+
+  function routeMeters(a, b){
+    const lat1 = +a.lat * Math.PI/180, lat2 = +b.lat * Math.PI/180;
+    const dy = (lat2-lat1) * 111320;
+    const dx = ((+b.lon)-(+a.lon)) * 111320 * Math.cos((lat1+lat2)/2);
+    return Math.sqrt(dx*dx + dy*dy);
+  }
+
+  function buildWalkGraph(){
+    if(routeState.walkGraph) return routeState.walkGraph;
+    const graph = new Map();
+    const stops = mapStops().filter(validMapStop);
+    for(const s of stops) graph.set(s.id, []);
+    const MAX = 650; // Meter
+    for(let i=0; i<stops.length; i++){
+      for(let j=i+1; j<stops.length; j++){
+        const a = stops[i], b = stops[j];
+        if(Math.abs(a.lat-b.lat) > 0.006 || Math.abs(a.lon-b.lon) > 0.009) continue;
+        const d = routeMeters(a,b);
+        if(d > MAX) continue;
+        const sec = Math.round(60 + d/1.25);
+        graph.get(a.id).push({to:b.id, sec});
+        graph.get(b.id).push({to:a.id, sec});
+      }
+    }
+    routeState.walkGraph = graph;
+    return graph;
+  }
+
+  function buildRideGraph(){
+    if(routeState.rideGraph) return routeState.rideGraph;
+    const departures = new Map();
+    const sequences = new Map();
+    const LIMIT = 259200; // Ende des übernächsten Tages
+    for(let offset=0; offset<=2; offset++){
+      const active = gtfs.activeByDate.get(offset) || new Set();
+      for(const [tripId, service] of gtfs.tripService){
+        if(!active.has(service)) continue;
+        const raw = gtfs.tripStops.get(tripId) || [];
+        const items = [];
+        for(let i=0; i<raw.length; i+=4){
+          const stopId = raw[i] >= 0 ? gtfs.stopIds[raw[i]] : null;
+          if(stopId) items.push({
+            stopId,
+            arr: raw[i+1] + offset*86400,
+            dep: raw[i+2] + offset*86400,
+            seq: raw[i+3]
+          });
+        }
+        if(items.length < 2) continue;
+        items.sort((a,b)=>a.seq-b.seq);
+        const key = tripId + '@' + offset;
+        const seq = items.map(x=>({stopId:x.stopId, arr:x.arr, dep:x.dep}));
+        sequences.set(key, seq);
+        for(let i=0; i<seq.length-1; i++){
+          if(seq[i].dep > LIMIT) continue;
+          if(!departures.has(seq[i].stopId)) departures.set(seq[i].stopId, []);
+          departures.get(seq[i].stopId).push({key, tripId, i, depSec:seq[i].dep});
+        }
+      }
+    }
+    for(const list of departures.values()) list.sort((a,b)=>a.depSec-b.depSec);
+    routeState.rideGraph = {departures, sequences};
+    return routeState.rideGraph;
+  }
+
+  class MinHeap{
+    constructor(){ this.a=[]; }
+    get size(){ return this.a.length; }
+    push(x){
+      const a=this.a; a.push(x);
+      let i=a.length-1;
+      while(i>0){ const p=(i-1)>>1; if(a[p][0]<=a[i][0]) break; [a[p],a[i]]=[a[i],a[p]]; i=p; }
+    }
+    pop(){
+      const a=this.a, top=a[0], last=a.pop();
+      if(a.length){
+        a[0]=last; let i=0;
+        for(;;){
+          const l=2*i+1, r=l+1; let m=i;
+          if(l<a.length && a[l][0]<a[m][0]) m=l;
+          if(r<a.length && a[r][0]<a[m][0]) m=r;
+          if(m===i) break;
+          [a[m],a[i]]=[a[i],a[m]]; i=m;
+        }
+      }
+      return top;
+    }
+  }
+
+  function computeRoute(fromId, toId, startSec, options){
+    if(!gtfsReady || !gtfs) return null;
+    const opts = options || {};
+    const LIMIT = 259200;
+    if(fromId === toId) return {same:true, legs:[], start:startSec, arrival:startSec};
+    const ride = buildRideGraph();
+    const walk = opts.directOnly ? new Map() : buildWalkGraph();
+    const blocked = opts.blockedTrips || null;
+    const best = new Map([[fromId, startSec]]);
+    const parent = new Map();
+    const heap = new MinHeap();
+    heap.push([startSec, fromId]);
+    let found = false;
+
+    while(heap.size){
+      const [time, stopId] = heap.pop();
+      if(time > (best.get(stopId) ?? Infinity)) continue;
+      if(stopId === toId){ found = true; break; }
+      if(time > LIMIT) break;
+      const minBoard = time + (parent.has(stopId) ? 45 : 0);
+
+      for(const ev of (ride.departures.get(stopId) || [])){
+        if(ev.depSec > LIMIT) break;
+        if(ev.depSec < minBoard) continue;
+        if(blocked && blocked.has(ev.tripId)) continue;
+        const seq = ride.sequences.get(ev.key);
+        if(!seq) continue;
+        for(let i=ev.i+1; i<seq.length; i++){
+          const arr = seq[i].arr;
+          if(arr > LIMIT) break;
+          const dest = seq[i].stopId;
+          if(arr >= (best.get(dest) ?? Infinity)) continue;
+          best.set(dest, arr);
+          parent.set(dest, {
+            type:'ride', from:stopId, to:dest, tripId:ev.tripId,
+            dep:ev.depSec, arr, boardIndex:ev.i, alightIndex:i,
+            stops:seq.length
+          });
+          heap.push([arr, dest]);
+        }
+      }
+
+      for(const w of (walk.get(stopId) || [])){
+        const arr = time + w.sec;
+        if(arr > LIMIT || arr >= (best.get(w.to) ?? Infinity)) continue;
+        best.set(w.to, arr);
+        parent.set(w.to, {type:'walk', from:stopId, to:w.to, dep:time, arr, sec:w.sec});
+        heap.push([arr, w.to]);
+      }
+    }
+
+    if(!found) return null;
+    const legs = [];
+    const seen = new Set();
+    let cur = toId;
+    while(cur !== fromId){
+      const p = parent.get(cur);
+      if(!p || seen.has(cur)) return null;
+      seen.add(cur);
+      legs.unshift(p);
+      cur = p.from;
+    }
+    return {same:false, legs, start:startSec, arrival:best.get(toId)};
+  }
+
+  /* Sucht bis zu drei Verbindungen ab der gewünschten Zeit. Nach jeder
+     gefundenen Verbindung werden deren Fahrten gesperrt; so entstehen
+     echte Alternativen statt nur anderer Wartezeiten oder Fußwege. */
+  function findRouteAlternatives(fromId, toId, startSec, options){
+    const opts = options || {};
+    if(opts.directOnly){
+      const direct = [];
+      const used = new Set();
+      let cursor = startSec;
+      for(let guard=0; guard<4 && direct.length<3; guard++){
+        const r = findDirectRoute(fromId, toId, cursor, used);
+        if(!r) break;
+        direct.push(r);
+        const ride = r.legs.find(l=>l.type === 'ride');
+        if(ride) used.add(ride.tripId);
+        cursor = Math.max(cursor+60, routeDeparture(r)+60);
+      }
+      if(direct.length) direct[0].bestArrival = true;
+      return direct;
+    }
+    const results = [];
+    const blocked = new Set();
+    const signatures = new Set();
+    for(let guard=0; guard<6 && results.length<3; guard++){
+      const r = computeRoute(fromId, toId, startSec, {blockedTrips: blocked});
+      if(!r || !r.legs || !r.legs.length) break;
+      const sig = r.legs.map(l=>l.type==='ride' ? 'r:'+l.tripId : 'w:'+l.from+'>'+l.to).join('|');
+      if(!signatures.has(sig)){
+        signatures.add(sig);
+        results.push(r);
+      }
+      // Nur die erste Fahrt sperren: So bleibt die Suche offen für andere
+      // Umstiege, erzwingt aber eine echte andere Abfahrt.
+      const firstRide = r.legs.find(l=>l.type === 'ride');
+      if(!firstRide) break;
+      if(blocked.has(firstRide.tripId)) break;
+      blocked.add(firstRide.tripId);
+    }
+    const minArrival = results.length ? Math.min(...results.map(r=>r.arrival)) : 0;
+    results.forEach(r=>{ r.bestArrival = r.arrival === minArrival; });
+    results.sort((a,b)=>routeDeparture(a)-routeDeparture(b) || a.arrival-b.arrival);
+    return results.slice(0, 3);
+  }
+
+  /* Direkte Verbindung: eine einzige Fahrt, optional mit Fußweg zur
+     nächstgelegenen Haltestelle am Start bzw. am Ziel. */
+  function findDirectRoute(fromId, toId, startSec, usedTrips){
+    const ride = buildRideGraph();
+    const used = usedTrips || new Set();
+    const origins = new Map([[fromId, {dep:startSec, legs:[]}]]);
+    for(const w of (buildWalkGraph().get(fromId) || [])){
+      if(!origins.has(w.to)) origins.set(w.to, {dep:startSec+w.sec, legs:[{type:'walk', from:fromId, to:w.to, dep:startSec, arr:startSec+w.sec, sec:w.sec}]});
+    }
+    let best = null;
+    for(const [origin, info] of origins){
+      for(const ev of (ride.departures.get(origin) || [])){
+        if(ev.depSec < info.dep || used.has(ev.tripId)) continue;
+        const seq = ride.sequences.get(ev.key);
+        if(!seq) continue;
+        let target = null;
+        for(let i=ev.i+1; i<seq.length; i++){
+          if(seq[i].stopId === toId && seq[i].arr >= info.dep){ target = i; break; }
+        }
+        if(target === null) continue;
+        const arr = seq[target].arr;
+        if(best && arr >= best.arrival) continue;
+        const legs = info.legs.slice();
+        legs.push({
+          type:'ride', from:origin, to:toId, tripId:ev.tripId,
+          dep:ev.depSec, arr, boardIndex:ev.i, alightIndex:target,
+          stops:seq.length
+        });
+        best = {same:false, legs, start:startSec, arrival:arr};
+      }
+    }
+    return best;
+  }
+
+  function routeDeparture(result){
+    if(!result || !result.legs || !result.legs.length) return result ? result.start : 0;
+    return Math.min(...result.legs.map(l=>l.dep));
+  }
+
+  function routeLegInfo(leg){
+    if(leg.type === 'walk') return null;
+    const routeId = gtfs.tripRoute.get(leg.tripId);
+    const route = gtfs.routes.get(routeId);
+    const line = route ? String(route.short) : '?';
+    const agencyName = route ? (gtfs.agencies.get(route.agency)||'') : '';
+    let op = operatorShort(agencyName);
+    if(op === 'RGTR'){
+      const comp = rgtrOperatorForLine(line, leg.tripId);
+      op = comp ? comp + ' (RGTR)' : 'RGTR (Firma unbekannt)';
+    }
+    const dir = (gtfs.tripHeadsign.get(leg.tripId)||'').trim()
+      || stopName(leg.to) || 'Unbekannte Richtung';
+    const key = line + '|' + operatorShort(agencyName);
+    return {line, op, dir, key, mode:route ? modeOf(route.type) : 'bus'};
+  }
+
+  function wheelchairLabel(value){
+    const v = String(value || '').trim();
+    if(v === '1') return 'barrierefrei';
+    if(v === '2') return 'nicht barrierefrei';
+    return 'keine Angabe';
+  }
+
+  /* Zeigt nur, was in den Fahrplandaten wirklich steht. Fehlende oder
+     neutrale GTFS-Werte (0 bzw. leer) werden ausdrücklich als „keine
+     Angabe“ ausgewiesen und nicht als barrierefrei interpretiert. */
+  function routeAccessHtml(leg, info){
+    if(!gtfs || !gtfs.stops) return '';
+    const from = gtfs.stops.get(leg.from) || {};
+    const to = gtfs.stops.get(leg.to) || {};
+    const tripWheelchair = gtfs.tripWheelchair ? gtfs.tripWheelchair.get(leg.tripId) : '';
+    const wFrom = String(from.wheelchair || '0').trim();
+    const wTo = String(to.wheelchair || '0').trim();
+    const stopValues = [wFrom, wTo];
+    let stopText = 'keine Angabe';
+    if(stopValues.includes('1') || stopValues.includes('2')){
+      const bits = [];
+      if(wFrom === '1' || wFrom === '2') bits.push('Einstieg ' + wheelchairLabel(wFrom));
+      if(wTo === '1' || wTo === '2') bits.push('Ausstieg ' + wheelchairLabel(wTo));
+      stopText = bits.join(' · ');
+    }
+    const pFrom = String(from.platform || '').trim();
+    const pTo = String(to.platform || '').trim();
+    let platformText = 'keine Angabe';
+    if(pFrom || pTo){
+      platformText = (pFrom && pTo && pFrom !== pTo) ? pFrom + ' → ' + pTo : (pFrom || pTo);
+    }
+    const platformWord = info && info.mode === 'train' ? 'Gleis' : 'Steig';
+    return `<div class="route-access">
+      <span class="route-badge">♿ Fahrzeug: ${escapeHtml(wheelchairLabel(tripWheelchair))}</span>
+      <span class="route-badge">♿ Haltestelle: ${escapeHtml(stopText)}</span>
+      <span class="route-badge">🚏 ${platformWord}: ${escapeHtml(platformText)}</span>
+    </div>`;
+  }
+
+  function dayTag(sec){
+    const day = Math.floor(sec / 86400);
+    if(day <= 0) return 'heute';
+    if(day === 1) return 'morgen';
+    if(day === 2) return 'übermorgen';
+    return `in ${day} Tagen`;
+  }
+
+  function mergeWalkLegs(legs){
+    const out = [];
+    for(const leg of legs){
+      const last = out[out.length-1];
+      if(leg.type === 'walk' && last && last.type === 'walk'){
+        last.to = leg.to;
+        last.arr = leg.arr;
+        last.sec += leg.sec;
+      }else{
+        out.push({...leg});
+      }
+    }
+    return out;
+  }
+
+  function modeNoun(mode){
+    return mode === 'train' ? 'Zug' : (mode === 'tram' ? 'Tram' : 'Bus');
+  }
+
+  function routeLegRowsHtml(result){
+    const legs = mergeWalkLegs(result.legs);
+    const rows = [];
+    let prevArr = legs.length ? legs[0].dep : result.start;
+    for(const leg of legs){
+      if(leg.type === 'ride'){
+        const wait = Math.round((leg.dep - prevArr) / 60);
+        if(wait >= 2){
+          rows.push(`<div class="route-leg walk"><div class="route-leg-time">+${wait}<small>min</small></div><div class="route-leg-body"><div class="route-leg-title">Warten an ${escapeHtml(stopName(leg.from))}</div></div></div>`);
+        }
+      }
+      if(leg.type === 'walk'){
+        const walkMin = Math.max(1, Math.round(leg.sec/60));
+        rows.push(`<div class="route-leg walk">
+          <div class="route-leg-time">🚶<small>${walkMin} min</small></div>
+          <div class="route-leg-body">
+            <div class="route-leg-title">Fußweg: ${escapeHtml(stopName(leg.from))} → ${escapeHtml(stopName(leg.to))}</div>
+            <div class="route-leg-detail">ca. ${walkMin} Min zu Fuß zwischen nahe gelegenen Haltestellen.</div>
+            <div class="route-actions"><button type="button" class="ghost small route-open" data-kind="stop" data-id="${escapeHtml(leg.to)}">Abfahrten am Zielhalt</button></div>
+          </div>
+        </div>`);
+      }else{
+        const info = routeLegInfo(leg);
+        const stopsBetween = Math.max(0, leg.alightIndex-leg.boardIndex-1);
+        rows.push(`<div class="route-leg">
+          <div class="route-leg-time">${fmtHms(leg.dep)}<small>bis ${fmtHms(leg.arr)} · ${dayTag(leg.arr)}</small></div>
+          <div class="route-leg-body">
+            <div class="route-leg-title">
+              <span class="line ${info.mode} line-badge">${escapeHtml(info.line)}</span>
+              <span>nach ${escapeHtml(info.dir)}</span>
+            </div>
+            <div class="route-leg-detail">
+              ${escapeHtml(stopName(leg.from))} → ${escapeHtml(stopName(leg.to))}<br>
+              ${modeNoun(info.mode)}: ${escapeHtml(info.op)} · ${stopsBetween} ${stopsBetween===1?'Zwischenhalt':'Zwischenhalte'} · Fahrt ${escapeHtml(leg.tripId)}
+              ${routeAccessHtml(leg, info)}
+            </div>
+            <div class="route-actions">
+              <button type="button" class="ghost small route-open" data-kind="line" data-key="${escapeHtml(info.key)}">Linie ansehen</button>
+              <button type="button" class="ghost small route-open" data-kind="stop" data-id="${escapeHtml(leg.from)}">Abfahrten am Starthalt</button>
+            </div>
+          </div>
+        </div>`);
+      }
+      prevArr = leg.arr;
+    }
+    return rows.join('');
+  }
+
+  function routeChoiceHtml(result, index, selected){
+    const legs = mergeWalkLegs(result.legs);
+    const rideLegs = legs.filter(l=>l.type==='ride');
+    const transfers = Math.max(0, rideLegs.length-1);
+    const depSec = routeDeparture(result);
+    const mins = Math.round((result.arrival-depSec)/60);
+    const lines = rideLegs.slice(0,4).map(l=>{
+      const info = routeLegInfo(l);
+      return info ? `<span class="line ${info.mode} line-badge">${escapeHtml(info.line)}</span>` : '';
+    }).join('');
+    const meta = rideLegs.length === 0
+      ? `nur Fußweg · ${mins} Min`
+      : `${mins} Min · ${transfers ? transfers+' '+(transfers===1?'Umstieg':'Umstiege') : 'direkt'}`;
+    return `<button type="button" class="route-choice${selected ? ' selected' : ''}" data-route-index="${index}">
+      <span class="rc-time">${fmtHms(depSec)}<small>→ ${fmtHms(result.arrival)}</small></span>
+      <span class="rc-meta">${meta}</span>
+      <span class="rc-lines">${lines || '<span class="route-badge">🚶 nur Fußweg</span>'}</span>
+      ${result.bestArrival ? '<span class="rc-best">früheste Ankunft</span>' : ''}
+    </button>`;
+  }
+
+  function renderRouteResult(results, from, to){
+    if(!Array.isArray(results)) results = results ? [results] : [];
+    el.routeEmpty.style.display = 'none';
+    el.routeResult.style.display = 'block';
+    el.routeResultTitle.textContent = from.name + ' → ' + to.name;
+    if(results.length === 1 && results[0].same){
+      el.routeResult.innerHTML = '<div class="success">Start und Ziel sind identisch.</div>';
+      return;
+    }
+    const valid = results.filter(r=>r && !r.same && r.legs && r.legs.length);
+    if(!valid.length){
+      el.routeResult.innerHTML = '<div class="empty">Keine passende Verbindung gefunden.</div>';
+      return;
+    }
+    routeState.results = valid;
+    const selected = routeState.selectedIndex < valid.length ? routeState.selectedIndex : 0;
+    routeState.selectedIndex = selected;
+    const current = valid[selected];
+    const optionsHtml = valid.length > 1
+      ? `<div class="route-options">${valid.map((r,i)=>routeChoiceHtml(r,i,i===selected)).join('')}</div>`
+      : '';
+    const legs = mergeWalkLegs(current.legs);
+    const rideLegs = legs.filter(l=>l.type==='ride');
+    const walkSec = legs.filter(l=>l.type==='walk').reduce((sum,l)=>sum+l.sec,0);
+    const transfers = Math.max(0, rideLegs.length-1);
+    const depSec = routeDeparture(current);
+    const mins = Math.round((current.arrival-depSec)/60);
+    const stats = rideLegs.length === 0
+      ? `${mins} Minuten · nur Fußweg (ca. ${Math.max(1,Math.round(walkSec/60))} Min zu Fuß)`
+      : `${mins} Minuten · ${transfers} ${transfers===1?'Umstieg':'Umstiege'} · ${rideLegs.length} ${rideLegs.length===1?'Fahrt':'Fahrten'}`;
+    const detailHead = valid.length > 1
+      ? `<div class="route-detail-head"><h3>Verbindung ${selected+1} von ${valid.length}</h3><span class="muted">Abfahrt ${fmtHms(depSec)} · Ankunft ${fmtHms(current.arrival)}</span></div>`
+      : `<div class="route-summary">
+          Abfahrt ${fmtHms(depSec)} (${dayTag(depSec)}) · Ankunft ${fmtHms(current.arrival)} (${dayTag(current.arrival)})<br>
+          <span>${stats}</span>
+        </div>`;
+    el.routeResult.innerHTML = optionsHtml + `<div class="route-detail">${detailHead}${routeLegRowsHtml(current)}</div>
+      <div class="route-note">Fahrplandaten, keine Echtzeitverspätungen. Die Verbindungen wurden lokal aus GTFS- und lokalen Busdaten berechnet.
+        <span class="route-access-note">♿ Barrierefreiheit &amp; Gleise: „Keine Angabe“ bedeutet, dass die Fahrplandaten dazu keine Information enthalten – es wird nichts geschätzt.</span>
+      </div>`;
+    el.routeResult.querySelectorAll('.route-choice').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        routeState.selectedIndex = +btn.dataset.routeIndex || 0;
+        renderRouteResult(routeState.results, routeState.from, routeState.to);
+      });
+    });
+    el.routeResult.querySelectorAll('.route-open').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        if(btn.dataset.kind === 'line'){
+          switchTab('lines');
+          selectLine(btn.dataset.key);
+          const card = el.lineDetail.closest('.card');
+          if(card && card.scrollIntoView) card.scrollIntoView({behavior:'smooth', block:'start'});
+        }else{
+          const id = btn.dataset.id;
+          currentStopId = id; currentStopName = stopName(id);
+          switchTab('home'); showDepartures(id, currentStopName);
+        }
+      });
+    });
+  }
+
+  function calculateRoute(){
+    if(!gtfsReady || !gtfs){
+      el.routeStatus.textContent = gtfsFailed
+        ? 'Fahrplandaten konnten nicht geladen werden – der Routenplaner ist gerade nicht verfügbar.'
+        : 'Fahrplandaten werden noch geladen. Bitte kurz warten und erneut suchen.';
+      return;
+    }
+    const from = resolveRouteStop(el.routeFrom.value);
+    const to = resolveRouteStop(el.routeTo.value);
+    if(!from || !to){
+      el.routeStatus.textContent = 'Bitte gültige Start- und Zielhaltestellen eingeben.';
+      return;
+    }
+    const p = luxParts();
+    const now = p.h*3600 + p.m*60 + p.s;
+    const [h,m] = String(el.routeTime.value||'0:0').split(':').map(Number);
+    let start = (h||0)*3600 + (m||0)*60;
+    const day = Math.max(0, Math.min(2, +el.routeDay.value || 0));
+    const clamped = day === 0 && start < now;
+    if(day === 0) start = Math.max(start, now);
+    start += day*86400;
+    const directOnly = !!(el.routeDirectOnly && el.routeDirectOnly.checked);
+    const results = findRouteAlternatives(from.id, to.id, start, {directOnly});
+    routeState.last = {from, to, results};
+    if(!results.length){
+      el.routeStatus.textContent = directOnly
+        ? 'Keine direkte Verbindung ohne Umstieg gefunden · Fahrplandaten, keine Echtzeitverspätungen'
+        : 'Keine Verbindung im geladenen Fahrplan (heute bis übermorgen) gefunden.';
+      el.routeEmpty.style.display = 'block';
+      el.routeEmpty.textContent = directOnly
+        ? 'Für diese Zeit gibt es keine durchgehende Verbindung ohne Umstieg. Entferne den Haken bei „Nur direkte Verbindungen“, um auch Verbindungen mit Umstieg zu sehen.'
+        : 'Für diese Zeit und diese Haltestellen wurde keine Verbindung gefunden.';
+      el.routeResult.style.display = 'none';
+      return;
+    }
+    routeState.from = from;
+    routeState.to = to;
+    routeState.selectedIndex = 0;
+    const countTxt = results.length > 1 ? `${results.length} Verbindungen` : 'Verbindung';
+    el.routeStatus.textContent = clamped
+      ? 'Gewählte Zeit liegt in der Vergangenheit – berechnet ab jetzt · Fahrplandaten, keine Echtzeitverspätungen'
+      : `${countTxt} gefunden · Fahrplandaten, keine Echtzeitverspätungen`;
+    renderRouteResult(results, from, to);
+  }
+
+  function setRouteTimeNow(){
+    if(!el.routeTime) return;
+    const p = luxParts();
+    el.routeTime.value = String(p.h).padStart(2,'0') + ':' + String(p.m).padStart(2,'0');
+  }
+
+  if(el.btnRouteCalc) el.btnRouteCalc.addEventListener('click', calculateRoute);
+  if(el.btnRouteSwap) el.btnRouteSwap.addEventListener('click', ()=>{
+    const tmp = el.routeFrom.value;
+    el.routeFrom.value = el.routeTo.value;
+    el.routeTo.value = tmp;
+    if(el.routeFrom.value && el.routeTo.value) calculateRoute();
+  });
+  if(el.btnRouteNow) el.btnRouteNow.addEventListener('click', ()=>{
+    el.routeDay.value = '0';
+    setRouteTimeNow();
+    calculateRoute();
+  });
+
+  for(const input of [el.routeFrom, el.routeTo]){
+    if(input) input.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){ e.preventDefault(); calculateRoute(); }
+    });
+  }
+  setRouteTimeNow();
+  populateRouteOptions();
+
   function selectLine(key){
     const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
     if(!index) return;
@@ -2258,8 +2958,8 @@
   function stopListForTrip(tripId){
     const raw = gtfs.tripStops.get(tripId) || [];
     const items = [];
-    for(let i=0; i<raw.length; i+=3){
-      items.push({idx:raw[i], sec:raw[i+1], seq:raw[i+2]});
+    for(let i=0; i<raw.length; i+=4){
+      items.push({idx:raw[i], arr:raw[i+1], dep:raw[i+2], seq:raw[i+3]});
     }
     items.sort((a,b)=>a.seq-b.seq);
     return items.map(x=>{
@@ -2267,7 +2967,7 @@
       return {
         id,
         name: id ? ((gtfs.stops.get(id)||{}).name || id) : 'Unbekannte Haltestelle',
-        sec: x.sec
+        sec: x.dep
       };
     });
   }
@@ -2592,6 +3292,9 @@
     }
     if(currentStopId) showDepartures(currentStopId, currentStopName);
     renderSuggestions();
+    populateRouteOptions();
+    routeState.rideGraph = null;
+    routeState.walkGraph = null;
     renderLineList();
     renderLocalInfo();
     renderCompanyList();
