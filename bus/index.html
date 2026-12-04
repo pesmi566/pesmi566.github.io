@@ -219,6 +219,38 @@
   .dep-details .detail-line{display:flex;gap:6px;flex-wrap:wrap}
   .dep-details .detail-line span{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:2px 7px}
   .delay.plan{background:#eff6ff;color:#3730a3;font-size:0.78rem;font-weight:800;padding:2px 8px;border-radius:10px}
+  .live-tag{background:#fee2e2;color:#b91c1c;font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap}
+  .live-time-label{font-size:0.64rem;color:#b91c1c;font-weight:800;margin-top:2px;text-transform:uppercase;letter-spacing:0.3px}
+  .delay.late{background:#fef3c7;color:#92400e;font-size:0.78rem;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap}
+  .delay.ontime{background:#dcfce7;color:#166534;font-size:0.78rem;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap}
+  .platform-tag{background:#e0f2fe;color:#075985;font-size:0.78rem;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap}
+  .platform-tag.changed{background:#fef3c7;color:#92400e}
+  .live-detail-line{margin-top:6px}
+  .live-msg{margin-top:7px;font-size:0.76rem;color:var(--muted);line-height:1.4}
+  .tiny-note.live-ok{color:#166534;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 10px}
+  .tiny-note.live-error{color:#991b1b;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:8px 10px}
+  button.ghost.live-on{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+  .disruption-banner{background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--radius-sm);padding:12px 14px;margin:0 0 14px;box-shadow:0 2px 8px -6px rgba(146,64,14,0.4)}
+  .disruption-banner[hidden]{display:none}
+  .disruption-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#92400e;font-size:0.88rem}
+  .disruption-count{background:#f59e0b;color:#fff;font-size:0.72rem;font-weight:800;padding:1px 8px;border-radius:10px}
+  .disruption-spacer{flex:1}
+  .disruption-list{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .disruption-item{background:rgba(255,255,255,0.72);border:1px solid #fde68a;border-radius:8px;padding:7px 10px}
+  .disruption-item summary{cursor:pointer;font-weight:700;color:#78350f;font-size:0.84rem;line-height:1.4;list-style:none}
+  .disruption-item summary::-webkit-details-marker{display:none}
+  .disruption-item summary::before{content:'▸ ';color:#b45309}
+  .disruption-item[open] summary::before{content:'▾ '}
+  .disruption-item .di-cat{display:inline-block;font-size:0.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;margin-right:6px}
+  .disruption-item .di-text{margin-top:6px;font-size:0.8rem;color:#57534e;line-height:1.5;white-space:pre-line}
+  .disruption-source{margin-top:8px;font-size:0.68rem;color:#a16207;line-height:1.4}
+  .rc-live{font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:10px;background:#fee2e2;color:#b91c1c;white-space:nowrap;width:max-content}
+  .rc-live.ok{background:#dcfce7;color:#166534}
+  .rc-live.warn{background:#fef3c7;color:#92400e}
+  .route-live-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .route-live-row .delay,.route-live-row .platform-tag,.route-live-row .live-tag{font-size:0.7rem;padding:2px 7px}
+  .live-mini{display:inline-block;font-size:0.58rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:#b91c1c;background:#fee2e2;border-radius:5px;padding:0 4px;margin-left:4px;vertical-align:middle}
+  .route-live-warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:8px;padding:5px 8px;font-size:0.76rem;font-weight:700;margin-top:7px}
   .direction-label{font-size:0.7rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.3px;display:block;margin-bottom:2px}
 
   .empty, .error, .success{
@@ -302,7 +334,22 @@
   .route-access-note{display:block;margin-top:4px}
   .route-check{display:flex;align-items:center;gap:9px;margin:4px 0 10px;font-size:0.82rem;font-weight:600;color:var(--text);text-transform:none;letter-spacing:0;cursor:pointer}
   .route-check input{width:17px;height:17px;margin:0;accent-color:var(--lux-blue);flex:0 0 auto}
-  @media(max-width:560px){.route-options{grid-template-columns:1fr}}
+  .route-mode{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
+  .route-mode .chip{min-width:110px}
+  .chip{border:1px solid var(--border);background:var(--surface-soft);color:var(--text);padding:9px 14px;border-radius:999px;font-size:0.82rem;font-weight:700}
+  .chip:hover{background:var(--border)}
+  .chip.active{background:var(--lux-blue);color:#fff;border-color:var(--lux-blue)}
+  .route-time-row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+  .route-time-row .field{flex:1;min-width:110px}
+  .route-time-nav{display:flex;gap:6px;align-items:flex-end;padding-bottom:1px}
+  .route-time-nav button{padding:10px 10px;min-width:44px}
+  .route-stops-toggle{margin-top:8px}
+  .route-stoplist{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--surface-soft);border:1px solid var(--border);font-size:0.78rem;color:var(--muted);line-height:1.45}
+  .route-stoplist ol{margin:0;padding-left:18px}
+  .route-stoplist li{padding:2px 0}
+  .route-stoplist .rs-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--text);margin-right:6px}
+  .route-share-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  @media(max-width:560px){.route-options{grid-template-columns:1fr}.route-time-nav{width:100%}.route-time-nav button{flex:1}}
 
   /* Linien-Browser */
   .line-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;max-height:540px;overflow-y:auto}
@@ -437,6 +484,18 @@
   <section class="intro">
     <p><b>Haltestelle suchen</b> · <b>Favoriten speichern</b> · <b>Linien &amp; Unternehmen erkunden</b> · <b>Haltestellen auf der Karte finden</b> · <b>nächste Abfahrten sehen</b></p></section>
 
+  <div id="disruptionBanner" class="disruption-banner" hidden>
+    <div class="disruption-head">
+      <strong>🚨 Aktuelle Hinweise &amp; Störungen</strong>
+      <span id="disruptionCount" class="disruption-count"></span>
+      <span class="disruption-spacer"></span>
+      <button type="button" id="btnDisruptionRefresh" class="ghost small" title="Hinweise aktualisieren">🔄</button>
+      <button type="button" id="btnDisruptionClose" class="ghost small" title="Für diese Sitzung ausblenden">✕</button>
+    </div>
+    <ul id="disruptionList" class="disruption-list"></ul>
+    <div class="disruption-source">Live-Hinweise von mobiliteit.lu/CFL (HAFAS) · inoffizielle API · automatisch gefiltert nach heute aktiven Störungen und Ersatzverkehr</div>
+  </div>
+
   <div class="tabs">
     <button type="button" class="tab-btn active" id="tabHomeBtn" data-tab="home">🏠 Startseite</button>
     <button type="button" class="tab-btn" id="tabSearchBtn" data-tab="search">🔍 Suche</button>
@@ -470,6 +529,10 @@
             <label>Linien filtern</label>
             <input type="text" id="homeDepFilter" placeholder="z. B. 4, CFL, Tram …">
           </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
+            <button type="button" class="ghost small" id="btnHomeLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
+          </div>
+          <div id="homeLiveStatus" class="tiny-note muted" style="display:none;margin-bottom:10px"></div>
           <div id="homeDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
           <div id="homeDepEmpty" class="empty">Wähle eine Haltestelle aus den Favoriten oder suche eine Haltestelle.</div>
           <ul id="homeDepartures" class="departures" style="display:none"></ul>
@@ -523,6 +586,10 @@
             <label>Linien filtern</label>
             <input type="text" id="searchDepFilter" placeholder="z. B. 4, CFL, Tram …">
           </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
+            <button type="button" class="ghost small" id="btnSearchLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
+          </div>
+          <div id="searchLiveStatus" class="tiny-note muted" style="display:none;margin-bottom:10px"></div>
           <div id="searchDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
           <div id="searchDepEmpty" class="empty">Wähle eine Haltestelle aus der Liste.</div>
           <ul id="searchDepartures" class="departures" style="display:none"></ul>
@@ -539,7 +606,7 @@
         <div class="card-body">
           <div class="keybox" style="margin-top:0">
             <b>Haltestelle → Haltestelle</b><br>
-            Die Verbindung wird aus den geladenen Fahrplandaten und den lokalen Stadtbussen berechnet – ohne API-Key und ohne Echtzeit-Verspätungen.
+            Die Verbindung wird aus den geladenen Fahrplandaten und den lokalen Stadtbussen berechnet – ohne API-Key. Optional lassen sich Echtzeit-Verspätungen und Anschlussrisiken über mobiliteit.lu/CFL prüfen.
           </div>
           <div class="field" style="margin-top:12px">
             <label for="routeFrom">Start</label>
@@ -550,8 +617,12 @@
             <input type="text" id="routeTo" list="routeStopOptions" placeholder="z. B. Dudelange, Gare">
           </div>
           <datalist id="routeStopOptions"></datalist>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <div class="field" style="flex:1;min-width:110px">
+          <div class="route-mode" role="group" aria-label="Suchmodus">
+            <button type="button" class="chip active" id="btnRouteModeDepart">Abfahrt ab …</button>
+            <button type="button" class="chip" id="btnRouteModeArrive">Ankunft bis …</button>
+          </div>
+          <div class="route-time-row">
+            <div class="field">
               <label for="routeDay">Tag</label>
               <select id="routeDay">
                 <option value="0">Heute</option>
@@ -559,14 +630,22 @@
                 <option value="2">Übermorgen</option>
               </select>
             </div>
-            <div class="field" style="flex:1;min-width:110px">
-              <label for="routeTime">Abfahrt</label>
+            <div class="field">
+              <label for="routeTime" id="routeTimeLabel">Abfahrt</label>
               <input type="time" id="routeTime">
+            </div>
+            <div class="route-time-nav">
+              <button type="button" class="ghost small" id="btnRouteEarlier" title="30 Minuten früher">−30</button>
+              <button type="button" class="ghost small" id="btnRouteLater" title="30 Minuten später">+30</button>
             </div>
           </div>
           <label class="route-check">
             <input type="checkbox" id="routeDirectOnly">
             <span>Nur direkte Verbindungen (ohne Umstieg)</span>
+          </label>
+          <label class="route-check">
+            <input type="checkbox" id="routeLiveCheck">
+            <span>Live-Verspätungen &amp; Anschlüsse prüfen (mobiliteit.lu/CFL)</span>
           </label>
           <div class="route-actions" style="margin-top:2px">
             <button type="button" id="btnRouteSwap" class="ghost small">⇅ Start und Ziel tauschen</button>
@@ -574,6 +653,8 @@
           </div>
           <button type="button" id="btnRouteCalc" class="primary full" style="margin-top:12px">Verbindungen suchen</button>
           <div class="tiny-note" id="routeStatus" style="margin-top:10px">Start und Ziel eingeben, dann suchen.</div>
+          <div class="tiny-note" id="routeLiveStatus" style="margin-top:8px;display:none"></div>
+          <div id="routeFavs" style="margin-top:12px"></div>
         </div>
       </aside>
 
@@ -714,6 +795,15 @@
   const GTFS_ZIP_FALLBACK = 'https://download.data.public.lu/resources/horaires-et-arrets-des-transport-publics-gtfs/20261126-054921/gtfs-20261125-20261231.zip';
   const TIME_ZONE = 'Europe/Luxembourg';
   const GTFS_CACHE_KEY = 'luxbus_gtfs_meta';
+  /* Echtzeit-/Live-Abfahrten: HAFAS von mobiliteit.lu/CFL (ATP).
+     Die HAFAS-Web-API ist keine offiziell dokumentierte Open-Data-API,
+     funktioniert aber ohne API-Key direkt im Browser (CORS *). */
+  const HAFAS_GATE = 'https://cdt.hafas.de/gate';
+  const HAFAS_AUTH = {type:'AID', aid:'SkC81GuwuzL4e0'};
+  const HAFAS_CLIENT = {type:'WEB', id:'MMILUX', name:'webapp'};
+  const HAFAS_VER = '1.43';
+  const HAFAS_EXT = 'MMILUX.1';
+  const HAFAS_STOP_CACHE_KEY = 'luxbus_hafas_stops_v1';
 
   const POPULAR_NAMES = [
     'Luxembourg, Gare Centrale',
@@ -842,6 +932,29 @@
   let gtfsFailed = false;
   let refreshTimer = null;
   let reminderTimers = {};
+  const liveState = {
+    enabled: true,
+    data: new Map(),
+    loading: new Map(),
+    lastError: null,
+    lastFetched: 0
+  };
+  const routeLiveState = {
+    token: 0,
+    boardCache: new Map(),
+    lastChecked: 0,
+    lastError: null,
+    loading: false,
+    checked: false
+  };
+  const himState = {
+    items: [],
+    loadedAt: 0,
+    loading: false,
+    error: null
+  };
+  const HIM_CACHE_KEY = 'luxbus_him_cache_v1';
+  const HIM_CACHE_MS = 10 * 60 * 1000;
 
   function csvParse(text){
     const rows=[]; let row=[], field='', inQ=false;
@@ -1314,6 +1427,8 @@
     };
   }
   function getDeparturesForStop(stopId){
+    const live = liveDeparturesForStop(stopId);
+    if(live) return live;
     if(gtfsReady && gtfs){
       let list = realDepartures(stopId);
       if(!list.length){
@@ -1326,6 +1441,604 @@
     const embedded = DEPARTURES_DATA[stopId];
     if(embedded && embedded.length) return embedded.map(asDemoDeparture);
     return generateGenericDepartures(stopName(stopId)).map(asDemoDeparture);
+  }
+
+  /* ---------- HAFAS Live-Abfahrten (mobiliteit.lu/CFL) ----------
+     Die Live-Abfragen laufen nur auf ausdrücklichen Wunsch. Bei Fehlern
+     bleibt der GTFS-Fahrplan als Fallback sichtbar. */
+  function liveDeparturesForStop(stopId){
+    if(!liveState.enabled) return null;
+    const entry = liveState.data.get(stopId);
+    return entry && entry.items && entry.items.length ? entry.items : null;
+  }
+
+  function hafasNorm(value){
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  function hafasTimeToSecs(t){
+    const raw = String(t || '').replace(/\D/g, '').padStart(6, '0').slice(0, 6);
+    return (+raw.slice(0, 2)) * 3600 + (+raw.slice(2, 4)) * 60 + (+raw.slice(4, 6));
+  }
+
+  function hafasDateOffset(dateStr){
+    if(!/^\d{8}$/.test(String(dateStr || ''))) return null;
+    const today = luxDateKey(0);
+    const a = Date.UTC(+dateStr.slice(0, 4), +dateStr.slice(4, 6) - 1, +dateStr.slice(6, 8));
+    const b = Date.UTC(+today.slice(0, 4), +today.slice(4, 6) - 1, +today.slice(6, 8));
+    return Math.round((a - b) / 86400000);
+  }
+
+  async function hafasRequest(meth, req){
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 12000);
+    try{
+      const res = await fetch(HAFAS_GATE, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({
+          lang: 'de',
+          svcReqL: [{id: '1|1|', meth, req}],
+          client: HAFAS_CLIENT,
+          ver: HAFAS_VER,
+          ext: HAFAS_EXT,
+          auth: HAFAS_AUTH,
+          formatted: false
+        }),
+        signal: controller.signal
+      });
+      if(!res.ok) throw new Error('HAFAS HTTP ' + res.status);
+      const data = await res.json();
+      if(data.err && data.err !== 'OK') throw new Error(data.errTxt || data.err);
+      const svc = data.svcResL && data.svcResL[0];
+      if(!svc) throw new Error('HAFAS: leere Antwort');
+      if(svc.err && svc.err !== 'OK') throw new Error(svc.errTxt || svc.err);
+      return svc.res || {};
+    }finally{
+      clearTimeout(timer);
+    }
+  }
+
+  function hafasStopCache(){
+    try{ return JSON.parse(localStorage.getItem(HAFAS_STOP_CACHE_KEY) || '{}'); }
+    catch(_){ return {}; }
+  }
+  function hafasSaveStopCache(cache){
+    try{ localStorage.setItem(HAFAS_STOP_CACHE_KEY, JSON.stringify(cache)); }catch(_){}
+  }
+
+  async function hafasResolveStop(stopId, stopName){
+    const cache = hafasStopCache();
+    const cached = cache[stopId];
+    if(cached && cached.extId && Date.now() - (cached.ts || 0) < 30*86400000) return cached;
+
+    const stop = (gtfs && gtfs.stops.get(stopId)) || STOPS.find(x=>x.id===stopId) || null;
+    async function lookup(query){
+      const res = await hafasRequest('LocMatch', {
+        input: {field: 'S', loc: {name: query, type: 'S'}, maxLoc: 8}
+      });
+      return (res.match && res.match.locL) || [];
+    }
+
+    let locs = await lookup(stopName || stopName || '');
+    if(!locs.length){
+      const short = String(stopName || '').split(',')[0].trim();
+      if(short && short !== stopName) locs = await lookup(short);
+    }
+    if(!locs.length) throw new Error('Haltestelle nicht in den Live-Daten gefunden');
+
+    const target = hafasNorm(stopName);
+    let best = null;
+    let bestScore = Infinity;
+    for(const loc of locs){
+      if(!loc || !loc.extId) continue;
+      const name = hafasNorm(loc.name);
+      let score = 2;
+      if(name === target) score -= 6;
+      else if(name && target && (name.includes(target) || target.includes(name))) score -= 2;
+      if(loc.type === 'S') score -= 1;
+      if(loc.isMainMast) score -= 0.4;
+      const lat = loc.crd ? loc.crd.y / 1e6 : null;
+      const lon = loc.crd ? loc.crd.x / 1e6 : null;
+      if(stop && stop.lat && stop.lon && lat && lon){
+        score += haversine(stop.lat, stop.lon, lat, lon) * 3;
+      }
+      if(score < bestScore){ bestScore = score; best = loc; }
+    }
+    if(!best) throw new Error('Haltestelle nicht in den Live-Daten gefunden');
+
+    const entry = {
+      extId: best.extId,
+      name: best.name,
+      lat: best.crd ? best.crd.y / 1e6 : null,
+      lon: best.crd ? best.crd.x / 1e6 : null,
+      ts: Date.now()
+    };
+    cache[stopId] = entry;
+    hafasSaveStopCache(cache);
+    return entry;
+  }
+
+  function parseHafasBoard(res){
+    const common = res.common || {};
+    const remL = common.remL || [];
+    const now = nowSecs();
+    const out = [];
+    for(const jny of (res.jnyL || [])){
+      const stb = jny.stbStop || {};
+      if(!stb.dTimeS && !stb.dTimeR) continue;
+      const prod = (common.prodL || [])[jny.prodX] || {};
+      const ctx = prod.prodCtx || {};
+      const dateS = stb.dDateS || jny.date || luxDateKey(0);
+      const dateR = stb.dDateR || dateS;
+      const planSecs = hafasTimeToSecs(stb.dTimeS || stb.dTimeR) + (hafasDateOffset(dateS) || 0) * 86400;
+      let realSecs = hafasTimeToSecs(stb.dTimeR || stb.dTimeS) + (hafasDateOffset(dateR) || 0) * 86400;
+      if(realSecs < planSecs - 12*3600) realSecs += 86400;
+      if(realSecs < now - 120) continue;
+
+      const line = ctx.line || prod.nameS || prod.name || '?';
+      const cat = String(ctx.catOut || ctx.catIn || '').toUpperCase();
+      const isTrain = Number(prod.cls) === 4 || /^(RB|RE|TER|IC|EC|ICE|TGV|NJ|D)\b/.test(cat);
+      const mode = /TRAM/.test(cat) || /TRAM/.test(String(line)) ? 'tram' : (isTrain ? 'train' : 'bus');
+      const operatorName = (common.opL && common.opL[prod.oprX] && common.opL[prod.oprX].name) || '';
+      const operator = operatorName ? operatorShort(operatorName) : (mode === 'train' ? 'CFL' : '—');
+      const platformPlan = (stb.dPltfS && stb.dPltfS.txt) || '';
+      const platform = (stb.dPltfR && stb.dPltfR.txt) || platformPlan;
+      const platformChanged = !!stb.dPlatfCh || (
+        platformPlan && platform &&
+        platform.replace(/[^a-z0-9]/gi, '').toUpperCase() !== platformPlan.replace(/[^a-z0-9]/gi, '').toUpperCase()
+      );
+      const messages = (jny.msgL || [])
+        .map(m => remL[m.remX])
+        .filter(r => r && r.txtN && r.code !== 'OPERATOR')
+        .map(r => r.txtN)
+        .slice(0, 2);
+
+      out.push({
+        time: fmtHms(realSecs),
+        planTime: fmtHms(planSecs),
+        line,
+        lineDetail: prod.name || ctx.name || line,
+        dir: jny.dirTxt || '—',
+        operator,
+        operatorDisplay: operator,
+        operatorFull: (operatorName || operator) + ' · Live (mobiliteit.lu/CFL)',
+        mode,
+        routeType: mode === 'train' ? '2' : (mode === 'tram' ? '0' : '3'),
+        routeLong: prod.name || ctx.name || '',
+        secs: realSecs,
+        planSecs,
+        tomorrow: realSecs >= 86400,
+        demo: false,
+        live: true,
+        liveSource: 'mobiliteit.lu/CFL',
+        delay: Math.round((realSecs - planSecs) / 60),
+        platform,
+        platformPlan,
+        platformChanged,
+        messages
+      });
+    }
+    out.sort((a,b)=>a.secs-b.secs);
+    return out.slice(0, 12);
+  }
+
+  function setLiveStatus(message, isError){
+    [el.homeLiveStatus, el.searchLiveStatus].forEach(node=>{
+      if(!node) return;
+      node.textContent = message || '';
+      node.style.display = message ? 'block' : 'none';
+      node.classList.toggle('live-error', !!isError);
+      node.classList.toggle('live-ok', !isError && !!message);
+    });
+  }
+
+  function updateLiveButtons(){
+    [el.btnHomeLive, el.btnSearchLive].forEach(btn=>{
+      if(!btn) return;
+      btn.classList.toggle('live-on', liveState.enabled);
+      btn.textContent = liveState.enabled
+        ? '● Live aktiv (ausschalten)'
+        : '🔴 Live-Daten laden (mobiliteit.lu/CFL)';
+      btn.title = liveState.enabled
+        ? 'Live-Modus ausschalten und wieder Fahrplandaten anzeigen'
+        : 'Echtzeit-Abfahrten über die HAFAS-Web-API von mobiliteit.lu/CFL laden';
+    });
+    if(el.routeLiveCheck) el.routeLiveCheck.checked = liveState.enabled;
+  }
+
+  /* ---------- Live-Verspätungen für den Routenplaner ---------- */
+  function setRouteLiveStatus(message, isError){
+    if(!el.routeLiveStatus) return;
+    el.routeLiveStatus.textContent = message || '';
+    el.routeLiveStatus.style.display = message ? 'block' : 'none';
+    el.routeLiveStatus.classList.toggle('live-error', !!isError);
+    el.routeLiveStatus.classList.toggle('live-ok', !isError && !!message);
+  }
+
+  function hafasBoardForStop(stopId, stopNameValue, dateKey, aroundSec){
+    const bucket = Math.floor((aroundSec % 86400) / 600);
+    const key = stopId + '|' + dateKey + '|' + bucket;
+    const cached = routeLiveState.boardCache.get(key);
+    if(cached && (cached.promise || Date.now() - cached.ts < 60*1000)){
+      return cached.promise || Promise.resolve(cached.items || []);
+    }
+    const from = Math.max(0, (aroundSec % 86400) - 300);
+    const hh = String(Math.floor(from/3600)).padStart(2,'0');
+    const mm = String(Math.floor((from%3600)/60)).padStart(2,'0');
+    const ss = String(from%60).padStart(2,'0');
+    const promise = (async()=>{
+      const hafasStop = await hafasResolveStop(stopId, stopNameValue);
+      const res = await hafasRequest('StationBoard', {
+        type: 'DEP',
+        stbLoc: {extId: hafasStop.extId, type: 'S'},
+        date: dateKey,
+        time: hh + mm + ss,
+        maxJny: 20,
+        dur: 90
+      });
+      return parseHafasBoard(res);
+    })();
+    routeLiveState.boardCache.set(key, {promise, ts: 0});
+    if(routeLiveState.boardCache.size > 250){
+      const oldest = [...routeLiveState.boardCache.entries()]
+        .filter(([,v])=>!v.promise)
+        .sort((a,b)=>a[1].ts-b[1].ts)[0];
+      if(oldest) routeLiveState.boardCache.delete(oldest[0]);
+    }
+    return promise.then(items=>{
+      routeLiveState.boardCache.set(key, {items, ts: Date.now()});
+      return items;
+    }).catch(err=>{
+      routeLiveState.boardCache.delete(key);
+      throw err;
+    });
+  }
+
+  function matchLiveDeparture(items, targetSecs, line, dir){
+    if(!items || !items.length) return null;
+    const lineNorm = hafasNorm(line);
+    const dirNorm = hafasNorm(dir);
+    let lineBest = null;
+    let lineBestDiff = Infinity;
+    let lineBestDir = -1;
+    const near = [];
+    for(const item of items){
+      const plan = Number.isFinite(item.planSecs) ? item.planSecs : item.secs;
+      if(!Number.isFinite(plan)) continue;
+      const diff = plan - targetSecs;
+      if(Math.abs(diff) > 300) continue;
+      if(Math.abs(diff) <= 90) near.push(item);
+      const itLine = hafasNorm(item.line);
+      const lineMatch = itLine && lineNorm && (
+        itLine === lineNorm ||
+        itLine.replace(/\s+/g,'') === lineNorm.replace(/\s+/g,'')
+      );
+      if(!lineMatch) continue;
+      const itDir = hafasNorm(item.dir);
+      const dirMatch = (itDir && dirNorm && (itDir.includes(dirNorm) || dirNorm.includes(itDir))) ? 1 : 0;
+      if(Math.abs(diff) < lineBestDiff - 5 || (Math.abs(Math.abs(diff)-lineBestDiff) <= 5 && dirMatch > lineBestDir)){
+        lineBest = item;
+        lineBestDiff = Math.abs(diff);
+        lineBestDir = dirMatch;
+      }
+    }
+    if(lineBest) return lineBest;
+    if(near.length === 1) return near[0];
+    return null;
+  }
+
+  async function enrichRouteLive(results){
+    if(!liveState.enabled || !Array.isArray(results) || !results.length){
+      routeLiveState.checked = false;
+      return;
+    }
+    const token = ++routeLiveState.token;
+    routeLiveState.loading = true;
+    routeLiveState.checked = false;
+    setRouteLiveStatus('Live-Verspätungen und Anschlüsse werden geprüft …', false);
+    try{
+      for(const r of results){
+        r.liveChecked = false;
+        r.liveKnown = false;
+        r.liveKnownCount = 0;
+        r.liveTotal = 0;
+        r.liveMaxDelay = 0;
+        r.liveArrival = null;
+        r.liveArrivalEstimate = false;
+        r.transferRisk = false;
+        for(const leg of r.legs){
+          delete leg.live;
+          delete leg.liveTransferRisk;
+        }
+      }
+
+      const jobs = [];
+      for(const r of results){
+        for(const leg of r.legs){
+          if(leg.type !== 'ride') continue;
+          const info = routeLegInfo(leg);
+          const day = Math.floor(leg.dep / 86400);
+          const dateKey = luxDateKey(day);
+          jobs.push((async()=>{
+            try{
+              const items = await hafasBoardForStop(leg.from, stopName(leg.from), dateKey, leg.dep);
+              const match = matchLiveDeparture(items, leg.dep, info.line, info.dir);
+              if(match){
+                const delay = Number(match.delay) || 0;
+                leg.live = {
+                  delay,
+                  realDep: leg.dep + delay*60,
+                  planDep: leg.dep,
+                  platform: match.platform || '',
+                  platformPlan: match.platformPlan || '',
+                  platformChanged: !!match.platformChanged,
+                  line: match.line
+                };
+              }else{
+                leg.live = {unknown:true};
+              }
+            }catch(_){
+              leg.live = {unknown:true};
+            }
+          })());
+        }
+      }
+      await Promise.allSettled(jobs);
+      if(token !== routeLiveState.token) return;
+
+      for(const r of results){
+        r.liveChecked = true;
+        const legs = r.legs.filter(l=>l.type === 'ride');
+        let known = 0;
+        let maxDelay = 0;
+        for(const leg of legs){
+          if(leg.live && !leg.live.unknown){
+            known++;
+            maxDelay = Math.max(maxDelay, leg.live.delay);
+          }
+        }
+        r.liveKnown = legs.length > 0 && known === legs.length;
+        r.liveKnownCount = known;
+        r.liveTotal = legs.length;
+        r.liveMaxDelay = maxDelay;
+        const last = legs[legs.length-1];
+        if(last && last.live && !last.live.unknown){
+          r.liveArrival = last.arr + last.live.delay*60;
+          r.liveArrivalEstimate = true;
+        }
+        for(let i=0; i<legs.length-1; i++){
+          const a = legs[i], b = legs[i+1];
+          const plannedBuffer = b.dep - a.arr;
+          if(plannedBuffer <= 0) continue;
+          const dA = (a.live && !a.live.unknown) ? a.live.delay*60 : 0;
+          const dB = (b.live && !b.live.unknown) ? b.live.delay*60 : 0;
+          const actualBuffer = plannedBuffer + dB - dA;
+          if(actualBuffer < 60){
+            r.transferRisk = true;
+            b.liveTransferRisk = actualBuffer;
+          }
+        }
+      }
+
+      routeLiveState.checked = true;
+      routeLiveState.lastChecked = Date.now();
+      const withLive = results.filter(r=>r.liveKnownCount > 0).length;
+      const p = luxParts();
+      if(withLive){
+        setRouteLiveStatus(`● Live geprüft um ${String(p.h).padStart(2,'0')}:${String(p.m).padStart(2,'0')} · ${withLive} von ${results.length} Verbindungen mit Echtzeitdaten. Ankunft und Anschlüsse sind geschätzt.`, false);
+      }else{
+        setRouteLiveStatus('Live-Daten lieferten keine eindeutige Zuordnung zu diesen Fahrten – die Fahrplandaten bleiben sichtbar.', true);
+      }
+      if(routeState.last && routeState.last.results === results){
+        renderRouteResult(results, routeState.from, routeState.to);
+      }
+    }catch(err){
+      if(token !== routeLiveState.token) return;
+      routeLiveState.lastError = String(err && err.message || err);
+      routeLiveState.checked = true;
+      setRouteLiveStatus('Live-Prüfung gerade nicht verfügbar – Fahrplandaten bleiben sichtbar. (' + routeLiveState.lastError + ')', true);
+    }finally{
+      if(token === routeLiveState.token) routeLiveState.loading = false;
+    }
+  }
+
+  function clearRouteLive(results){
+    if(!Array.isArray(results)) return;
+    for(const r of results){
+      r.liveChecked = false;
+      r.liveKnown = false;
+      r.liveKnownCount = 0;
+      r.liveTotal = 0;
+      r.liveMaxDelay = 0;
+      r.liveArrival = null;
+      r.liveArrivalEstimate = false;
+      r.transferRisk = false;
+      for(const leg of r.legs){
+        delete leg.live;
+        delete leg.liveTransferRisk;
+      }
+    }
+    routeLiveState.checked = false;
+    routeLiveState.token++;
+  }
+
+  /* ---------- Störungs-/Hinweisbanner (HAFAS HIM) ---------- */
+  function htmlToText(value){
+    const div = document.createElement('div');
+    div.innerHTML = String(value || '').replace(/<br\s*\/?>/gi, '\n');
+    return (div.textContent || '')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function parseHimMessages(res){
+    const common = res.common || {};
+    const cats = common.himMsgCatL || [];
+    const today = luxDateKey(0);
+    const out = [];
+    const seen = new Set();
+    for(const m of (res.msgL || [])){
+      if(!m || !m.act) continue;
+      if(m.sDate && m.sDate > today) continue;
+      if(m.eDate && m.eDate < today) continue;
+      const catNames = (m.catRefL || []).map(i=>cats[i] && cats[i].name).filter(Boolean);
+      const relevant = catNames.filter(n=>/Störung/i.test(n) || /Ersatzverkehr/i.test(n));
+      if(!relevant.length) continue;
+      const head = htmlToText(m.head);
+      if(!head) continue;
+      const text = htmlToText(m.text);
+      const key = head + '|' + text;
+      if(seen.has(key)) continue;
+      seen.add(key);
+      out.push({
+        head,
+        text,
+        cat: relevant.join(' · '),
+        urgent: relevant.some(n=>/Störung/i.test(n)) ? 0 : 1,
+        prio: Number(m.prio) || 100,
+        at: (m.lModDate || m.sDate || '') + (m.lModTime || m.sTime || '')
+      });
+    }
+    out.sort((a,b)=>a.urgent-b.urgent || a.prio-b.prio || String(b.at).localeCompare(String(a.at)));
+    return out;
+  }
+
+  function renderDisruptionBanner(items){
+    if(!el.disruptionBanner) return;
+    if(!items || !items.length){
+      el.disruptionBanner.hidden = true;
+      return;
+    }
+    const shown = items.slice(0, 8);
+    el.disruptionCount.textContent = items.length + (items.length === 1 ? ' Hinweis' : ' Hinweise');
+    el.disruptionList.innerHTML = shown.map(item=>`
+      <li>
+        <details class="disruption-item">
+          <summary><span class="di-cat">${escapeHtml(item.cat)}</span>${escapeHtml(item.head)}</summary>
+          ${item.text ? `<div class="di-text">${escapeHtml(item.text)}</div>` : ''}
+        </details>
+      </li>`).join('');
+    el.disruptionBanner.hidden = false;
+  }
+
+  async function loadDisruptions(force){
+    if(himState.loading) return;
+    if(!force && sessionStorage.getItem('luxbus_him_hidden') === '1') return;
+    if(!force){
+      try{
+        const cached = JSON.parse(localStorage.getItem(HIM_CACHE_KEY) || 'null');
+        if(cached && Array.isArray(cached.items) && Date.now() - (cached.ts || 0) < HIM_CACHE_MS){
+          himState.items = cached.items;
+          himState.loadedAt = cached.ts;
+          if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(cached.items);
+          return;
+        }
+      }catch(_){}
+    }
+    himState.loading = true;
+    try{
+      const res = await hafasRequest('HimSearch', {});
+      const items = parseHimMessages(res);
+      himState.items = items;
+      himState.loadedAt = Date.now();
+      himState.error = null;
+      try{ localStorage.setItem(HIM_CACHE_KEY, JSON.stringify({ts: himState.loadedAt, items})); }catch(_){}
+      if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(items);
+    }catch(err){
+      himState.error = String(err && err.message || err);
+      if(!himState.items.length && el.disruptionBanner) el.disruptionBanner.hidden = true;
+    }finally{
+      himState.loading = false;
+    }
+  }
+
+  function renderCurrentDepartures(){
+    if(!currentStopId) return;
+    renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+    renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+    renderFavorites();
+  }
+
+  async function refreshLiveDepartures(stopId, stopNameValue, force){
+    if(!liveState.enabled) return null;
+    if(!force){
+      const cached = liveState.data.get(stopId);
+      if(cached && Date.now() - cached.ts < 30*1000) return cached;
+    }
+    if(liveState.loading.has(stopId)) return liveState.loading.get(stopId);
+
+    const task = (async()=>{
+      setLiveStatus('Live-Daten werden von mobiliteit.lu/CFL geladen …', false);
+      try{
+        const hafasStop = await hafasResolveStop(stopId, stopNameValue);
+        const p = luxParts();
+        const date = luxDateKey(0);
+        const time = String(p.h).padStart(2,'0') + String(p.m).padStart(2,'0') + String(p.s).padStart(2,'0');
+        const res = await hafasRequest('StationBoard', {
+          type: 'DEP',
+          stbLoc: {extId: hafasStop.extId, type: 'S'},
+          date,
+          time,
+          maxJny: 20,
+          dur: 120
+        });
+        const items = parseHafasBoard(res);
+        if(!items.length) throw new Error('Keine Live-Abfahrten gefunden');
+        liveState.data.set(stopId, {items, ts: Date.now(), hafasStop});
+        liveState.lastError = null;
+        liveState.lastFetched = Date.now();
+        const now = luxParts();
+        setLiveStatus(`● Live: mobiliteit.lu/CFL (HAFAS) · ${String(now.h).padStart(2,'0')}:${String(now.m).padStart(2,'0')} · Echtzeit-Verspätungen und Gleise, inoffizielle API`, false);
+        if(currentStopId === stopId) renderCurrentDepartures();
+        return items;
+      }catch(err){
+        liveState.lastError = String(err && err.message || err);
+        const previous = liveState.data.get(stopId);
+        if(previous){
+          const prevTime = luxParts(new Date(previous.ts));
+          setLiveStatus(`Live-Daten konnten nicht aktualisiert werden – angezeigt wird der letzte Live-Stand von ${String(prevTime.h).padStart(2,'0')}:${String(prevTime.m).padStart(2,'0')}. (${liveState.lastError})`, true);
+        }else{
+          setLiveStatus('Live-Daten gerade nicht verfügbar – es werden Fahrplandaten angezeigt. (' + liveState.lastError + ')', true);
+        }
+        if(currentStopId === stopId) renderCurrentDepartures();
+        return previous ? previous.items : null;
+      }
+    })();
+
+    liveState.loading.set(stopId, task);
+    try{ return await task; }
+    finally{ liveState.loading.delete(stopId); }
+  }
+
+  function toggleLive(){
+    liveState.enabled = !liveState.enabled;
+    updateLiveButtons();
+    if(!liveState.enabled){
+      liveState.data.clear();
+      setLiveStatus('Live-Modus aus – es werden wieder Fahrplandaten angezeigt.', false);
+      if(routeState.last){
+        clearRouteLive(routeState.last.results);
+        setRouteLiveStatus('', false);
+        if(routeState.last.results.length) renderRouteResult(routeState.last.results, routeState.from, routeState.to);
+      }
+      if(!autoRefresh) stopAutoRefresh();
+      renderCurrentDepartures();
+      return;
+    }
+    startAutoRefresh();
+    setLiveStatus('Live-Modus aktiv – Abfahrten werden von mobiliteit.lu/CFL geladen …', false);
+    if(currentStopId) refreshLiveDepartures(currentStopId, currentStopName, true);
+    else{
+      setLiveStatus('Live-Modus aktiv – wähle jetzt eine Haltestelle.', false);
+      toast('Wähle zuerst eine Haltestelle');
+    }
+    if(routeState.last && routeState.last.results.length) enrichRouteLive(routeState.last.results);
   }
 
   function hashString(s){
@@ -1353,6 +2066,8 @@
   }
 
   function getNextDepartureForStop(stopId){
+    const live = liveDeparturesForStop(stopId);
+    if(live) return live[0] || null;
     const list = getDeparturesForStop(stopId);
     return list[0] || null;
   }
@@ -1386,6 +2101,8 @@
     homeDepartures: document.getElementById('homeDepartures'),
     homeDepError: document.getElementById('homeDepError'),
     homeDepUpdated: document.getElementById('homeDepUpdated'),
+    homeLiveStatus: document.getElementById('homeLiveStatus'),
+    btnHomeLive: document.getElementById('btnHomeLive'),
     searchDepTitle: document.getElementById('searchDepTitle'),
     searchDemoNotice: document.getElementById('searchDemoNotice'),
     searchDepEmpty: document.getElementById('searchDepEmpty'),
@@ -1393,6 +2110,8 @@
     searchDepartures: document.getElementById('searchDepartures'),
     searchDepError: document.getElementById('searchDepError'),
     searchDepUpdated: document.getElementById('searchDepUpdated'),
+    searchLiveStatus: document.getElementById('searchLiveStatus'),
+    btnSearchLive: document.getElementById('btnSearchLive'),
     lineSearch: document.getElementById('lineSearch'),
     lineList: document.getElementById('lineList'),
     lineEmpty: document.getElementById('lineEmpty'),
@@ -1412,11 +2131,19 @@
     routeStopOptions: document.getElementById('routeStopOptions'),
     routeDay: document.getElementById('routeDay'),
     routeTime: document.getElementById('routeTime'),
+    routeTimeLabel: document.getElementById('routeTimeLabel'),
     routeDirectOnly: document.getElementById('routeDirectOnly'),
+    routeLiveCheck: document.getElementById('routeLiveCheck'),
+    routeLiveStatus: document.getElementById('routeLiveStatus'),
     btnRouteCalc: document.getElementById('btnRouteCalc'),
     btnRouteSwap: document.getElementById('btnRouteSwap'),
     btnRouteNow: document.getElementById('btnRouteNow'),
+    btnRouteEarlier: document.getElementById('btnRouteEarlier'),
+    btnRouteLater: document.getElementById('btnRouteLater'),
+    btnRouteModeDepart: document.getElementById('btnRouteModeDepart'),
+    btnRouteModeArrive: document.getElementById('btnRouteModeArrive'),
     routeStatus: document.getElementById('routeStatus'),
+    routeFavs: document.getElementById('routeFavs'),
     routeResultTitle: document.getElementById('routeResultTitle'),
     routeEmpty: document.getElementById('routeEmpty'),
     routeResult: document.getElementById('routeResult'),
@@ -1442,6 +2169,11 @@
     mapStatus: document.getElementById('mapStatus'),
     mapResetBtn: document.getElementById('mapResetBtn'),
     mapError: document.getElementById('mapError'),
+    disruptionBanner: document.getElementById('disruptionBanner'),
+    disruptionCount: document.getElementById('disruptionCount'),
+    disruptionList: document.getElementById('disruptionList'),
+    btnDisruptionRefresh: document.getElementById('btnDisruptionRefresh'),
+    btnDisruptionClose: document.getElementById('btnDisruptionClose'),
   };
 
   let currentStopId = null;
@@ -1491,29 +2223,53 @@
   function startAutoRefresh(){
     if(refreshTimer) clearInterval(refreshTimer);
     refreshTimer = setInterval(()=>{
-      if(currentStopId){
-        renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
-        renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
-        renderFavorites();
-      }
+      if(document.hidden || !currentStopId) return;
+      if(!autoRefresh && !liveState.enabled) return;
+      renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+      renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+      if(liveState.enabled) refreshLiveDepartures(currentStopId, currentStopName, true);
+      renderFavorites();
     }, 60000);
   }
   function stopAutoRefresh(){
     if(refreshTimer){ clearInterval(refreshTimer); refreshTimer=null; }
   }
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden || !currentStopId) return;
+    if(!autoRefresh && !liveState.enabled) return;
+    renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+    renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+    if(liveState.enabled) refreshLiveDepartures(currentStopId, currentStopName, true);
+  });
   refreshBtn.addEventListener('click', ()=>{
     autoRefresh = !autoRefresh;
     localStorage.setItem('luxbus_autorefresh', autoRefresh ? '1' : '0');
     refreshBtn.textContent = autoRefresh ? '⏸️' : '🔄';
     refreshBtn.title = autoRefresh ? 'Auto-Refresh an (60s)' : 'Auto-Refresh aus';
-    if(autoRefresh) startAutoRefresh(); else stopAutoRefresh();
+    if(autoRefresh || liveState.enabled) startAutoRefresh(); else stopAutoRefresh();
     toast(autoRefresh ? 'Auto-Refresh aktiviert' : 'Auto-Refresh deaktiviert');
   });
   if(autoRefresh){
     refreshBtn.textContent = '⏸️';
     refreshBtn.title = 'Auto-Refresh an (60s)';
-    startAutoRefresh();
   }
+  startAutoRefresh();
+  if(el.btnHomeLive) el.btnHomeLive.addEventListener('click', toggleLive);
+  if(el.btnSearchLive) el.btnSearchLive.addEventListener('click', toggleLive);
+  if(el.routeLiveCheck) el.routeLiveCheck.addEventListener('change', ()=>{
+    if(el.routeLiveCheck.checked !== liveState.enabled) toggleLive();
+    else if(el.routeLiveCheck.checked && routeState.last && routeState.last.results.length) enrichRouteLive(routeState.last.results);
+  });
+  if(el.btnDisruptionRefresh) el.btnDisruptionRefresh.addEventListener('click', ()=>{
+    sessionStorage.removeItem('luxbus_him_hidden');
+    loadDisruptions(true);
+  });
+  if(el.btnDisruptionClose) el.btnDisruptionClose.addEventListener('click', ()=>{
+    sessionStorage.setItem('luxbus_him_hidden', '1');
+    if(el.disruptionBanner) el.disruptionBanner.hidden = true;
+  });
+  if(sessionStorage.getItem('luxbus_him_hidden') !== '1') loadDisruptions(false);
+  updateLiveButtons();
 
   /* Tabs */
   el.tabHomeBtn.addEventListener('click', ()=>switchTab('home'));
@@ -1981,7 +2737,7 @@
   }
 
   /* ---------- Routenplaner ---------- */
-  const routeState = {rideGraph:null, walkGraph:null, last:null, results:[], selectedIndex:0, from:null, to:null};
+  const routeState = {rideGraph:null, walkGraph:null, last:null, results:[], selectedIndex:0, from:null, to:null, mode:'depart'};
 
   function populateRouteOptions(){
     if(!el.routeStopOptions) return;
@@ -2239,6 +2995,79 @@
     return Math.min(...result.legs.map(l=>l.dep));
   }
 
+  /* Direkte Verbindungen mit Ankunft <= Zielzeit. */
+  function findDirectRoutesArrivingBy(fromId, toId, arriveSec){
+    const ride = buildRideGraph();
+    const origins = new Map([[fromId, 0]]);
+    for(const w of (buildWalkGraph().get(fromId) || [])){
+      if(!origins.has(w.to)) origins.set(w.to, w.sec);
+    }
+    const found = [];
+    const seen = new Set();
+    for(const [origin, walkSec] of origins){
+      for(const ev of (ride.departures.get(origin) || [])){
+        const dep = Math.max(ev.depSec, 0 + walkSec);
+        if(ev.depSec < walkSec) continue;
+        const seq = ride.sequences.get(ev.key);
+        if(!seq) continue;
+        for(let i=ev.i+1; i<seq.length; i++){
+          if(seq[i].stopId !== toId) continue;
+          const arr = seq[i].arr;
+          if(arr > arriveSec) continue;
+          const sig = ev.tripId + '|' + origin + '|' + toId;
+          if(seen.has(sig)) continue;
+          seen.add(sig);
+          const legs = [];
+          if(origin !== fromId){
+            const wSec = origins.get(origin) || 0;
+            legs.push({type:'walk', from:fromId, to:origin, dep:ev.depSec-wSec, arr:ev.depSec, sec:wSec});
+          }
+          legs.push({type:'ride', from:origin, to:toId, tripId:ev.tripId, dep:ev.depSec, arr, boardIndex:ev.i, alightIndex:i, stops:seq.length});
+          found.push({same:false, legs, start:legs[0].dep, arrival:arr});
+        }
+      }
+    }
+    found.sort((a,b)=>b.arrival-a.arrival || routeDeparture(b)-routeDeparture(a));
+    const picked = [];
+    for(const r of found){
+      if(picked.some(o=>routeDeparture(o)===routeDeparture(r) && o.arrival===r.arrival)) continue;
+      picked.push(r);
+      if(picked.length>=3) break;
+    }
+    picked.forEach((r,i)=>{ r.bestArrival = i===0; });
+    return picked;
+  }
+
+  /* Ankunftsmodus: Wir suchen mehrere Startzeiten vor der gewünschten
+     Ankunft und behalten die Verbindungen, die bis zum Ziel ankommen. */
+  function findRoutesArrivingBy(fromId, toId, arriveSec, options){
+    const opts = options || {};
+    if(opts.directOnly) return findDirectRoutesArrivingBy(fromId, toId, arriveSec);
+    const found = new Map();
+    const windowSec = 4*3600;
+    const step = 10*60;
+    let bestArrivalSeen = -Infinity;
+    for(let start=arriveSec-windowSec; start<=arriveSec; start+=step){
+      const r = computeRoute(fromId, toId, start, {directOnly:false});
+      if(!r || !r.legs || !r.legs.length) continue;
+      if(r.arrival > arriveSec) continue;
+      const sig = r.legs.map(l=>l.type==='ride' ? 'r:'+l.tripId : 'w:'+l.from+'>'+l.to).join('|');
+      const prev = found.get(sig);
+      if(!prev || routeDeparture(r) > routeDeparture(prev)) found.set(sig, r);
+      if(r.arrival > bestArrivalSeen) bestArrivalSeen = r.arrival;
+    }
+    const list = [...found.values()];
+    list.sort((a,b)=>b.arrival-a.arrival || routeDeparture(b)-routeDeparture(a) || (a.legs.length-b.legs.length));
+    const picked = [];
+    for(const r of list){
+      if(picked.some(o=>routeDeparture(o)===routeDeparture(r) && o.arrival===r.arrival)) continue;
+      picked.push(r);
+      if(picked.length>=3) break;
+    }
+    picked.forEach((r,i)=>{ r.bestArrival = i===0; });
+    return picked;
+  }
+
   function routeLegInfo(leg){
     if(leg.type === 'walk') return null;
     const routeId = gtfs.tripRoute.get(leg.tripId);
@@ -2322,6 +3151,22 @@
     return mode === 'train' ? 'Zug' : (mode === 'tram' ? 'Tram' : 'Bus');
   }
 
+  function routeStopListHtml(leg){
+    const items = stopListForTrip(leg.tripId);
+    if(!items.length) return '';
+    const start = Math.max(0, leg.boardIndex);
+    const end = items.length - 1;
+    const selected = [];
+    for(let i=start; i<=end; i++){
+      if(items[i] && items[i].id === leg.from && i > start) continue;
+      selected.push(items[i]);
+      if(items[i] && items[i].id === leg.to) break;
+    }
+    if(!selected.length) return '';
+    return `<button type="button" class="ghost small route-stops-toggle" data-stops="1">${selected.length} Zwischenhalte anzeigen</button>
+      <div class="route-stoplist" style="display:none"><ol>${selected.map(s=>`<li><span class="rs-time">${fmtHms(s.sec)}</span>${escapeHtml(s.name)}</li>`).join('')}</ol></div>`;
+  }
+
   function routeLegRowsHtml(result){
     const legs = mergeWalkLegs(result.legs);
     const rows = [];
@@ -2346,8 +3191,26 @@
       }else{
         const info = routeLegInfo(leg);
         const stopsBetween = Math.max(0, leg.alightIndex-leg.boardIndex-1);
+        const live = leg.live && !leg.live.unknown ? leg.live : null;
+        const depShow = live ? live.realDep : leg.dep;
+        const arrShow = live ? leg.arr + live.delay*60 : leg.arr;
+        const delay = live ? live.delay : 0;
+        const delayTxt = delay > 0 ? `+${delay} min` : (delay < 0 ? `${delay} min` : 'pünktlich');
+        const platformWord = info.mode === 'train' ? 'Gleis' : 'Steig';
+        const liveRow = live ? `<div class="route-live-row">
+            <span class="live-tag">● Live</span>
+            <span class="delay ${delay > 0 ? 'late' : 'ontime'}">${delayTxt}</span>
+            ${live.platform ? `<span class="platform-tag">${platformWord} ${escapeHtml(live.platform)}</span>` : ''}
+            ${live.platformChanged ? '<span class="platform-tag changed">Gleisänderung</span>' : ''}
+            ${delay !== 0 ? `<span class="route-badge">Plan ${fmtHms(leg.dep)}</span>` : ''}
+          </div>` : ((routeLiveState.checked && leg.live && leg.live.unknown) ? '<div class="route-live-row"><span class="route-badge">Live: keine eindeutige Zuordnung</span></div>' : '');
+        const transferWarn = (typeof leg.liveTransferRisk === 'number')
+          ? (leg.liveTransferRisk < 0
+            ? '<div class="route-live-warn">⚠️ Anschluss nach aktueller Verspätung nicht mehr erreichbar – bitte Alternativverbindung prüfen.</div>'
+            : `<div class="route-live-warn">⚠️ Anschluss knapp: nach aktueller Verspätung bleiben nur ca. ${Math.max(0, Math.round(leg.liveTransferRisk/60))} Min Puffer.</div>`)
+          : '';
         rows.push(`<div class="route-leg">
-          <div class="route-leg-time">${fmtHms(leg.dep)}<small>bis ${fmtHms(leg.arr)} · ${dayTag(leg.arr)}</small></div>
+          <div class="route-leg-time">${fmtHms(depShow)}${live ? '<span class="live-mini">live</span>' : ''}<small>bis ${fmtHms(arrShow)} · ${dayTag(arrShow)}</small></div>
           <div class="route-leg-body">
             <div class="route-leg-title">
               <span class="line ${info.mode} line-badge">${escapeHtml(info.line)}</span>
@@ -2356,11 +3219,14 @@
             <div class="route-leg-detail">
               ${escapeHtml(stopName(leg.from))} → ${escapeHtml(stopName(leg.to))}<br>
               ${modeNoun(info.mode)}: ${escapeHtml(info.op)} · ${stopsBetween} ${stopsBetween===1?'Zwischenhalt':'Zwischenhalte'} · Fahrt ${escapeHtml(leg.tripId)}
+              ${liveRow}
+              ${transferWarn}
               ${routeAccessHtml(leg, info)}
             </div>
             <div class="route-actions">
               <button type="button" class="ghost small route-open" data-kind="line" data-key="${escapeHtml(info.key)}">Linie ansehen</button>
               <button type="button" class="ghost small route-open" data-kind="stop" data-id="${escapeHtml(leg.from)}">Abfahrten am Starthalt</button>
+              ${routeStopListHtml(leg)}
             </div>
           </div>
         </div>`);
@@ -2375,7 +3241,8 @@
     const rideLegs = legs.filter(l=>l.type==='ride');
     const transfers = Math.max(0, rideLegs.length-1);
     const depSec = routeDeparture(result);
-    const mins = Math.round((result.arrival-depSec)/60);
+    const arrivalSec = result.liveArrivalEstimate ? result.liveArrival : result.arrival;
+    const mins = Math.round((arrivalSec-depSec)/60);
     const lines = rideLegs.slice(0,4).map(l=>{
       const info = routeLegInfo(l);
       return info ? `<span class="line ${info.mode} line-badge">${escapeHtml(info.line)}</span>` : '';
@@ -2383,11 +3250,22 @@
     const meta = rideLegs.length === 0
       ? `nur Fußweg · ${mins} Min`
       : `${mins} Min · ${transfers ? transfers+' '+(transfers===1?'Umstieg':'Umstiege') : 'direkt'}`;
+    const liveBits = [];
+    if(routeLiveState.checked && result.liveChecked){
+      if(result.liveKnownCount > 0){
+        const partial = result.liveKnown ? '' : 'teilweise ';
+        liveBits.push(`<span class="rc-live ${result.liveMaxDelay > 0 ? 'warn' : 'ok'}">${partial}● Live${result.liveMaxDelay > 0 ? ' +' + result.liveMaxDelay + ' min' : ' pünktlich'}</span>`);
+      }else{
+        liveBits.push('<span class="rc-live warn">● Live: keine Zuordnung</span>');
+      }
+    }
+    if(result.transferRisk) liveBits.push('<span class="rc-live warn">⚠️ Anschluss gefährdet</span>');
     return `<button type="button" class="route-choice${selected ? ' selected' : ''}" data-route-index="${index}">
-      <span class="rc-time">${fmtHms(depSec)}<small>→ ${fmtHms(result.arrival)}</small></span>
+      <span class="rc-time">${fmtHms(depSec)}<small>→ ${result.liveArrivalEstimate ? '~' : ''}${fmtHms(arrivalSec)}</small></span>
       <span class="rc-meta">${meta}</span>
       <span class="rc-lines">${lines || '<span class="route-badge">🚶 nur Fußweg</span>'}</span>
-      ${result.bestArrival ? '<span class="rc-best">früheste Ankunft</span>' : ''}
+      ${liveBits.join('')}
+      ${result.bestArrival ? `<span class="rc-best">${routeState.mode === 'arrive' ? 'späteste Ankunft' : 'früheste Ankunft'}</span>` : ''}
     </button>`;
   }
 
@@ -2417,24 +3295,72 @@
     const walkSec = legs.filter(l=>l.type==='walk').reduce((sum,l)=>sum+l.sec,0);
     const transfers = Math.max(0, rideLegs.length-1);
     const depSec = routeDeparture(current);
-    const mins = Math.round((current.arrival-depSec)/60);
+    const arrivalSec = current.liveArrivalEstimate ? current.liveArrival : current.arrival;
+    const mins = Math.round((arrivalSec-depSec)/60);
     const stats = rideLegs.length === 0
       ? `${mins} Minuten · nur Fußweg (ca. ${Math.max(1,Math.round(walkSec/60))} Min zu Fuß)`
       : `${mins} Minuten · ${transfers} ${transfers===1?'Umstieg':'Umstiege'} · ${rideLegs.length} ${rideLegs.length===1?'Fahrt':'Fahrten'}`;
-    const detailHead = valid.length > 1
-      ? `<div class="route-detail-head"><h3>Verbindung ${selected+1} von ${valid.length}</h3><span class="muted">Abfahrt ${fmtHms(depSec)} · Ankunft ${fmtHms(current.arrival)}</span></div>`
-      : `<div class="route-summary">
-          Abfahrt ${fmtHms(depSec)} (${dayTag(depSec)}) · Ankunft ${fmtHms(current.arrival)} (${dayTag(current.arrival)})<br>
-          <span>${stats}</span>
-        </div>`;
+    let liveStats = '';
+    if(routeLiveState.checked && current.liveChecked){
+      if(current.liveKnownCount > 0){
+        const partial = current.liveKnown ? '' : 'Live teilweise · ';
+        liveStats = current.liveMaxDelay > 0 ? ` · ${partial}Live +${current.liveMaxDelay} Min` : ` · ${partial}Live pünktlich`;
+      }else{
+        liveStats = ' · Live ohne eindeutige Zuordnung';
+      }
+    }
+    if(current.transferRisk) liveStats += ' · ⚠️ Anschluss gefährdet';
+    const detailHead = `<div class="route-detail-head">
+      <h3>${valid.length > 1 ? `Verbindung ${selected+1} von ${valid.length}` : 'Verbindung'}</h3>
+      <span class="muted">Abfahrt ${fmtHms(depSec)} · Ankunft ${current.liveArrivalEstimate ? '~' : ''}${fmtHms(arrivalSec)}${current.liveArrivalEstimate ? ' (live geschätzt)' : ''} · ${stats}${liveStats}</span>
+    </div>`;
+    const shareState = {from:from.name, to:to.name, day:String(Math.floor(depSec/86400)), time:fmtHms(depSec), mode:routeState.mode||'depart', direct:!!(el.routeDirectOnly&&el.routeDirectOnly.checked)};
     el.routeResult.innerHTML = optionsHtml + `<div class="route-detail">${detailHead}${routeLegRowsHtml(current)}</div>
-      <div class="route-note">Fahrplandaten, keine Echtzeitverspätungen. Die Verbindungen wurden lokal aus GTFS- und lokalen Busdaten berechnet.
+      <div class="route-share-row">
+        <button type="button" class="ghost small" id="btnRouteShare">🔗 Route teilen</button>
+        <button type="button" class="ghost small" id="btnRouteSave">⭐ Route merken</button>
+      </div>
+      <div class="route-note">${liveState.enabled ? 'Live-Modus aktiv: Verspätungen und Anschlussrisiken stammen aus Echtzeitdaten von mobiliteit.lu/CFL; Ankunftszeiten sind geschätzt. ' : 'Fahrplandaten ohne Echtzeitverspätungen. '}Die Verbindungen wurden lokal aus GTFS- und lokalen Busdaten berechnet.
         <span class="route-access-note">♿ Barrierefreiheit &amp; Gleise: „Keine Angabe“ bedeutet, dass die Fahrplandaten dazu keine Information enthalten – es wird nichts geschätzt.</span>
       </div>`;
+    const shareBtn = el.routeResult.querySelector('#btnRouteShare');
+    if(shareBtn) shareBtn.addEventListener('click', async ()=>{
+      const url = new URL(window.location.href);
+      url.searchParams.set('from', shareState.from);
+      url.searchParams.set('to', shareState.to);
+      url.searchParams.set('rday', shareState.day);
+      url.searchParams.set('rtime', shareState.time);
+      url.searchParams.set('rmode', shareState.mode);
+      url.searchParams.set('rdirect', shareState.direct ? '1' : '0');
+      url.searchParams.delete('stop');
+      const text = `${shareState.from} → ${shareState.to} (${shareState.mode==='arrive'?'Ankunft':'Abfahrt'} ${shareState.time})`;
+      try{
+        if(navigator.share){ await navigator.share({title:'LuxBus Route', text, url:url.toString()}); }
+        else { await navigator.clipboard.writeText(url.toString()); el.routeStatus.textContent = 'Routen-Link kopiert.'; }
+      }catch(_){ try{ await navigator.clipboard.writeText(url.toString()); el.routeStatus.textContent = 'Routen-Link kopiert.'; }catch(__){} }
+    });
+    const saveBtn = el.routeResult.querySelector('#btnRouteSave');
+    if(saveBtn) saveBtn.addEventListener('click', ()=>{
+      const favRoutes = JSON.parse(localStorage.getItem('luxbus_route_favs') || '[]');
+      const key = shareState.from+'|'+shareState.to;
+      if(!favRoutes.some(r=>r.key===key)) favRoutes.unshift({key, from:shareState.from, to:shareState.to});
+      localStorage.setItem('luxbus_route_favs', JSON.stringify(favRoutes.slice(0,8)));
+      el.routeStatus.textContent = 'Route als Favorit gespeichert.';
+      renderRouteFavs();
+    });
     el.routeResult.querySelectorAll('.route-choice').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         routeState.selectedIndex = +btn.dataset.routeIndex || 0;
         renderRouteResult(routeState.results, routeState.from, routeState.to);
+      });
+    });
+    el.routeResult.querySelectorAll('.route-stops-toggle').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const list = btn.nextElementSibling;
+        if(!list) return;
+        const open = list.style.display !== 'none';
+        list.style.display = open ? 'none' : 'block';
+        btn.textContent = open ? btn.textContent.replace('ausblenden','anzeigen') : btn.textContent.replace('anzeigen','ausblenden');
       });
     });
     el.routeResult.querySelectorAll('.route-open').forEach(btn=>{
@@ -2444,6 +3370,8 @@
           selectLine(btn.dataset.key);
           const card = el.lineDetail.closest('.card');
           if(card && card.scrollIntoView) card.scrollIntoView({behavior:'smooth', block:'start'});
+        }else if(btn.dataset.kind === 'cfl'){
+          window.open(btn.dataset.url, '_blank', 'noopener');
         }else{
           const id = btn.dataset.id;
           currentStopId = id; currentStopName = stopName(id);
@@ -2451,6 +3379,30 @@
         }
       });
     });
+  }
+
+  function renderRouteFavs(){
+    if(!el.routeFavs) return;
+    let favs = [];
+    try{ favs = JSON.parse(localStorage.getItem('luxbus_route_favs') || '[]'); }catch(_){}
+    if(!favs.length){ el.routeFavs.innerHTML=''; return; }
+    el.routeFavs.innerHTML = '<div class="tiny-note" style="margin-bottom:5px">Gespeicherte Routen</div>' +
+      '<div class="route-actions">' + favs.map(f=>`<button type="button" class="ghost small route-fav" data-from="${escapeHtml(f.from)}" data-to="${escapeHtml(f.to)}">${escapeHtml(f.from)} → ${escapeHtml(f.to)}</button>`).join('') + '</div>';
+    el.routeFavs.querySelectorAll('.route-fav').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        el.routeFrom.value = btn.dataset.from;
+        el.routeTo.value = btn.dataset.to;
+        calculateRoute();
+      });
+    });
+  }
+
+  function setRouteMode(mode){
+    routeState.mode = mode === 'arrive' ? 'arrive' : 'depart';
+    const arrive = routeState.mode === 'arrive';
+    if(el.btnRouteModeDepart) el.btnRouteModeDepart.classList.toggle('active', !arrive);
+    if(el.btnRouteModeArrive) el.btnRouteModeArrive.classList.toggle('active', arrive);
+    if(el.routeTimeLabel) el.routeTimeLabel.textContent = arrive ? 'Ankunft' : 'Abfahrt';
   }
 
   function calculateRoute(){
@@ -2469,22 +3421,32 @@
     const p = luxParts();
     const now = p.h*3600 + p.m*60 + p.s;
     const [h,m] = String(el.routeTime.value||'0:0').split(':').map(Number);
-    let start = (h||0)*3600 + (m||0)*60;
+    let target = (h||0)*3600 + (m||0)*60;
     const day = Math.max(0, Math.min(2, +el.routeDay.value || 0));
-    const clamped = day === 0 && start < now;
-    if(day === 0) start = Math.max(start, now);
-    start += day*86400;
+    const mode = routeState.mode === 'arrive' ? 'arrive' : 'depart';
+    const clamped = mode === 'depart' && day === 0 && target < now - 60;
+    if(mode === 'depart' && day === 0) target = Math.max(target, now);
+    target += day*86400;
     const directOnly = !!(el.routeDirectOnly && el.routeDirectOnly.checked);
-    const results = findRouteAlternatives(from.id, to.id, start, {directOnly});
-    routeState.last = {from, to, results};
+    const results = mode === 'arrive'
+      ? findRoutesArrivingBy(from.id, to.id, target, {directOnly})
+      : findRouteAlternatives(from.id, to.id, target, {directOnly});
+    routeState.last = {from, to, results, mode, target};
+    const dataNote = liveState.enabled ? 'Live-Prüfung aktiv' : 'Fahrplandaten ohne Echtzeit';
     if(!results.length){
+      clearRouteLive(results);
+      setRouteLiveStatus('', false);
       el.routeStatus.textContent = directOnly
-        ? 'Keine direkte Verbindung ohne Umstieg gefunden · Fahrplandaten, keine Echtzeitverspätungen'
-        : 'Keine Verbindung im geladenen Fahrplan (heute bis übermorgen) gefunden.';
+        ? `Keine direkte Verbindung ohne Umstieg gefunden · ${dataNote}`
+        : (mode === 'arrive'
+          ? 'Keine Verbindung gefunden, die bis zu dieser Zeit ankommt.'
+          : 'Keine Verbindung im geladenen Fahrplan (heute bis übermorgen) gefunden.');
       el.routeEmpty.style.display = 'block';
       el.routeEmpty.textContent = directOnly
         ? 'Für diese Zeit gibt es keine durchgehende Verbindung ohne Umstieg. Entferne den Haken bei „Nur direkte Verbindungen“, um auch Verbindungen mit Umstieg zu sehen.'
-        : 'Für diese Zeit und diese Haltestellen wurde keine Verbindung gefunden.';
+        : (mode === 'arrive'
+          ? 'Tipp: Wähle eine spätere Ankunftszeit oder einen anderen Tag.'
+          : 'Für diese Zeit und diese Haltestellen wurde keine Verbindung gefunden.');
       el.routeResult.style.display = 'none';
       return;
     }
@@ -2493,9 +3455,13 @@
     routeState.selectedIndex = 0;
     const countTxt = results.length > 1 ? `${results.length} Verbindungen` : 'Verbindung';
     el.routeStatus.textContent = clamped
-      ? 'Gewählte Zeit liegt in der Vergangenheit – berechnet ab jetzt · Fahrplandaten, keine Echtzeitverspätungen'
-      : `${countTxt} gefunden · Fahrplandaten, keine Echtzeitverspätungen`;
+      ? `Gewählte Zeit liegt in der Vergangenheit – berechnet ab jetzt · ${dataNote}`
+      : (mode === 'arrive'
+        ? `${countTxt} gefunden (Ankunft bis ${fmtHms(target % 86400)}) · ${dataNote}`
+        : `${countTxt} gefunden · ${dataNote}`);
     renderRouteResult(results, from, to);
+    if(liveState.enabled) enrichRouteLive(results);
+    else setRouteLiveStatus('', false);
   }
 
   function setRouteTimeNow(){
@@ -2513,9 +3479,31 @@
   });
   if(el.btnRouteNow) el.btnRouteNow.addEventListener('click', ()=>{
     el.routeDay.value = '0';
+    setRouteMode('depart');
     setRouteTimeNow();
     calculateRoute();
   });
+  if(el.btnRouteModeDepart) el.btnRouteModeDepart.addEventListener('click', ()=>{
+    setRouteMode('depart');
+    if(routeState.last) calculateRoute();
+  });
+  if(el.btnRouteModeArrive) el.btnRouteModeArrive.addEventListener('click', ()=>{
+    setRouteMode('arrive');
+    if(routeState.last) calculateRoute();
+  });
+  const shiftRouteTime = (minutes)=>{
+    const [h,m] = String(el.routeTime.value||'0:0').split(':').map(Number);
+    let total = (h||0)*60 + (m||0) + minutes;
+    let day = +el.routeDay.value || 0;
+    while(total < 0){ total += 1440; day--; }
+    while(total >= 1440){ total -= 1440; day++; }
+    day = Math.max(0, Math.min(2, day));
+    el.routeDay.value = String(day);
+    el.routeTime.value = String(Math.floor(total/60)).padStart(2,'0') + ':' + String(total%60).padStart(2,'0');
+    if(routeState.last) calculateRoute();
+  };
+  if(el.btnRouteEarlier) el.btnRouteEarlier.addEventListener('click', ()=>shiftRouteTime(-30));
+  if(el.btnRouteLater) el.btnRouteLater.addEventListener('click', ()=>shiftRouteTime(30));
 
   for(const input of [el.routeFrom, el.routeTo]){
     if(input) input.addEventListener('keydown', (e)=>{
@@ -2523,7 +3511,9 @@
     });
   }
   setRouteTimeNow();
+  setRouteMode('depart');
   populateRouteOptions();
+  renderRouteFavs();
 
   function selectLine(key){
     const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
@@ -3209,6 +4199,7 @@
     }
     container.innerHTML='';
     const anyDemo = departures.some(d=>d.demo);
+    const anyLive = departures.some(d=>d.live);
     if(noticeEl) noticeEl.hidden = !anyDemo;
     if(departures.length===0){
       const filtered = currentFilter!=='all' || currentLineFilter;
@@ -3232,8 +4223,21 @@
         : 'default';
       const isSchool = isSchoolBus(d.line, d);
       const lineTip = escapeHtml(d.operatorFull || d.operatorDisplay || 'Firma unbekannt');
+      const delay = Number(d.delay) || 0;
+      const delayTxt = delay > 0 ? `+${delay} min` : (delay < 0 ? `${delay} min` : 'pünktlich');
+      const liveBits = d.live ? [
+        '<span class="live-tag">● Live</span>',
+        `<span class="delay ${delay > 0 ? 'late' : 'ontime'}">${delayTxt}</span>`,
+        d.platform ? `<span class="platform-tag">Gleis ${escapeHtml(d.platform)}</span>` : '',
+        d.platformChanged ? '<span class="platform-tag changed">Gleisänderung</span>' : '',
+        d.planTime && d.planTime !== d.time ? `<span>Plan ${escapeHtml(d.planTime)}</span>` : '',
+        d.lineDetail ? `<span>${escapeHtml(d.lineDetail)}</span>` : ''
+      ].filter(Boolean).join('') : '';
+      const liveMessages = d.live && d.messages && d.messages.length
+        ? `<div class="live-msg">${escapeHtml(d.messages.join(' · '))}</div>`
+        : '';
       li.innerHTML = `
-        <div class="time">${d.time}${d.tomorrow ? '<span class="tomorrow-tag">morgen</span>' : ''}${mins!==null ? `<div class="countdown">in ${mins} min</div>` : ''}</div>
+        <div class="time">${d.time}${d.tomorrow ? '<span class="tomorrow-tag">morgen</span>' : ''}${mins!==null ? `<div class="countdown">in ${mins} min</div>` : ''}${d.live ? '<div class="live-time-label">Echtzeit</div>' : ''}</div>
         <div class="line-badge-grp">
           <span class="line ${d.mode} line-hint" data-tip="${lineTip}">${escapeHtml(d.line)}</span>
           ${isSchool ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
@@ -3247,16 +4251,20 @@
             <span>${escapeHtml(d.operatorFull || d.operatorDisplay || 'Firma unbekannt')}</span>
             ${isSchool ? '<span>Schulbus</span>' : ''}
           </div>
+          ${liveBits ? `<div class="detail-line live-detail-line">${liveBits}</div>` : ''}
+          ${liveMessages}
         </div>
       `;
       container.appendChild(li);
     });
     const p = luxParts();
-    updatedEl.textContent = `Berechnet für ${luxDisplayDate()} · ${String(p.h).padStart(2,'0')}:${String(p.m).padStart(2,'0')} (Luxemburg)${anyDemo ? ' · ⚠️ Demo-Daten' : ' · Fahrplandaten'}`;
+    const dataLabel = anyDemo ? '⚠️ Demo-Daten' : (anyLive ? 'Echtzeitdaten (mobiliteit.lu/CFL)' : 'Fahrplandaten');
+    updatedEl.textContent = `Berechnet für ${luxDisplayDate()} · ${String(p.h).padStart(2,'0')}:${String(p.m).padStart(2,'0')} (Luxemburg) · ${dataLabel}`;
     updatedEl.style.display='block';
   }
 
   function showDepartures(stopId, stopName){
+    try{ localStorage.setItem('luxbus_last_stop', stopId); }catch(_){}
     el.homeDepTitle.textContent = stopName;
     el.homeDepEmpty.style.display='none';
     el.homeDepartures.style.display='none'; el.homeDepartures.innerHTML='';
@@ -3270,16 +4278,34 @@
     renderDeparturesList(el.searchDepartures, el.searchDepEmpty, stopId, stopName, el.searchDepUpdated, el.searchDemoNotice);
 
     renderFavorites();
+    if(liveState.enabled) refreshLiveDepartures(stopId, stopName);
   }
 
   /* ---------- Init ---------- */
   function openStopFromUrl(){
-    const id = new URLSearchParams(window.location.search).get('stop');
-    if(!id) return;
-    const name = stopName(id);
-    currentStopId = id; currentStopName = name;
-    el.stopSearch.value = name;
-    showDepartures(id, name);
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('stop');
+    if(id){
+      const name = stopName(id);
+      currentStopId = id; currentStopName = name;
+      el.stopSearch.value = name;
+      showDepartures(id, name);
+    }
+    const from = params.get('from');
+    const to = params.get('to');
+    if(from && to){
+      el.routeFrom.value = from;
+      el.routeTo.value = to;
+      const day = params.get('rday');
+      const time = params.get('rtime');
+      const mode = params.get('rmode');
+      const direct = params.get('rdirect');
+      if(day !== null) el.routeDay.value = String(Math.max(0, Math.min(2, +day || 0)));
+      if(time) el.routeTime.value = time;
+      if(mode) setRouteMode(mode);
+      if(direct) el.routeDirectOnly.checked = direct === '1';
+      window._pendingRouteFromUrl = true;
+    }
   }
   openStopFromUrl();
 
@@ -3290,7 +4316,21 @@
     } else if(el.sourceChip){
       el.sourceChip.textContent = '🟡 Eingebaute Beispieldaten (kein GTFS-Download verfügbar)';
     }
-    if(currentStopId) showDepartures(currentStopId, currentStopName);
+    if(currentStopId){
+      currentStopName = stopName(currentStopId);
+      if(el.stopSearch) el.stopSearch.value = currentStopName;
+      showDepartures(currentStopId, currentStopName);
+    }else{
+      let savedStop = null;
+      try{ savedStop = localStorage.getItem('luxbus_last_stop'); }catch(_){}
+      const known = savedStop && ((gtfsReady && gtfs && gtfs.stops.has(savedStop)) || STOPS.some(s=>s.id === savedStop));
+      if(known){
+        currentStopId = savedStop;
+        currentStopName = stopName(savedStop);
+        if(el.stopSearch) el.stopSearch.value = currentStopName;
+        showDepartures(savedStop, currentStopName);
+      }
+    }
     renderSuggestions();
     populateRouteOptions();
     routeState.rideGraph = null;
@@ -3298,6 +4338,11 @@
     renderLineList();
     renderLocalInfo();
     renderCompanyList();
+    if(window._pendingRouteFromUrl){
+      window._pendingRouteFromUrl = false;
+      switchTab('route');
+      calculateRoute();
+    }
     if(currentCompanyKey && companiesIndex && companiesIndex.byKey.has(currentCompanyKey)){
       selectCompany(currentCompanyKey);
     }
