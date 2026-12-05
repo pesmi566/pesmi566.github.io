@@ -243,6 +243,11 @@
   .disruption-item[open] summary::before{content:'▾ '}
   .disruption-item .di-cat{display:inline-block;font-size:0.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;margin-right:6px}
   .disruption-item .di-text{margin-top:6px;font-size:0.8rem;color:#57534e;line-height:1.5;white-space:pre-line}
+  .disruption-item .di-meta{margin-top:6px;font-size:0.74rem;font-weight:600;color:#92400e}
+  .disruption-item .di-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
+  .disruption-item .di-links-label{font-size:0.7rem;font-weight:700;color:#92400e;margin-right:1px}
+  .disruption-item .di-chip{font:inherit;font-size:0.7rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid #fcd34d;background:#fff;color:#78350f;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .disruption-item .di-chip:hover{border-color:#d97706;background:#fffbeb}
   .disruption-source{margin-top:8px;font-size:0.68rem;color:#a16207;line-height:1.4}
   .rc-live{font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:10px;background:#fee2e2;color:#b91c1c;white-space:nowrap;width:max-content}
   .rc-live.ok{background:#dcfce7;color:#166534}
@@ -283,6 +288,8 @@
   .fav-name{font-weight:700;font-size:0.95rem;color:var(--text);line-height:1.3}
   .fav-remove{background:#fee2e2;color:#991b1b;border:none;border-radius:8px;padding:6px;font-size:0.8rem;cursor:pointer}
   .fav-remove:hover{background:#fecaca}
+  .fav-alert{background:#fffbeb;color:#92400e;border:1px solid #fcd34d;border-radius:8px;padding:4px 7px;font-size:0.76rem;font-weight:800;cursor:pointer;line-height:1.2;white-space:nowrap}
+  .fav-alert:hover{background:#fef3c7;border-color:#f59e0b}
   .fav-next{margin-top:4px;padding-top:10px;border-top:1px solid #f1f5f9}
   .fav-dep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:0.85rem}
   .fav-line{font-weight:800;padding:3px 9px;border-radius:6px;color:#fff;min-width:24px;text-align:center;font-size:0.8rem}
@@ -357,6 +364,12 @@
   .line-item:hover{border-color:var(--lux-blue);box-shadow:0 4px 12px -6px rgba(0,158,219,0.25);transform:translateY(-1px)}
   .line-item.selected{border-color:var(--lux-red);background:rgba(213,43,30,0.07);box-shadow:0 0 0 3px rgba(213,43,30,0.08)}
   .line-item .line-badge{flex:0 0 auto;min-width:42px}
+  .line-star{flex:0 0 auto;background:transparent;border:none;color:var(--muted);font-size:1rem;line-height:1;padding:4px 2px;cursor:pointer;border-radius:6px}
+  .line-star:hover{background:var(--surface-soft);color:#b45309}
+  .line-star.active{color:#f59e0b}
+  .line-fav-btn{flex:0 0 auto;margin-left:auto;background:var(--surface-soft);border:1px solid var(--border);color:var(--muted);font-size:1rem;line-height:1;padding:7px 10px;border-radius:10px;cursor:pointer}
+  .line-fav-btn:hover{border-color:#f59e0b;color:#b45309}
+  .line-fav-btn.active{background:#fef3c7;border-color:#fcd34d;color:#b45309}
   .line-info{flex:1;min-width:0}
   .line-info .name{font-weight:700;font-size:0.88rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .line-info .meta{font-size:0.72rem;color:var(--muted);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
@@ -426,6 +439,11 @@
   #toast.show{opacity:1}
   .install-banner{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:10px;font-size:0.9rem;box-shadow:var(--shadow);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:100;display:flex;align-items:center;gap:10px}
   .install-banner.show{opacity:1;pointer-events:auto}
+  .offline-banner{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:150;background:#7c2d12;color:#fff;padding:8px 16px;border-radius:10px;font-size:0.85rem;font-weight:600;box-shadow:var(--shadow);max-width:calc(100vw - 24px);text-align:center}
+  .offline-banner[hidden]{display:none}
+  #btnHomeFav.active{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+  .update-banner{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:150;background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;font-size:0.88rem;max-width:calc(100vw - 24px)}
+  .update-banner[hidden]{display:none}
 
   /* Reminder badge */
   .remind-set{color:var(--lux-red);font-weight:700}
@@ -448,6 +466,66 @@
   [data-theme="dark"] .intro .hint b,[data-theme="dark"] .keybox b{color:#fcd34d}
   [data-theme="dark"] .intro .hint small,[data-theme="dark"] .keybox small{color:#fde68a}
   [data-theme="dark"] .fav-next{border-top-color:var(--border)}
+
+  /* Tap-to-Detail: Abfahrten öffnen den Fahrtverlauf */
+  .dep-clickable{cursor:pointer}
+  .dep-clickable:focus-visible{outline:3px solid var(--lux-blue);outline-offset:2px}
+  .dep-disruption{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font:inherit;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;cursor:pointer;max-width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dep-disruption:hover{background:#fef3c7;border-color:#f59e0b}
+  .dep-line-link{display:inline-flex;align-items:center;gap:4px;margin-top:6px;margin-right:6px;font:inherit;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);cursor:pointer}
+  .dep-line-link:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
+  .recent-stops{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+  .recent-stops-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.76rem;font-weight:700;color:var(--muted);margin-bottom:7px}
+  .recent-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .recent-chip{font:inherit;font-size:0.76rem;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .recent-chip:hover{border-color:var(--lux-blue);background:var(--surface)}
+  .dep-open-row{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;margin-top:2px}
+  .dep-open-hint{font-size:0.72rem;font-weight:800;color:var(--lux-blue);letter-spacing:.2px}
+  .dep-clickable:hover .dep-open-hint{text-decoration:underline}
+
+  /* Fahrtverlauf / Live-Verlauf (Bottom-Sheet bzw. Dialog) */
+  .trip-sheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:0}
+  .trip-sheet[hidden]{display:none}
+  .trip-sheet-backdrop{position:absolute;inset:0;background:rgba(15,23,42,0.58);backdrop-filter:blur(2px)}
+  .trip-sheet-panel{
+    position:relative;z-index:1;width:min(680px,100%);max-height:88vh;display:flex;flex-direction:column;
+    background:var(--card);border:1px solid var(--border);border-radius:18px 18px 0 0;box-shadow:0 -10px 40px rgba(15,23,42,.3);
+    animation:tripSheetIn .18s ease-out
+  }
+  @keyframes tripSheetIn{from{transform:translateY(26px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .trip-sheet-head{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--border)}
+  .trip-sheet-heading{flex:1;min-width:0}
+  .trip-sheet-title{font-size:1.05rem;font-weight:800;color:var(--text);line-height:1.3}
+  .trip-sheet-meta{font-size:0.82rem;color:var(--muted);line-height:1.5;margin-top:5px}
+  .trip-sheet-meta .line{margin-right:5px}
+  .trip-sheet-close{flex:0 0 auto}
+  .trip-sheet-tools{display:flex;gap:6px;flex:0 0 auto}
+  .trip-sheet-tools button{min-width:36px}
+  .trip-sheet-body{overflow-y:auto;padding:14px 18px 24px;-webkit-overflow-scrolling:touch}
+  .trip-sheet-loading{padding:26px 8px;text-align:center;color:var(--muted);font-size:0.9rem}
+  .trip-sheet-error{padding:16px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:0.86rem;line-height:1.5}
+  .trip-sheet-note{font-size:0.74rem;color:var(--muted);line-height:1.5;margin-top:12px}
+  .trip-sheet-live-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .trip-stops .trip-stop{grid-template-columns:62px 18px minmax(0,1fr)}
+  .trip-stops .trip-stop.past{opacity:.5}
+  .trip-stops .trip-stop.board{background:rgba(0,158,219,.10);box-shadow:inset 3px 0 0 var(--lux-blue)}
+  .trip-stops .trip-stop.board .s{font-weight:800}
+  .trip-stop .s .trip-platform{font-size:0.68rem;font-weight:700;color:#075985;background:#e0f2fe;border-radius:6px;padding:1px 5px;margin-left:5px;white-space:nowrap}
+  .trip-stop .s .trip-delay{font-size:0.68rem;font-weight:800;color:#92400e;background:#fef3c7;border-radius:6px;padding:1px 5px;margin-left:5px;white-space:nowrap}
+  .trip-stop .s .trip-stop-msg{display:block;font-size:0.72rem;font-weight:500;color:var(--muted);margin-top:3px;line-height:1.4}
+  .trip-stop .t small{display:block;font-size:0.62rem;color:var(--muted);font-weight:600;line-height:1.25}
+  .trip-stop-day{font-size:0.62rem;font-weight:700;color:var(--muted);margin-left:3px}
+  .trip-sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .disruption-none{padding:9px 11px;border:1px dashed #fcd34d;border-radius:8px;background:rgba(255,255,255,.55);color:#78350f;font-size:0.82rem;line-height:1.45}
+  .disruption-none button{margin-left:6px}
+  @media(min-width:641px){
+    .trip-sheet{align-items:center;padding:24px}
+    .trip-sheet-panel{border-radius:18px;max-height:82vh}
+    .trip-sheet-panel .trip-sheet-body{padding-bottom:20px}
+  }
+  @media(max-width:640px){
+    body.trip-sheet-open{overflow:hidden}
+  }
 </style>
 </head>
 <body>
@@ -477,6 +555,13 @@
   <button id="btnInstallDismiss" class="ghost small">✕</button>
 </div>
 
+<div id="offlineBanner" class="offline-banner" hidden>📴 Offline – Fahrplandaten aus dem Cache. Live-Daten sind pausiert.</div>
+<div id="updateBanner" class="update-banner" hidden>
+  <span>Neue Version verfügbar.</span>
+  <button id="btnUpdateReload" class="primary small">Neu laden</button>
+  <button id="btnUpdateDismiss" class="ghost small" aria-label="Hinweis schließen">✕</button>
+</div>
+
 <main>
 
   <div id="toast"></div>
@@ -489,11 +574,12 @@
       <strong>🚨 Aktuelle Hinweise &amp; Störungen</strong>
       <span id="disruptionCount" class="disruption-count"></span>
       <span class="disruption-spacer"></span>
+      <button type="button" id="btnDisruptionScope" class="ghost small" title="Zwischen allen und relevanten Hinweisen wechseln" hidden>Alle anzeigen</button>
       <button type="button" id="btnDisruptionRefresh" class="ghost small" title="Hinweise aktualisieren">🔄</button>
       <button type="button" id="btnDisruptionClose" class="ghost small" title="Für diese Sitzung ausblenden">✕</button>
     </div>
     <ul id="disruptionList" class="disruption-list"></ul>
-    <div class="disruption-source">Live-Hinweise von mobiliteit.lu/CFL (HAFAS) · inoffizielle API · automatisch gefiltert nach heute aktiven Störungen und Ersatzverkehr</div>
+    <div class="disruption-source">Live-Hinweise von mobiliteit.lu/CFL (HAFAS) · inoffizielle API · automatisch nach heute aktiven Störungen und Ersatzverkehr gefiltert. Standardmäßig werden nur Hinweise zu deiner Haltestelle, Linie oder Verbindung angezeigt.</div>
   </div>
 
   <div class="tabs">
@@ -518,12 +604,19 @@
               <span class="tiny-note">Suche eine Haltestelle und speichere sie mit ⭐.</span>
             </div>
           </div>
+          <div id="recentStopsWrap" class="recent-stops" hidden>
+            <div class="recent-stops-head">
+              <span>🕘 Zuletzt angesehen</span>
+              <button type="button" id="btnClearRecent" class="ghost small" title="Verlauf löschen">löschen</button>
+            </div>
+            <div id="recentStops" class="recent-chips"></div>
+          </div>
           <button type="button" id="btnAddFavSearch" class="secondary full" style="margin-top:12px">+ Haltestelle zu Favoriten hinzufügen</button>
         </div>
       </aside>
 
       <section class="card">
-        <div class="card-header"><h2 id="homeDepTitle">Nächste Abfahrten</h2></div>
+        <div class="card-header"><h2 id="homeDepTitle">Nächste Abfahrten</h2><button type="button" id="btnHomeFav" class="ghost small" title="Haltestelle zu Favoriten hinzufügen" hidden>☆ Favorit</button></div>
         <div class="card-body">
           <div class="field" style="margin-top:8px;margin-bottom:8px">
             <label>Linien filtern</label>
@@ -681,6 +774,7 @@
             <button class="filter-chip" data-line-mode="bus">🚌 Bus</button>
             <button class="filter-chip" data-line-mode="train">🚆 Zug</button>
             <button class="filter-chip" data-line-mode="tram">🚊 Tram</button>
+            <button class="filter-chip" data-line-mode="fav">⭐ Favoriten</button>
           </div>
           <ul id="lineList" class="line-list"></ul>
           <div id="lineEmpty" class="empty" style="display:none">Keine Linien gefunden.</div>
@@ -784,9 +878,29 @@
   <footer>
     Grundlage: Öffentliche GTFS-Fahrplandaten von <a href="https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-gtfs/" target="_blank" rel="noopener">data.public.lu</a> (CC0).<br>
     Busunternehmen: <a href="https://data.public.lu/en/datasets/horaires-et-arrets-des-transport-publics-netex/" target="_blank" rel="noopener">NeTEx-Daten der ATP</a> (Stand 25.11.2026).<br>
-    Verwaltung: Administration des transports publics, Luxemburg. Favoriten werden lokal im Browser gespeichert.
+    Verwaltung: Administration des transports publics, Luxemburg. Favoriten werden lokal im Browser gespeichert.<br>
+    Tastaturkürzel: <b>/</b> Suche · <b>r</b> Aktualisieren · <b>t</b> Dunkelmodus · <b>?</b> Hilfe
   </footer>
 </main>
+
+<div id="tripSheet" class="trip-sheet" hidden>
+  <div class="trip-sheet-backdrop" data-trip-close="1"></div>
+  <section class="trip-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="tripSheetTitle">
+    <div class="trip-sheet-head">
+      <div class="trip-sheet-heading">
+        <div id="tripSheetTitle" class="trip-sheet-title">Fahrtverlauf</div>
+        <div id="tripSheetMeta" class="trip-sheet-meta"></div>
+      </div>
+      <div class="trip-sheet-tools">
+        <button type="button" id="tripSheetCalendar" class="ghost small" title="Fahrt in den Kalender exportieren" aria-label="Fahrt in den Kalender exportieren">📅</button>
+        <button type="button" id="tripSheetRefresh" class="ghost small" title="Fahrtverlauf neu laden" aria-label="Fahrtverlauf neu laden">🔄</button>
+        <button type="button" id="tripSheetShare" class="ghost small" title="Fahrt teilen" aria-label="Fahrt teilen">↗</button>
+      </div>
+      <button type="button" id="tripSheetClose" class="ghost small trip-sheet-close" aria-label="Fahrtverlauf schließen">✕</button>
+    </div>
+    <div id="tripSheetBody" class="trip-sheet-body"></div>
+  </section>
+</div>
 
 <script>
 (function(){
@@ -951,10 +1065,22 @@
     items: [],
     loadedAt: 0,
     loading: false,
-    error: null
+    error: null,
+    scope: 'auto'
   };
-  const HIM_CACHE_KEY = 'luxbus_him_cache_v1';
+  const HIM_CACHE_KEY = 'luxbus_him_cache_v3';
+  const RECENT_STOPS_KEY = 'luxbus_recent_stops';
+  const FAV_LINES_KEY = 'luxbus_fav_lines';
   const HIM_CACHE_MS = 10 * 60 * 1000;
+  const HIM_SCOPE_KEY = 'luxbus_him_scope';
+
+  const tripSheetState = {
+    token: 0,
+    dep: null,
+    stopId: null,
+    lastFocus: null,
+    open: false
+  };
 
   function csvParse(text){
     const rows=[]; let row=[], field='', inQ=false;
@@ -1405,6 +1531,8 @@
           routeType: rt ? rt.type : '3',
           routeLong: rt ? (rt.long||'') : '',
           secs: absoluteSecs,
+          tripId: e.t,
+          dayOffset: offset,
           tomorrow: offset===1 || e.s>=86400,
           demo: false
         });
@@ -1458,6 +1586,12 @@
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, ' ')
       .trim();
+  }
+
+  function hafasLineNorm(value){
+    return hafasNorm(value)
+      .replace(/^(bus|tram|zug|train)\s+/, '')
+      .replace(/\s+/g, '');
   }
 
   function hafasTimeToSecs(t){
@@ -1612,6 +1746,7 @@
         routeLong: prod.name || ctx.name || '',
         secs: realSecs,
         planSecs,
+        jid: jny.jid || '',
         tomorrow: realSecs >= 86400,
         demo: false,
         live: true,
@@ -1777,7 +1912,8 @@
                   platform: match.platform || '',
                   platformPlan: match.platformPlan || '',
                   platformChanged: !!match.platformChanged,
-                  line: match.line
+                  line: match.line,
+                  jid: match.jid || ''
                 };
               }else{
                 leg.live = {unknown:true};
@@ -1877,9 +2013,21 @@
       .trim();
   }
 
+  function himHumanDate(date, time){
+    if(!/^\d{8}$/.test(String(date || ''))) return '';
+    const d = `${date.slice(6,8)}.${date.slice(4,6)}.${date.slice(0,4)}`;
+    const t = /^\d{4}$/.test(String(time || ''))
+      ? `${time.slice(0,2)}:${time.slice(2,4)}`
+      : '';
+    return t ? `${d}, ${t} Uhr` : d;
+  }
+
   function parseHimMessages(res){
     const common = res.common || {};
     const cats = common.himMsgCatL || [];
+    const locs = common.locL || [];
+    const prods = common.prodL || [];
+    const edges = common.himMsgEdgeL || [];
     const today = luxDateKey(0);
     const out = [];
     const seen = new Set();
@@ -1893,43 +2041,305 @@
       const head = htmlToText(m.head);
       if(!head) continue;
       const text = htmlToText(m.text);
-      const key = head + '|' + text;
-      if(seen.has(key)) continue;
-      seen.add(key);
-      out.push({
+
+      const stopNames = new Set();
+      const addLoc = idx=>{
+        if(idx === null || idx === undefined) return;
+        const loc = locs[idx];
+        if(loc && loc.name) stopNames.add(loc.name);
+      };
+      addLoc(m.fLocX);
+      addLoc(m.tLocX);
+      for(const edgeIdx of (m.edgeRefL || [])){
+        const edge = edges[edgeIdx];
+        if(!edge) continue;
+        addLoc(edge.fLocX);
+        addLoc(edge.tLocX);
+      }
+
+      const lineNames = new Set();
+      const addLine = idx=>{
+        if(idx === null || idx === undefined) return;
+        const prod = prods[idx];
+        if(!prod) return;
+        const line = (prod.prodCtx && (prod.prodCtx.line || prod.prodCtx.name)) || prod.nameS || prod.name;
+        if(line) lineNames.add(String(line).trim());
+      };
+      for(const prodIdx of (m.affProdRefL || [])) addLine(prodIdx);
+
+      const item = {
         head,
         text,
         cat: relevant.join(' · '),
         urgent: relevant.some(n=>/Störung/i.test(n)) ? 0 : 1,
         prio: Number(m.prio) || 100,
-        at: (m.lModDate || m.sDate || '') + (m.lModTime || m.sTime || '')
-      });
+        at: (m.lModDate || m.sDate || '') + (m.lModTime || m.sTime || ''),
+        validFrom: himHumanDate(m.sDate, m.sTime),
+        validTo: himHumanDate(m.eDate, m.eTime),
+        stopNames: [...stopNames],
+        lines: [...lineNames]
+      };
+      const key = head + '|' + text + '|' + item.stopNames.join(',') + '|' + item.lines.join(',');
+      if(seen.has(key)) continue;
+      seen.add(key);
+      item.key = key;
+      out.push(item);
     }
     out.sort((a,b)=>a.urgent-b.urgent || a.prio-b.prio || String(b.at).localeCompare(String(a.at)));
     return out;
   }
 
-  function renderDisruptionBanner(items){
+  function himNamesMatch(a, b){
+    const na = hafasNorm(a);
+    const nb = hafasNorm(b);
+    if(!na || !nb) return false;
+    if(na === nb) return true;
+    const short = na.length <= nb.length ? na : nb;
+    const long = na.length <= nb.length ? nb : na;
+    return short.length >= 4 && long.includes(short);
+  }
+
+  function himLineMatch(a, b){
+    const na = hafasLineNorm(a);
+    const nb = hafasLineNorm(b);
+    if(!na || !nb) return false;
+    if(na === nb) return true;
+    return na.replace(/^0+/, '') === nb.replace(/^0+/, '');
+  }
+
+  function himItemKey(item){
+    if(!item) return '';
+    if(item.key) return item.key;
+    return [
+      item.head || '',
+      item.text || '',
+      (item.stopNames || []).join(','),
+      (item.lines || []).join(',')
+    ].join('|');
+  }
+
+  function disruptionsForDeparture(dep, stopNameValue){
+    const items = himState.items || [];
+    if(!items.length || !dep) return [];
+    return items.filter(item=>{
+      const lines = item.lines || [];
+      if(lines.length) return lines.some(line=>himLineMatch(line, dep.line));
+      return !!stopNameValue && (item.stopNames || []).some(stop=>himNamesMatch(stop, stopNameValue));
+    });
+  }
+
+  function openDisruptionInBanner(item){
+    if(!item || !el.disruptionBanner) return;
+    try{ sessionStorage.removeItem('luxbus_him_hidden'); }catch(_){}
+    himState.scope = 'all';
+    try{ sessionStorage.setItem(HIM_SCOPE_KEY, 'all'); }catch(_){}
+    const key = himItemKey(item);
+    renderDisruptionBanner(himState.items, key);
+    el.disruptionBanner.hidden = false;
+    if(el.disruptionBanner.scrollIntoView){
+      el.disruptionBanner.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+    const details = [...el.disruptionList.querySelectorAll('details[data-him-key]')]
+      .find(node=>node.dataset.himKey === key);
+    if(details) details.open = true;
+  }
+
+  function disruptionContext(){
+    const ctx = {stops: [], lines: [], label: '', kind: ''};
+    const addStop = value=>{ if(value && !ctx.stops.some(x=>himNamesMatch(x, value))) ctx.stops.push(value); };
+    const addLine = value=>{ if(value && !ctx.lines.some(x=>himLineMatch(x, value))) ctx.lines.push(value); };
+
+    if(activeTab === 'route' && routeState.last && Array.isArray(routeState.last.results) && routeState.last.results.length){
+      const result = routeState.last.results[routeState.selectedIndex] || routeState.last.results[0];
+      for(const leg of (result.legs || [])){
+        if(leg.type === 'ride'){
+          const info = routeLegInfo(leg);
+          if(info && info.line) addLine(info.line);
+        }
+        if(leg.from && stopName(leg.from)) addStop(stopName(leg.from));
+        if(leg.to && stopName(leg.to)) addStop(stopName(leg.to));
+      }
+      if(ctx.lines.length || ctx.stops.length){
+        ctx.kind = 'route';
+        ctx.label = 'deiner Verbindung';
+      }
+    }else if(activeTab === 'lines' && lineDetailState && lineDetailState.line){
+      addLine(lineDetailState.line.short);
+      if(ctx.lines.length){
+        ctx.kind = 'line';
+        ctx.label = 'Linie ' + lineDetailState.line.short;
+      }
+    }else if(currentStopId && currentStopName){
+      addStop(currentStopName);
+      if(ctx.stops.length){
+        ctx.kind = 'stop';
+        ctx.label = currentStopName;
+      }
+    }
+    return ctx;
+  }
+
+  function himItemMatchesContext(item, ctx){
+    if(!item || !ctx) return false;
+    for(const line of (item.lines || [])){
+      for(const ctxLine of ctx.lines) if(himLineMatch(line, ctxLine)) return true;
+    }
+    for(const stop of (item.stopNames || [])){
+      for(const ctxStop of ctx.stops) if(himNamesMatch(stop, ctxStop)) return true;
+    }
+    if(ctx.stops.length){
+      const text = hafasNorm((item.head || '') + ' ' + (item.text || ''));
+      for(const ctxStop of ctx.stops){
+        const norm = hafasNorm(ctxStop);
+        if(norm.length >= 5 && text.includes(norm)) return true;
+      }
+    }
+    return false;
+  }
+
+  function refreshDepartureDisruptions(){
+    if(currentStopId && el.homeDepartures){
+      renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+    }
+    if(currentStopId && el.searchDepartures){
+      renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+    }
+    renderFavorites();
+  }
+
+  function refreshDisruptionBanner(){
+    if(!el.disruptionBanner || el.disruptionBanner.hidden) return;
+    renderDisruptionBanner(himState.items);
+  }
+
+  function findStopIdByHimName(name){
+    const norm = hafasNorm(name);
+    if(!norm) return null;
+    let best = null;
+    let bestScore = 0;
+    for(const s of allStops()){
+      const n = hafasNorm(s.name);
+      if(!n) continue;
+      if(n === norm) return s.id;
+      if(n.length >= 5 && norm.length >= 5 && (n.includes(norm) || norm.includes(n))){
+        const score = Math.min(n.length, norm.length);
+        if(score > bestScore){
+          bestScore = score;
+          best = s;
+        }
+      }
+    }
+    return best ? best.id : null;
+  }
+
+  function findLineKeyByHimName(name){
+    const target = hafasLineNorm(name);
+    if(!target) return null;
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
+    if(!index) return null;
+    for(const line of index.lines){
+      if(hafasLineNorm(line.short) === target) return line.key;
+    }
+    return null;
+  }
+
+  function findLineKeyForDeparture(dep){
+    if(!dep) return null;
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
+    if(!index) return null;
+    const short = String(dep.line || '').trim().toLowerCase();
+    if(!short) return null;
+    const matches = index.lines.filter(line=>String(line.short || '').trim().toLowerCase() === short);
+    if(!matches.length) return null;
+    const op = String(dep.operator || '').trim().toLowerCase();
+    const byOp = op ? matches.find(line=>String(line.agencyShort || '').trim().toLowerCase() === op) : null;
+    return (byOp || matches[0]).key;
+  }
+
+  function renderDisruptionBanner(items, focusKey){
     if(!el.disruptionBanner) return;
-    if(!items || !items.length){
+    const all = Array.isArray(items) ? items : (himState.items || []);
+    if(!all.length){
       el.disruptionBanner.hidden = true;
       return;
     }
-    const shown = items.slice(0, 8);
-    el.disruptionCount.textContent = items.length + (items.length === 1 ? ' Hinweis' : ' Hinweise');
-    el.disruptionList.innerHTML = shown.map(item=>`
-      <li>
-        <details class="disruption-item">
-          <summary><span class="di-cat">${escapeHtml(item.cat)}</span>${escapeHtml(item.head)}</summary>
-          ${item.text ? `<div class="di-text">${escapeHtml(item.text)}</div>` : ''}
-        </details>
-      </li>`).join('');
+    const ctx = disruptionContext();
+    const hasContext = !!(ctx.stops.length || ctx.lines.length);
+    const matching = hasContext ? all.filter(item=>himItemMatchesContext(item, ctx)) : [];
+    const showAll = himState.scope === 'all' || !hasContext;
+    const shownItems = (showAll ? all : matching).slice();
+    if(focusKey){
+      const focusIndex = shownItems.findIndex(item=>himItemKey(item) === focusKey);
+      if(focusIndex > 0){
+        const focused = shownItems.splice(focusIndex, 1)[0];
+        shownItems.unshift(focused);
+      }
+    }
+
+    if(hasContext){
+      if(el.btnDisruptionScope){
+        el.btnDisruptionScope.hidden = false;
+        el.btnDisruptionScope.textContent = showAll
+          ? `Nur meine Auswahl (${matching.length})`
+          : `Alle ${all.length} anzeigen`;
+        el.btnDisruptionScope.title = showAll
+          ? `Nur Hinweise zu ${ctx.label} anzeigen`
+          : 'Alle aktuellen Hinweise anzeigen';
+      }
+      el.disruptionCount.textContent = showAll
+        ? `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`
+        : `${matching.length} zu ${ctx.label}`;
+      el.disruptionCount.title = showAll
+        ? 'Alle aktuellen Hinweise'
+        : `Gefiltert auf ${ctx.label} · insgesamt ${all.length} Hinweise`;
+    }else{
+      if(el.btnDisruptionScope) el.btnDisruptionScope.hidden = true;
+      el.disruptionCount.textContent = `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`;
+      el.disruptionCount.title = 'Alle aktuellen Hinweise';
+    }
+
+    if(!shownItems.length){
+      el.disruptionList.innerHTML = `<li class="disruption-none">
+        Keine aktuellen Störungen zu <b>${escapeHtml(ctx.label)}</b>.
+        ${all.length ? `<button type="button" class="ghost small" data-him-show-all="1">Alle ${all.length} Hinweise</button>` : ''}
+      </li>`;
+    }else{
+      el.disruptionList.innerHTML = shownItems.slice(0, 8).map(item=>{
+        const valid = item.validFrom || item.validTo
+          ? `<div class="di-meta">🗓️ ${item.validFrom ? `ab ${escapeHtml(item.validFrom)}` : ''}${item.validFrom && item.validTo ? ' · ' : ''}${item.validTo ? `bis ${escapeHtml(item.validTo)}` : ''}</div>`
+          : '';
+        const chips = [];
+        for(const line of (item.lines || [])){
+          chips.push(`<button type="button" class="di-chip" data-him-line="${escapeHtml(line)}" title="Linie ${escapeHtml(line)} ansehen">🚌 ${escapeHtml(line)}</button>`);
+        }
+        for(const stop of (item.stopNames || [])){
+          chips.push(`<button type="button" class="di-chip" data-him-stop="${escapeHtml(stop)}" title="Abfahrten an ${escapeHtml(stop)} anzeigen">📍 ${escapeHtml(stop)}</button>`);
+        }
+        const links = chips.length
+          ? `<div class="di-links"><span class="di-links-label">Betroffen:</span>${chips.join('')}</div>`
+          : '';
+        return `<li>
+          <details class="disruption-item" data-him-key="${escapeHtml(himItemKey(item))}">
+            <summary><span class="di-cat">${escapeHtml(item.cat)}</span>${escapeHtml(item.head)}</summary>
+            ${item.text && item.text !== item.head ? `<div class="di-text">${escapeHtml(item.text)}</div>` : ''}
+            ${valid}
+            ${links}
+          </details>
+        </li>`;
+      }).join('') + (shownItems.length > 8
+        ? `<li class="disruption-none">… und ${shownItems.length - 8} weitere Hinweise. <button type="button" class="ghost small" data-him-show-all="1">Alle anzeigen</button></li>`
+        : '');
+    }
     el.disruptionBanner.hidden = false;
   }
 
   async function loadDisruptions(force){
     if(himState.loading) return;
     if(!force && sessionStorage.getItem('luxbus_him_hidden') === '1') return;
+    try{
+      const storedScope = sessionStorage.getItem(HIM_SCOPE_KEY);
+      if(storedScope === 'all' || storedScope === 'auto') himState.scope = storedScope;
+    }catch(_){}
     if(!force){
       try{
         const cached = JSON.parse(localStorage.getItem(HIM_CACHE_KEY) || 'null');
@@ -1937,6 +2347,7 @@
           himState.items = cached.items;
           himState.loadedAt = cached.ts;
           if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(cached.items);
+          refreshDepartureDisruptions();
           return;
         }
       }catch(_){}
@@ -1950,6 +2361,7 @@
       himState.error = null;
       try{ localStorage.setItem(HIM_CACHE_KEY, JSON.stringify({ts: himState.loadedAt, items})); }catch(_){}
       if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(items);
+      refreshDepartureDisruptions();
     }catch(err){
       himState.error = String(err && err.message || err);
       if(!himState.items.length && el.disruptionBanner) el.disruptionBanner.hidden = true;
@@ -2095,6 +2507,7 @@
     favEmpty: document.getElementById('favEmpty'),
     btnAddFavSearch: document.getElementById('btnAddFavSearch'),
     homeDepTitle: document.getElementById('homeDepTitle'),
+    btnHomeFav: document.getElementById('btnHomeFav'),
     homeDemoNotice: document.getElementById('homeDemoNotice'),
     homeDepEmpty: document.getElementById('homeDepEmpty'),
     homeDepFilter: document.getElementById('homeDepFilter'),
@@ -2172,12 +2585,24 @@
     disruptionBanner: document.getElementById('disruptionBanner'),
     disruptionCount: document.getElementById('disruptionCount'),
     disruptionList: document.getElementById('disruptionList'),
+    btnDisruptionScope: document.getElementById('btnDisruptionScope'),
     btnDisruptionRefresh: document.getElementById('btnDisruptionRefresh'),
     btnDisruptionClose: document.getElementById('btnDisruptionClose'),
+    tripSheet: document.getElementById('tripSheet'),
+    tripSheetTitle: document.getElementById('tripSheetTitle'),
+    tripSheetMeta: document.getElementById('tripSheetMeta'),
+    tripSheetBody: document.getElementById('tripSheetBody'),
+    tripSheetClose: document.getElementById('tripSheetClose'),
+    tripSheetRefresh: document.getElementById('tripSheetRefresh'),
+    tripSheetShare: document.getElementById('tripSheetShare'),
+    recentStopsWrap: document.getElementById('recentStopsWrap'),
+    recentStops: document.getElementById('recentStops'),
+    btnClearRecent: document.getElementById('btnClearRecent'),
   };
 
   let currentStopId = null;
   let currentStopName = null;
+  let activeTab = 'home';
   let currentFilter = 'all';
   let currentLineMode = 'all';
   let currentLineKey = null;
@@ -2264,11 +2689,54 @@
     sessionStorage.removeItem('luxbus_him_hidden');
     loadDisruptions(true);
   });
+  if(el.btnDisruptionScope) el.btnDisruptionScope.addEventListener('click', ()=>{
+    himState.scope = himState.scope === 'all' ? 'auto' : 'all';
+    try{ sessionStorage.setItem(HIM_SCOPE_KEY, himState.scope); }catch(_){}
+    renderDisruptionBanner(himState.items);
+  });
+  if(el.disruptionList) el.disruptionList.addEventListener('click', (e)=>{
+    const showAllBtn = e.target.closest('[data-him-show-all]');
+    if(showAllBtn){
+      himState.scope = 'all';
+      try{ sessionStorage.setItem(HIM_SCOPE_KEY, 'all'); }catch(_){}
+      renderDisruptionBanner(himState.items);
+      return;
+    }
+    const lineBtn = e.target.closest('[data-him-line]');
+    if(lineBtn){
+      const lineName = lineBtn.dataset.himLine || '';
+      const key = findLineKeyByHimName(lineName);
+      if(key){
+        switchTab('lines');
+        selectLine(key);
+        const card = el.lineDetail.closest('.card');
+        if(card && card.scrollIntoView) card.scrollIntoView({behavior:'smooth', block:'start'});
+      }else{
+        toast(`Linie ${lineName} nicht in den Fahrplandaten gefunden`);
+      }
+      return;
+    }
+    const stopBtn = e.target.closest('[data-him-stop]');
+    if(stopBtn){
+      const himStop = stopBtn.dataset.himStop || '';
+      const id = findStopIdByHimName(himStop);
+      if(id){
+        currentStopId = id;
+        currentStopName = stopName(id);
+        switchTab('home');
+        showDepartures(id, currentStopName);
+      }else{
+        toast(`Haltestelle ${himStop} nicht in den Fahrplandaten gefunden`);
+      }
+    }
+  });
   if(el.btnDisruptionClose) el.btnDisruptionClose.addEventListener('click', ()=>{
     sessionStorage.setItem('luxbus_him_hidden', '1');
     if(el.disruptionBanner) el.disruptionBanner.hidden = true;
   });
-  if(sessionStorage.getItem('luxbus_him_hidden') !== '1') loadDisruptions(false);
+  setTimeout(()=>{
+    if(sessionStorage.getItem('luxbus_him_hidden') !== '1') loadDisruptions(false);
+  }, 0);
   updateLiveButtons();
 
   /* Tabs */
@@ -2279,6 +2747,7 @@
   el.tabCompaniesBtn.addEventListener('click', ()=>switchTab('companies'));
   el.tabMapBtn.addEventListener('click', ()=>switchTab('map'));
   function switchTab(tab){
+    activeTab = tab;
     el.tabHomeBtn.classList.toggle('active', tab==='home');
     el.tabSearchBtn.classList.toggle('active', tab==='search');
     el.tabRouteBtn.classList.toggle('active', tab==='route');
@@ -2300,17 +2769,101 @@
     }
     if(tab==='companies') renderCompanyList();
     if(tab==='map') openMapTab();
+    refreshDisruptionBanner();
   }
 
   /* Favorites */
   function getFavorites(){ try{ return JSON.parse(localStorage.getItem('luxbus_favorites')||'[]'); }catch(e){ return []; } }
   function saveFavorites(favs){ localStorage.setItem('luxbus_favorites', JSON.stringify(favs)); }
   function addFavorite(id, name){ const favs=getFavorites(); if(!favs.some(f=>f.id===id)) favs.push({id,name}); saveFavorites(favs); }
-  function removeFavorite(id){ const favs=getFavorites().filter(f=>f.id!==id); saveFavorites(favs); renderFavorites(); if(currentStopId===id) currentStopId=null; clearReminder(id); }
+  function removeFavorite(id){ const favs=getFavorites().filter(f=>f.id!==id); saveFavorites(favs); renderFavorites(); if(currentStopId===id) currentStopId=null; clearReminder(id); renderCurrentFavButton(); }
+
+  function getFavLines(){
+    try{
+      const list = JSON.parse(localStorage.getItem(FAV_LINES_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(x=>typeof x === 'string') : [];
+    }catch(_){ return []; }
+  }
+  function saveFavLines(list){
+    try{ localStorage.setItem(FAV_LINES_KEY, JSON.stringify(list)); }catch(_){}
+  }
+  function isFavLine(key){ return !!key && getFavLines().includes(key); }
+  function refreshLineFavButtons(){
+    if(!el.lineDetailHead) return;
+    el.lineDetailHead.querySelectorAll('.line-fav-btn').forEach(btn=>{
+      const active = isFavLine(btn.dataset.lineKey);
+      btn.classList.toggle('active', active);
+      btn.textContent = active ? '⭐' : '☆';
+      btn.title = active ? 'Aus Favoriten entfernen' : 'Zu Favoriten hinzufügen';
+    });
+  }
+  function toggleFavLine(key){
+    if(!key) return;
+    const list = getFavLines();
+    const idx = list.indexOf(key);
+    if(idx >= 0){ list.splice(idx,1); toast('Linie aus Favoriten entfernt'); }
+    else { list.push(key); toast('Linie zu Favoriten hinzugefügt'); }
+    saveFavLines(list);
+    refreshLineFavButtons();
+    renderLineList();
+  }
+
+  function renderCurrentFavButton(){
+    if(!el.btnHomeFav) return;
+    if(!currentStopId){ el.btnHomeFav.hidden = true; return; }
+    const fav = getFavorites().some(f=>f.id === currentStopId);
+    el.btnHomeFav.hidden = false;
+    el.btnHomeFav.classList.toggle('active', fav);
+    el.btnHomeFav.textContent = fav ? '⭐ Favorit' : '☆ Favorit';
+    el.btnHomeFav.title = fav ? 'Haltestelle aus Favoriten entfernen' : 'Haltestelle zu Favoriten hinzufügen';
+  }
+
+  function getRecentStops(){
+    try{
+      const list = JSON.parse(localStorage.getItem(RECENT_STOPS_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(x=>x && x.id && x.name) : [];
+    }catch(_){ return []; }
+  }
+
+  function rememberRecentStop(id, name){
+    if(!id || !name) return;
+    const list = getRecentStops().filter(item=>item.id !== id);
+    list.unshift({id, name});
+    try{ localStorage.setItem(RECENT_STOPS_KEY, JSON.stringify(list.slice(0, 8))); }catch(_){}
+    renderRecentStops();
+  }
+
+  function renderRecentStops(){
+    if(!el.recentStopsWrap || !el.recentStops) return;
+    const list = getRecentStops();
+    if(!list.length){
+      el.recentStopsWrap.hidden = true;
+      el.recentStops.innerHTML = '';
+      return;
+    }
+    el.recentStops.innerHTML = '';
+    list.forEach(item=>{
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'recent-chip';
+      chip.textContent = item.name;
+      chip.title = item.name;
+      chip.addEventListener('click', ()=>{
+        currentStopId = item.id;
+        currentStopName = item.name;
+        if(el.stopSearch) el.stopSearch.value = item.name;
+        showDepartures(item.id, item.name);
+        switchTab('home');
+      });
+      el.recentStops.appendChild(chip);
+    });
+    el.recentStopsWrap.hidden = false;
+  }
 
   function renderFavorites(){
     const favs = getFavorites();
     el.favGrid.querySelectorAll('.fav-card').forEach(card=>card.remove());
+    renderCurrentFavButton();
     if(favs.length===0){ el.favEmpty.style.display='block'; return; }
     el.favEmpty.style.display='none';
     const items = favs.map(f=>({...f, dep:getNextDepartureForStop(f.id)}))
@@ -2320,12 +2873,18 @@
       card.className='fav-card'+(currentStopId===id ? ' selected' : '');
       const lineMode = dep ? dep.mode : 'unknown';
       const school = dep && isSchoolBus(dep.line, dep);
+      const stopAlerts = (himState.items || []).filter(item=>{
+        if((item.stopNames || []).some(stop=>himNamesMatch(stop, name))) return true;
+        return !!dep && (item.lines || []).some(line=>himLineMatch(line, dep.line));
+      });
+      const alertTitle = stopAlerts.map(item=>item.head).join(' | ');
       const detail = dep
         ? `<b>Linie ${escapeHtml(dep.line)}</b> · ${escapeHtml(dep.operatorFull || dep.operatorDisplay)}<br>Richtung ${escapeHtml(dep.dir)}${dep.tomorrow ? ' (morgen)' : ''}${dep.demo ? ' · ⚠️ Demo' : ''}`
         : 'Keine Abfahrten heute';
       card.innerHTML = `
         <div class="fav-header">
           <div class="fav-name">${escapeHtml(name)}</div>
+          ${stopAlerts.length ? `<button type="button" class="fav-alert" title="${escapeHtml(alertTitle)}">⚠️${stopAlerts.length > 1 ? ' ' + stopAlerts.length : ''}</button>` : ''}
           <button class="fav-remove" title="Entfernen">✕</button>
         </div>
         <div class="fav-next">
@@ -2342,6 +2901,10 @@
         </div>
       `;
       card.addEventListener('click', (e)=>{
+        if(e.target.closest('.fav-alert')){
+          if(stopAlerts.length) openDisruptionInBanner(stopAlerts[0]);
+          return;
+        }
         if(e.target.classList.contains('fav-remove')){ removeFavorite(id); return; }
         if(e.target.classList.contains('fav-remind')){ toggleReminder(id, dep); return; }
         currentStopId = id; currentStopName = name;
@@ -2362,6 +2925,31 @@
       switchTab('search'); el.stopSearch.focus();
     }
   });
+
+  if(el.btnHomeFav){
+    el.btnHomeFav.addEventListener('click', ()=>{
+      if(!currentStopId || !currentStopName) return;
+      const favs = getFavorites();
+      if(favs.some(f=>f.id === currentStopId)){
+        saveFavorites(favs.filter(f=>f.id !== currentStopId));
+        clearReminder(currentStopId);
+        toast('Aus Favoriten entfernt');
+      } else {
+        addFavorite(currentStopId, currentStopName);
+        toast('Zu Favoriten hinzugefügt');
+      }
+      renderFavorites();
+      renderCurrentFavButton();
+    });
+  }
+
+  if(el.btnClearRecent){
+    el.btnClearRecent.addEventListener('click', ()=>{
+      try{ localStorage.removeItem(RECENT_STOPS_KEY); }catch(_){}
+      renderRecentStops();
+      toast('Verlauf gelöscht');
+    });
+  }
 
   /* Reminders */
   function toggleReminder(stopId, dep){
@@ -2690,7 +3278,8 @@
     const q = el.lineSearch.value.trim().toLowerCase();
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const lines = index.lines.filter(line=>{
-      if(currentLineMode !== 'all' && line.mode !== currentLineMode) return false;
+      if(currentLineMode === 'fav' && !isFavLine(line.key)) return false;
+      if(currentLineMode !== 'all' && currentLineMode !== 'fav' && line.mode !== currentLineMode) return false;
       if(!tokens.length) return true;
       const haystack = [line.short, line.long||'', line.agencyFull||'', line.agencyShort||'', lineOperatorDisplay(line)]
         .join(' ').toLowerCase();
@@ -2698,6 +3287,9 @@
     });
     el.lineList.innerHTML='';
     el.lineEmpty.style.display = lines.length ? 'none' : 'block';
+    el.lineEmpty.textContent = currentLineMode === 'fav'
+      ? 'Noch keine Lieblingslinien. Tippe bei einer Linie auf ☆.'
+      : 'Keine Linien gefunden.';
     el.lineStatus.textContent = (index.demo ? '⚠️ Demo-Daten (offline). ' : '')
       + lines.length + ' Linie' + (lines.length===1?'':'n')
       + (index.demo ? '' : ' · Fahrplandaten');
@@ -2710,6 +3302,7 @@
         line.directionCount + ' Richtung' + (line.directionCount===1?'':'en'),
         line.tripCount + ' Fahrt' + (line.tripCount===1?'':'en')
       ];
+      const fav = isFavLine(line.key);
       li.innerHTML = `
         <span class="line ${line.mode} line-badge">${escapeHtml(line.short)}</span>
         <div class="line-info">
@@ -2717,7 +3310,12 @@
           <div class="meta">${meta.map(escapeHtml).join(' · ')}</div>
         </div>
         ${line.school ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
+        <button type="button" class="line-star${fav?' active':''}" data-line-key="${escapeHtml(line.key)}" title="${fav?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}" aria-label="${fav?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}">${fav?'⭐':'☆'}</button>
       `;
+      li.querySelector('.line-star').addEventListener('click', (event)=>{
+        event.stopPropagation();
+        toggleFavLine(line.key);
+      });
       li.addEventListener('click', ()=>selectLine(line.key));
       el.lineList.appendChild(li);
     });
@@ -3209,6 +3807,11 @@
             ? '<div class="route-live-warn">⚠️ Anschluss nach aktueller Verspätung nicht mehr erreichbar – bitte Alternativverbindung prüfen.</div>'
             : `<div class="route-live-warn">⚠️ Anschluss knapp: nach aktueller Verspätung bleiben nur ca. ${Math.max(0, Math.round(leg.liveTransferRisk/60))} Min Puffer.</div>`)
           : '';
+        const tripAction = (live && live.jid)
+          ? `<button type="button" class="ghost small route-trip" data-kind="live" data-jid="${escapeHtml(live.jid)}" data-from="${escapeHtml(leg.from)}" data-line="${escapeHtml(info.line)}" data-mode="${escapeHtml(info.mode)}" data-dir="${escapeHtml(info.dir)}" data-op="${escapeHtml(info.op)}" data-plans="${leg.dep}" data-reals="${live.realDep}">Live-Verlauf</button>`
+          : (leg.tripId
+            ? `<button type="button" class="ghost small route-trip" data-kind="gtfs" data-trip-id="${escapeHtml(leg.tripId)}" data-from="${escapeHtml(leg.from)}" data-line="${escapeHtml(info.line)}" data-mode="${escapeHtml(info.mode)}" data-dir="${escapeHtml(info.dir)}" data-op="${escapeHtml(info.op)}" data-absolute="${leg.dep}">Fahrtverlauf</button>`
+            : '');
         rows.push(`<div class="route-leg">
           <div class="route-leg-time">${fmtHms(depShow)}${live ? '<span class="live-mini">live</span>' : ''}<small>bis ${fmtHms(arrShow)} · ${dayTag(arrShow)}</small></div>
           <div class="route-leg-body">
@@ -3226,6 +3829,7 @@
             <div class="route-actions">
               <button type="button" class="ghost small route-open" data-kind="line" data-key="${escapeHtml(info.key)}">Linie ansehen</button>
               <button type="button" class="ghost small route-open" data-kind="stop" data-id="${escapeHtml(leg.from)}">Abfahrten am Starthalt</button>
+              ${tripAction}
               ${routeStopListHtml(leg)}
             </div>
           </div>
@@ -3379,6 +3983,31 @@
         }
       });
     });
+    el.routeResult.querySelectorAll('.route-trip').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const dep = {
+          line: btn.dataset.line || '?',
+          mode: btn.dataset.mode || 'bus',
+          dir: btn.dataset.dir || '—',
+          operatorDisplay: btn.dataset.op || 'Firma unbekannt',
+          operatorFull: btn.dataset.op || 'Firma unbekannt',
+          demo: false
+        };
+        if(btn.dataset.kind === 'live'){
+          dep.live = true;
+          dep.jid = btn.dataset.jid || '';
+          dep.planSecs = +btn.dataset.plans;
+          dep.secs = +btn.dataset.reals;
+        }else{
+          dep.tripId = btn.dataset.tripId || '';
+          dep.secs = +btn.dataset.absolute;
+          dep.absoluteSecs = +btn.dataset.absolute;
+          dep.dayOffset = 0;
+        }
+        openTripDetail(dep, btn.dataset.from);
+      });
+    });
+    refreshDisruptionBanner();
   }
 
   function renderRouteFavs(){
@@ -3448,6 +4077,7 @@
           ? 'Tipp: Wähle eine spätere Ankunftszeit oder einen anderen Tag.'
           : 'Für diese Zeit und diese Haltestellen wurde keine Verbindung gefunden.');
       el.routeResult.style.display = 'none';
+      refreshDisruptionBanner();
       return;
     }
     routeState.from = from;
@@ -3462,6 +4092,7 @@
     renderRouteResult(results, from, to);
     if(liveState.enabled) enrichRouteLive(results);
     else setRouteLiveStatus('', false);
+    refreshDisruptionBanner();
   }
 
   function setRouteTimeNow(){
@@ -3529,6 +4160,7 @@
     renderLineList();
     if(line.demo) renderDemoLineDetail(line);
     else renderGtfsLineDetail(line);
+    refreshDisruptionBanner();
   }
 
   /* ---------- Unternehmen ---------- */
@@ -3935,6 +4567,7 @@
         ? `<div class="operator-source"><b>Lokaler Bus:</b> ${escapeHtml(line.agencyFull || line.agencyShort)}
             <span class="tiny-note">Fahrplan aus HAFAS/Scotty (ATP) bzw. lokalem Gemeindefahrplan, Stand 12/2026</span></div>`
         : '');
+    const fav = isFavLine(line.key);
     return `
       <span class="line ${line.mode} line-badge" style="font-size:1rem;padding:7px 13px">${escapeHtml(line.short)}</span>
       <div style="min-width:0;flex:1">
@@ -3942,6 +4575,7 @@
         <div class="meta">${facts.map(escapeHtml).join(' · ')}${line.school ? '<span class="schoolbus-tag">Schulbus</span>' : ''}</div>
         ${operatorInfo}
       </div>
+      <button type="button" class="line-fav-btn${fav?' active':''}" data-line-key="${escapeHtml(line.key)}" title="${fav?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}" aria-label="${fav?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}">${fav?'⭐':'☆'}</button>
     `;
   }
 
@@ -4146,6 +4780,12 @@
       renderLineList();
     });
   });
+  if(el.lineDetailHead){
+    el.lineDetailHead.addEventListener('click', (event)=>{
+      const btn = event.target.closest('.line-fav-btn');
+      if(btn) toggleFavLine(btn.dataset.lineKey);
+    });
+  }
   el.companySearch.addEventListener('input', renderCompanyList);
   el.mapStopSearch.addEventListener('input', ()=>renderMapStopList());
   el.mapLineSelect.addEventListener('change', ()=>renderMapRoute(el.mapLineSelect.value));
@@ -4236,6 +4876,19 @@
       const liveMessages = d.live && d.messages && d.messages.length
         ? `<div class="live-msg">${escapeHtml(d.messages.join(' · '))}</div>`
         : '';
+      const disruptions = disruptionsForDeparture(d, stopName);
+      const departureLineKey = findLineKeyForDeparture(d);
+      const lineLinkBadge = departureLineKey
+        ? `<button type="button" class="dep-line-link" data-line-key="${escapeHtml(departureLineKey)}">🚌 Linie anzeigen</button>`
+        : '';
+      const disruptionTitle = disruptions
+        .map(item=>item.head + (item.text && item.text !== item.head ? ' – ' + item.text : ''))
+        .join(' | ');
+      const disruptionBadge = disruptions.length
+        ? `<button type="button" class="dep-disruption" data-him-key="${escapeHtml(himItemKey(disruptions[0]))}" title="${escapeHtml(disruptionTitle)}">
+            ⚠️ ${disruptions.length === 1 ? escapeHtml(disruptions[0].head) : disruptions.length + ' Hinweise'}
+          </button>`
+        : '';
       li.innerHTML = `
         <div class="time">${d.time}${d.tomorrow ? '<span class="tomorrow-tag">morgen</span>' : ''}${mins!==null ? `<div class="countdown">in ${mins} min</div>` : ''}${d.live ? '<div class="live-time-label">Echtzeit</div>' : ''}</div>
         <div class="line-badge-grp">
@@ -4253,8 +4906,39 @@
           </div>
           ${liveBits ? `<div class="detail-line live-detail-line">${liveBits}</div>` : ''}
           ${liveMessages}
+          ${lineLinkBadge}
+          ${disruptionBadge}
+          <div class="dep-open-row"><span class="dep-open-hint">🚏 Fahrtverlauf &amp; Halte anzeigen ›</span></div>
         </div>
       `;
+      li.classList.add('dep-clickable');
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-label', `Fahrtverlauf für Linie ${d.line} nach ${d.dir} anzeigen`);
+      const openDetail = ()=>openTripDetail(d, stopId);
+      li.addEventListener('click', openDetail);
+      li.addEventListener('keydown', (event)=>{
+        if(event.key === 'Enter' || event.key === ' '){
+          event.preventDefault();
+          openDetail();
+        }
+      });
+      li.querySelectorAll('.dep-disruption').forEach(btn=>{
+        btn.addEventListener('click', (event)=>{
+          event.stopPropagation();
+          const item = disruptions.find(x=>himItemKey(x) === btn.dataset.himKey);
+          if(item) openDisruptionInBanner(item);
+        });
+        btn.addEventListener('keydown', (event)=>event.stopPropagation());
+      });
+      li.querySelectorAll('.dep-line-link').forEach(btn=>{
+        btn.addEventListener('click', (event)=>{
+          event.stopPropagation();
+          switchTab('lines');
+          selectLine(btn.dataset.lineKey);
+        });
+        btn.addEventListener('keydown', (event)=>event.stopPropagation());
+      });
       container.appendChild(li);
     });
     const p = luxParts();
@@ -4265,6 +4949,10 @@
 
   function showDepartures(stopId, stopName){
     try{ localStorage.setItem('luxbus_last_stop', stopId); }catch(_){}
+    currentStopId = stopId;
+    currentStopName = stopName;
+    rememberRecentStop(stopId, stopName);
+    renderCurrentFavButton();
     el.homeDepTitle.textContent = stopName;
     el.homeDepEmpty.style.display='none';
     el.homeDepartures.style.display='none'; el.homeDepartures.innerHTML='';
@@ -4279,7 +4967,459 @@
 
     renderFavorites();
     if(liveState.enabled) refreshLiveDepartures(stopId, stopName);
+    refreshDisruptionBanner();
   }
+
+  /* ---------- Fahrtverlauf (Tap-to-Detail) ---------- */
+  function hafasDateDiff(dateA, dateB){
+    if(!/^\d{8}$/.test(String(dateA || '')) || !/^\d{8}$/.test(String(dateB || ''))) return 0;
+    const a = Date.UTC(+dateA.slice(0,4), +dateA.slice(4,6)-1, +dateA.slice(6,8));
+    const b = Date.UTC(+dateB.slice(0,4), +dateB.slice(4,6)-1, +dateB.slice(6,8));
+    return Math.round((a-b) / 86400000);
+  }
+
+  function hafasJourneySecs(time, date, baseDate){
+    if(!time) return null;
+    return hafasTimeToSecs(time) + hafasDateDiff(date || baseDate, baseDate) * 86400;
+  }
+
+  function hafasRemText(rem){
+    if(!rem) return '';
+    if(typeof rem.txtN === 'string' && rem.txtN) return rem.txtN;
+    if(typeof rem.txtS === 'string' && rem.txtS) return rem.txtS;
+    if(typeof rem.txtL === 'string') return rem.txtL;
+    if(Array.isArray(rem.txtL)) return rem.txtL.join(' ');
+    return '';
+  }
+
+  function parseHafasJourney(res){
+    const journey = res.journey || {};
+    const common = res.common || {};
+    const prod = (common.prodL || [])[journey.prodX] || {};
+    const ctx = prod.prodCtx || {};
+    const line = ctx.line || prod.nameS || prod.name || '?';
+    const cat = String(ctx.catOut || ctx.catIn || '').toUpperCase();
+    const isTrain = Number(prod.cls) === 4 || /^(RB|RE|TER|IC|EC|ICE|TGV|NJ|D)\b/.test(cat);
+    const mode = /TRAM/.test(cat) || /TRAM/.test(String(line)) ? 'tram' : (isTrain ? 'train' : 'bus');
+    const opName = (common.opL && common.opL[prod.oprX] && common.opL[prod.oprX].name) || '';
+    const operator = opName ? operatorShort(opName) : (mode === 'train' ? 'CFL' : '—');
+    const baseDate = journey.date || luxDateKey(0);
+    const remL = common.remL || [];
+    const stopMsgMap = new Map();
+    const generalMsgs = new Set();
+    for(const m of (journey.msgL || [])){
+      if(!m) continue;
+      const rem = remL[m.remX];
+      if(!rem || rem.code === 'OPERATOR') continue;
+      const txt = hafasRemText(rem);
+      if(!txt) continue;
+      const refs = [m.fLocX, m.tLocX].filter(v=>v !== null && v !== undefined);
+      if(!refs.length){ generalMsgs.add(txt); continue; }
+      for(const locX of refs){
+        if(!stopMsgMap.has(locX)) stopMsgMap.set(locX, new Set());
+        stopMsgMap.get(locX).add(txt);
+      }
+    }
+
+    const stops = [];
+    for(const s of (journey.stopL || [])){
+      if(!s || s.type === 'W') continue;
+      const loc = (common.locL || [])[s.locX] || {};
+      if(!loc.name) continue;
+      const arrPlan = hafasJourneySecs(s.aTimeS, s.aDateS, baseDate);
+      const arrReal = hafasJourneySecs(s.aTimeR || s.aTimeS, s.aDateR || s.aDateS, baseDate);
+      const depPlan = hafasJourneySecs(s.dTimeS, s.dDateS, baseDate);
+      const depReal = hafasJourneySecs(s.dTimeR || s.dTimeS, s.dDateR || s.dDateS, baseDate);
+      const planArr = arrPlan !== null ? arrPlan : depPlan;
+      const planDep = depPlan !== null ? depPlan : arrPlan;
+      const realArr = arrReal !== null ? arrReal : depReal;
+      const realDep = depReal !== null ? depReal : arrReal;
+      const displayPlan = depPlan !== null ? depPlan : arrPlan;
+      const displayReal = depReal !== null ? depReal : arrReal;
+      const platformPlan = (s.dPltfS && s.dPltfS.txt) || (s.aPltfS && s.aPltfS.txt) || '';
+      const platform = (s.dPltfR && s.dPltfR.txt) || (s.aPltfR && s.aPltfR.txt) || platformPlan;
+      const platformChanged = !!(s.dPlatfCh || s.aPlatfCh || (
+        platformPlan && platform &&
+        platform.replace(/[^a-z0-9]/gi, '').toUpperCase() !== platformPlan.replace(/[^a-z0-9]/gi, '').toUpperCase()
+      ));
+      const delay = (displayPlan !== null && displayReal !== null)
+        ? Math.round((displayReal - displayPlan) / 60)
+        : 0;
+      stops.push({
+        name: loc.name,
+        planArr,
+        planDep,
+        realArr,
+        realDep,
+        arr: realArr !== null ? realArr : planArr,
+        dep: realDep !== null ? realDep : planDep,
+        displayPlan,
+        displayReal,
+        delay,
+        platform,
+        platformPlan,
+        platformChanged,
+        messages: [...(stopMsgMap.get(s.locX) || [])]
+      });
+    }
+    stops.sort((a,b)=>{
+      const aa = a.displayReal !== null ? a.displayReal : (a.displayPlan || 0);
+      const bb = b.displayReal !== null ? b.displayReal : (b.displayPlan || 0);
+      return aa-bb;
+    });
+    return {
+      line,
+      mode,
+      dir: journey.dirTxt || '—',
+      operator,
+      operatorFull: opName || operator,
+      baseDate,
+      prodName: prod.name || ctx.name || line,
+      stops,
+      messages: [...generalMsgs]
+    };
+  }
+
+  function tripSheetMetaHtml(trip){
+    const delay = Number(trip.delay) || 0;
+    const delayTxt = delay > 0 ? `+${delay} min` : (delay < 0 ? `${delay} min` : 'pünktlich');
+    return `<span class="line ${trip.mode} line-badge">${escapeHtml(trip.line)}</span> <b>nach ${escapeHtml(trip.dir)}</b>
+      <div>${escapeHtml(trip.operatorFull || 'Firma unbekannt')}</div>
+      <div class="trip-sheet-live-row">
+        <span class="live-tag">● Live</span>
+        <span class="delay ${delay > 0 ? 'late' : 'ontime'}">${delayTxt}</span>
+        ${trip.messages.length ? `<span class="route-badge">${escapeHtml(trip.messages.join(' · '))}</span>` : ''}
+      </div>`;
+  }
+
+  function renderTripStops(trip, stopId, token, dep){
+    if(token !== tripSheetState.token) return;
+    const nowAbs = nowSecs();
+    const baseOffset = hafasDateDiff(trip.baseDate, luxDateKey(0));
+    const boardingName = stopName(stopId);
+    const depPlanSecs = Number.isFinite(dep.planSecs) ? dep.planSecs : dep.secs;
+    let boardIndex = -1;
+    let best = Infinity;
+    trip.stops.forEach((stop, i)=>{
+      const plan = stop.displayPlan !== null ? stop.displayPlan : stop.displayReal;
+      if(plan === null) return;
+      const abs = baseOffset * 86400 + plan;
+      if(!himNamesMatch(stop.name, boardingName)) return;
+      const timeMatch = Math.abs(abs - depPlanSecs) < 180;
+      const score = timeMatch ? 0 : 1;
+      if(score < best){
+        best = score;
+        boardIndex = i;
+      }
+    });
+    const stopsHtml = trip.stops.map((stop, i)=>{
+      const display = stop.displayReal !== null ? stop.displayReal : stop.displayPlan;
+      const plan = stop.displayPlan;
+      const day = display !== null ? Math.floor(display / 86400) : 0;
+      const planDay = plan !== null ? Math.floor(plan / 86400) : 0;
+      const abs = display !== null ? baseOffset * 86400 + display : null;
+      const past = abs !== null && abs < nowAbs - 60;
+      const delay = Number(stop.delay) || 0;
+      const delayTxt = delay > 0 ? `+${delay} min` : (delay < 0 ? `${delay} min` : '');
+      const platformWord = trip.mode === 'train' ? 'Gleis' : 'Steig';
+      const platformHtml = stop.platform
+        ? `<span class="trip-platform">${platformWord} ${escapeHtml(stop.platform)}${stop.platformChanged ? ' · geändert' : ''}</span>`
+        : '';
+      const planHtml = delay !== 0 && plan !== null
+        ? `<small>Plan ${fmtHms(plan)}${planDay ? ' (+' + planDay + ')' : ''}</small>`
+        : '';
+      const msgs = stop.messages.length
+        ? `<span class="trip-stop-msg">${escapeHtml(stop.messages.join(' · '))}</span>`
+        : '';
+      return `<li class="trip-stop${i===0?' first':''}${i===trip.stops.length-1?' last':''}${i===boardIndex?' board':''}${past?' past':''}">
+        <div class="t">${display !== null ? fmtHms(display) : '—'}${day > 0 ? `<span class="trip-stop-day">+${day}</span>` : ''}${planHtml}</div>
+        <div class="dot"></div>
+        <div class="s">${escapeHtml(stop.name)}${platformHtml}${delayTxt ? `<span class="trip-delay">${delayTxt}</span>` : ''}${msgs}</div>
+      </li>`;
+    }).join('');
+    el.tripSheetMeta.innerHTML = tripSheetMetaHtml(trip);
+    el.tripSheetBody.innerHTML = `<ol class="trip-stops">${stopsHtml}</ol>
+      <div class="trip-sheet-note">Echtzeitdaten von mobiliteit.lu/CFL (HAFAS, inoffizielle API). Zeiten, Gleise und Hinweise können sich kurzfristig ändern; die Anzeige wird beim Öffnen einmalig geladen.</div>`;
+    const board = el.tripSheetBody.querySelector('.trip-stop.board');
+    if(board && board.scrollIntoView) setTimeout(()=>board.scrollIntoView({block:'center', behavior:'smooth'}), 60);
+  }
+
+  function renderGtfsTripSheet(dep, stopId, token){
+    if(token !== tripSheetState.token) return;
+    const raw = (gtfs && gtfs.tripStops.get(dep.tripId)) || [];
+    if(!raw.length){
+      el.tripSheetMeta.innerHTML = `<span class="line ${dep.mode} line-badge">${escapeHtml(dep.line)}</span> <b>nach ${escapeHtml(dep.dir)}</b>
+        <div>${escapeHtml(dep.operatorFull || dep.operatorDisplay || 'Firma unbekannt')}</div>`;
+      el.tripSheetBody.innerHTML = '<div class="trip-sheet-error">Für diese Fahrt ist kein Haltestellenverlauf in den Fahrplandaten vorhanden.</div>';
+      return;
+    }
+    const items = [];
+    for(let i=0; i<raw.length; i+=4){
+      const idx = raw[i];
+      const id = idx >= 0 ? gtfs.stopIds[idx] : null;
+      items.push({
+        id,
+        name: id ? ((gtfs.stops.get(id)||{}).name || id) : 'Unbekannte Haltestelle',
+        arr: raw[i+1],
+        dep: raw[i+2],
+        seq: raw[i+3]
+      });
+    }
+    items.sort((a,b)=>a.seq-b.seq);
+    let offset = Number.isFinite(dep.dayOffset) ? dep.dayOffset : 0;
+    if(Number.isFinite(dep.absoluteSecs)){
+      const boardName = stopName(stopId);
+      let bestOffset = null;
+      let bestDiff = Infinity;
+      for(const item of items){
+        if(!himNamesMatch(item.name, boardName)) continue;
+        const base = item.dep || item.arr;
+        const candidate = Math.round((dep.absoluteSecs - base) / 86400);
+        const diff = Math.abs(dep.absoluteSecs - (base + candidate * 86400));
+        if(diff < bestDiff){
+          bestDiff = diff;
+          bestOffset = candidate;
+        }
+      }
+      if(bestOffset !== null) offset = bestOffset;
+    }
+    const nowAbs = nowSecs();
+    const boardingName = stopName(stopId);
+    let boardIndex = -1;
+    let best = Infinity;
+    items.forEach((item, i)=>{
+      if(!himNamesMatch(item.name, boardingName)) return;
+      const sec = (item.dep || item.arr) + offset * 86400;
+      const timeMatch = Math.abs(sec - dep.secs) < 180;
+      const score = timeMatch ? 0 : 1;
+      if(score < best){
+        best = score;
+        boardIndex = i;
+      }
+    });
+    const stopsHtml = items.map((item, i)=>{
+      const sec = item.dep || item.arr;
+      const abs = sec + offset * 86400;
+      const day = Math.floor(sec / 86400);
+      const past = abs < nowAbs - 60;
+      return `<li class="trip-stop${i===0?' first':''}${i===items.length-1?' last':''}${i===boardIndex?' board':''}${past?' past':''}">
+        <div class="t">${fmtHms(sec)}${day > 0 ? `<span class="trip-stop-day">+${day}</span>` : ''}</div>
+        <div class="dot"></div>
+        <div class="s">${escapeHtml(item.name)}</div>
+      </li>`;
+    }).join('');
+    el.tripSheetMeta.innerHTML = `<span class="line ${dep.mode} line-badge">${escapeHtml(dep.line)}</span> <b>nach ${escapeHtml(dep.dir)}</b>
+      <div>${escapeHtml(dep.operatorFull || dep.operatorDisplay || 'Firma unbekannt')}</div>
+      <div class="trip-sheet-live-row"><span class="route-badge">Fahrplandaten · keine Echtzeit</span></div>`;
+    el.tripSheetBody.innerHTML = `<ol class="trip-stops">${stopsHtml}</ol>
+      <div class="trip-sheet-note">Haltestellenverlauf aus den GTFS-Fahrplandaten. Verspätungen und Gleisänderungen werden hier nicht angezeigt${liveState.enabled ? ' – für Live-Daten die Abfahrt in der Live-Ansicht öffnen' : ''}.</div>`;
+    const board = el.tripSheetBody.querySelector('.trip-stop.board');
+    if(board && board.scrollIntoView) setTimeout(()=>board.scrollIntoView({block:'center', behavior:'smooth'}), 60);
+  }
+
+  async function openTripDetail(dep, stopId){
+    if(!dep || !el.tripSheet) return;
+    const token = ++tripSheetState.token;
+    const wasOpen = tripSheetState.open;
+    tripSheetState.dep = dep;
+    tripSheetState.stopId = stopId;
+    tripSheetState.open = true;
+    if(!wasOpen) tripSheetState.lastFocus = document.activeElement;
+    el.tripSheet.hidden = false;
+    document.body.classList.add('trip-sheet-open');
+    el.tripSheetTitle.textContent = dep.live ? 'Live-Fahrtverlauf' : 'Fahrtverlauf';
+    el.tripSheetMeta.innerHTML = `<span class="line ${dep.mode} line-badge">${escapeHtml(dep.line)}</span> <b>nach ${escapeHtml(dep.dir)}</b>
+      <div>${escapeHtml(dep.operatorFull || dep.operatorDisplay || 'Firma unbekannt')}</div>`;
+    el.tripSheetBody.innerHTML = '<div class="trip-sheet-loading">Fahrtverlauf wird geladen …</div>';
+    if(!wasOpen && el.tripSheetClose) el.tripSheetClose.focus({preventScroll:true});
+
+    if(dep.live && dep.jid){
+      try{
+        const res = await hafasRequest('JourneyDetails', {jid: dep.jid, getPolyline: false});
+        if(token !== tripSheetState.token) return;
+        const trip = parseHafasJourney(res);
+        if(!trip.stops.length){
+          el.tripSheetBody.innerHTML = '<div class="trip-sheet-error">Für diese Fahrt wurden keine Haltestellen geliefert. Bitte später erneut versuchen.</div>';
+          return;
+        }
+        el.tripSheetTitle.textContent = 'Live-Fahrtverlauf';
+        renderTripStops(trip, stopId, token, dep);
+      }catch(err){
+        if(token !== tripSheetState.token) return;
+        el.tripSheetBody.innerHTML = `<div class="trip-sheet-error">Live-Fahrtverlauf gerade nicht verfügbar. (${escapeHtml(String(err && err.message || err))})</div>`;
+      }
+      return;
+    }
+
+    if(dep.tripId && gtfs){
+      renderGtfsTripSheet(dep, stopId, token);
+      return;
+    }
+
+    el.tripSheetBody.innerHTML = `<div class="trip-sheet-error">${dep.demo
+      ? 'Dies ist eine Demo-Abfahrt. Ein echter Fahrtverlauf ist dafür nicht verfügbar.'
+      : 'Für diese Abfahrt ist kein Fahrtverlauf verfügbar. Bitte Live-Daten aktivieren oder eine andere Abfahrt wählen.'}</div>`;
+  }
+
+  function closeTripSheet(){
+    if(!tripSheetState.open) return;
+    tripSheetState.token++;
+    tripSheetState.open = false;
+    if(el.tripSheet) el.tripSheet.hidden = true;
+    document.body.classList.remove('trip-sheet-open');
+    if(tripSheetState.lastFocus && tripSheetState.lastFocus.focus){
+      try{ tripSheetState.lastFocus.focus({preventScroll:true}); }catch(_){}
+    }
+    tripSheetState.lastFocus = null;
+  }
+
+  function tripShareUrl(stopId){
+    const url = new URL(window.location.href);
+    if(stopId) url.searchParams.set('stop', stopId);
+    else url.searchParams.delete('stop');
+    return url.toString();
+  }
+
+  async function shareTripSheet(){
+    const dep = tripSheetState.dep;
+    if(!dep) return;
+    const stopId = tripSheetState.stopId || currentStopId || '';
+    const boarding = stopId ? stopName(stopId) : '';
+    const bits = [
+      `Linie ${dep.line} nach ${dep.dir}`,
+      boarding ? `ab ${boarding}` : '',
+      dep.time ? `um ${dep.time}` : '',
+      dep.operatorFull || dep.operatorDisplay || ''
+    ].filter(Boolean);
+    const text = bits.join(' · ');
+    const url = tripShareUrl(stopId);
+    if(navigator.share){
+      try{ await navigator.share({title:`Fahrt ${dep.line}`, text, url}); return; }catch(_){}
+    }
+    try{
+      await navigator.clipboard.writeText(text + '\n' + url);
+      toast('Fahrt-Link kopiert');
+    }catch(_){
+      prompt('Fahrt-Link kopieren:', url);
+    }
+  }
+
+  function icsEscape(value){
+    return String(value == null ? '' : value)
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  function exportTripIcs(){
+    const dep = tripSheetState.dep;
+    if(!dep || !el.tripSheet) return;
+    const dayOffset = dep.tomorrow ? 1 : 0;
+    const date = luxDateKey(dayOffset);
+    const timeMatch = /^(\d{1,2}):(\d{2})/.exec(String(dep.time || ''));
+    const startH = timeMatch ? Math.min(23, +timeMatch[1]) : 0;
+    const startM = timeMatch ? Math.min(59, +timeMatch[2]) : 0;
+    const totalEnd = startH * 60 + startM + 60;
+    const endDayOffset = dayOffset + Math.floor(totalEnd / 1440);
+    const endDate = luxDateKey(endDayOffset);
+    const endH = Math.floor((totalEnd % 1440) / 60);
+    const endM = totalEnd % 60;
+    const stopId = tripSheetState.stopId || currentStopId || '';
+    const boarding = stopId ? stopName(stopId) : '';
+    const summary = `Linie ${dep.line} nach ${dep.dir}`;
+    const description = [
+      boarding ? `Ab ${boarding}` : '',
+      dep.operatorFull || dep.operatorDisplay || '',
+      dep.live ? 'Live-Daten (mobiliteit.lu/CFL)' : 'Fahrplandaten',
+      'Erstellt mit Bus Abfahrten Luxemburg'
+    ].filter(Boolean).join('\n');
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Bus Abfahrten Luxemburg//DE',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:luxbus-${Date.now()}@localhost`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${date}T${String(startH).padStart(2,'0')}${String(startM).padStart(2,'0')}00`,
+      `DTEND:${endDate}T${String(endH).padStart(2,'0')}${String(endM).padStart(2,'0')}00`,
+      `SUMMARY:${icsEscape(summary)}`,
+      `DESCRIPTION:${icsEscape(description)}`,
+      boarding ? `LOCATION:${icsEscape(boarding)}` : '',
+      `URL:${icsEscape(tripShareUrl(stopId))}`,
+      'BEGIN:VALARM',
+      'TRIGGER:-PT10M',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${icsEscape('Abfahrt ' + summary)}`,
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].filter(Boolean);
+    const blob = new Blob([lines.join('\r\n')], {type:'text/calendar;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `fahrt-${String(dep.line || 'bus').replace(/[^\w.-]+/g, '-')}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    toast('Kalender-Datei erstellt');
+  }
+
+  function refreshTripSheet(){
+    if(!tripSheetState.open || !tripSheetState.dep) return;
+    openTripDetail(tripSheetState.dep, tripSheetState.stopId);
+  }
+
+  if(el.tripSheetClose) el.tripSheetClose.addEventListener('click', closeTripSheet);
+  const tripCalendarBtn = document.getElementById('tripSheetCalendar');
+  if(tripCalendarBtn) tripCalendarBtn.addEventListener('click', exportTripIcs);
+  if(el.tripSheetRefresh) el.tripSheetRefresh.addEventListener('click', refreshTripSheet);
+  if(el.tripSheetShare) el.tripSheetShare.addEventListener('click', shareTripSheet);
+  if(el.tripSheet) el.tripSheet.addEventListener('click', (event)=>{
+    if(event.target.closest('[data-trip-close]')) closeTripSheet();
+  });
+  document.addEventListener('keydown', (event)=>{
+    if(event.key === 'Escape' && tripSheetState.open) closeTripSheet();
+  });
+
+  /* Tastaturkürzel */
+  document.addEventListener('keydown', (event)=>{
+    if(event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if(tripSheetState.open) return;
+    const target = event.target;
+    const tag = (target && target.tagName) || '';
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (target && target.isContentEditable)) return;
+    if(event.key === '/'){
+      event.preventDefault();
+      switchTab('search');
+      if(el.stopSearch){ el.stopSearch.focus(); el.stopSearch.select(); }
+      return;
+    }
+    if(event.key === '?'){
+      event.preventDefault();
+      toast('/ Suche · r Aktualisieren · t Dunkelmodus · Esc schließen');
+      return;
+    }
+    if(event.key === 'r' || event.key === 'R'){
+      if(!currentStopId) return;
+      event.preventDefault();
+      renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+      renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+      if(liveState.enabled) refreshLiveDepartures(currentStopId, currentStopName, true);
+      renderFavorites();
+      toast('Abfahrten aktualisiert');
+      return;
+    }
+    if(event.key === 't' || event.key === 'T'){
+      event.preventDefault();
+      themeBtn.click();
+    }
+  });
 
   /* ---------- Init ---------- */
   function openStopFromUrl(){
@@ -4308,6 +5448,7 @@
     }
   }
   openStopFromUrl();
+  renderRecentStops();
 
   loadGtfs().then(()=>{
     if(gtfsReady && el.sourceChip){
@@ -4389,6 +5530,43 @@
   btnInstallDismiss?.addEventListener('click', () => {
     if (installBanner) installBanner.classList.remove('show');
   });
+
+  /* Online-/Offline-Status */
+  const offlineBanner = document.getElementById('offlineBanner');
+  function updateOnlineState(){
+    if(offlineBanner) offlineBanner.hidden = navigator.onLine;
+  }
+  window.addEventListener('online', ()=>{
+    updateOnlineState();
+    toast('Wieder online');
+    if(currentStopId && liveState.enabled) refreshLiveDepartures(currentStopId, currentStopName, true);
+  });
+  window.addEventListener('offline', ()=>{
+    updateOnlineState();
+    toast('Offline – Fahrplandaten bleiben verfügbar');
+  });
+  updateOnlineState();
+
+  /* Service-Worker-Update-Hinweis */
+  const updateBanner = document.getElementById('updateBanner');
+  if('serviceWorker' in navigator && updateBanner){
+    const hadController = !!navigator.serviceWorker.controller;
+    const showUpdate = ()=>{
+      if(hadController) updateBanner.hidden = false;
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', showUpdate);
+    navigator.serviceWorker.ready.then(reg=>{
+      reg.addEventListener('updatefound', ()=>{
+        const worker = reg.installing;
+        if(!worker) return;
+        worker.addEventListener('statechange', ()=>{
+          if(worker.state === 'installed') showUpdate();
+        });
+      });
+    }).catch(()=>{});
+    document.getElementById('btnUpdateReload')?.addEventListener('click', ()=>window.location.reload());
+    document.getElementById('btnUpdateDismiss')?.addEventListener('click', ()=>{ updateBanner.hidden = true; });
+  }
 
   /* Nahegelegene Haltestellen (Geolocation) */
   const btnNearby = document.getElementById('btnNearby');
