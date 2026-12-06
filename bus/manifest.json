@@ -21,6 +21,26 @@
       "purpose": "any maskable"
     }
   ],
+  "shortcuts": [
+    {
+      "name": "Haltestelle suchen",
+      "short_name": "Suche",
+      "url": "./index.html?tab=search",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Route planen",
+      "short_name": "Route",
+      "url": "./index.html?tab=route",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Linien entdecken",
+      "short_name": "Linien",
+      "url": "./index.html?tab=lines",
+      "icons": [{ "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ],
   "categories": ["travel", "transportation"],
   "lang": "de",
   "dir": "ltr"

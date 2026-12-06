@@ -100,6 +100,27 @@
   .tab-panel.active{display:grid}
   @media(min-width:768px){.tab-panel.active{grid-template-columns:360px minmax(0,1fr)}}
   @media(min-width:1024px){.tab-panel.active{grid-template-columns:380px minmax(0,1fr)}}
+  .home-panel.active{grid-template-columns:minmax(0,1fr)}
+  @media(min-width:768px){.home-panel.active{grid-template-columns:minmax(0,1fr) 360px}}
+  @media(min-width:1024px){.home-panel.active{grid-template-columns:minmax(0,1fr) 380px}}
+  .commute-card{grid-column:1/-1;background:linear-gradient(135deg,#1e3a8a,#0369a1);color:#fff;border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px;cursor:pointer}
+  .commute-card[hidden]{display:none}
+  .commute-card:hover{filter:brightness(1.04)}
+  .commute-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .commute-kicker{font-size:0.68rem;text-transform:uppercase;letter-spacing:.7px;font-weight:800;opacity:.78}
+  .commute-title{font-size:1.15rem;font-weight:800;margin-top:3px;line-height:1.25}
+  .commute-actions{display:flex;gap:6px}
+  .commute-actions .ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+  .commute-actions .ghost:hover{background:rgba(255,255,255,.24)}
+  .commute-body{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+  .commute-next{font-size:1rem;font-weight:700;line-height:1.35}
+  .commute-next b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+  .commute-next small{font-weight:600;opacity:.82}
+  .commute-alerts{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:4px 10px;font-size:0.78rem;font-weight:700}
+  .commute-alerts.ok{background:rgba(22,163,74,.28);border-color:rgba(134,239,172,.6)}
+  .commute-alerts[hidden]{display:none}
+  .commute-open{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
+  .commute-open:hover{background:rgba(255,255,255,.28)}
 
   .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--transition)}
   .card:hover{box-shadow:var(--shadow)}
@@ -236,18 +257,26 @@
   .disruption-count{background:#f59e0b;color:#fff;font-size:0.72rem;font-weight:800;padding:1px 8px;border-radius:10px}
   .disruption-spacer{flex:1}
   .disruption-list{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .disruption-filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .disruption-filters[hidden]{display:none}
+  .disruption-filters input{flex:1 1 180px;min-width:0;padding:6px 9px;border:1px solid #fcd34d;border-radius:8px;background:#fff;color:#78350f;font:inherit;font-size:0.8rem}
+  .disruption-filters select{padding:6px 8px;border:1px solid #fcd34d;border-radius:8px;background:#fff;color:#78350f;font:inherit;font-size:0.8rem}
   .disruption-item{background:rgba(255,255,255,0.72);border:1px solid #fde68a;border-radius:8px;padding:7px 10px}
   .disruption-item summary{cursor:pointer;font-weight:700;color:#78350f;font-size:0.84rem;line-height:1.4;list-style:none}
   .disruption-item summary::-webkit-details-marker{display:none}
   .disruption-item summary::before{content:'▸ ';color:#b45309}
   .disruption-item[open] summary::before{content:'▾ '}
   .disruption-item .di-cat{display:inline-block;font-size:0.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;background:#fef3c7;color:#92400e;border-radius:6px;padding:1px 6px;margin-right:6px}
+  .disruption-item .di-cat.stoerung{background:#fee2e2;color:#991b1b}
+  .disruption-item .di-cat.ersatz{background:#ffedd5;color:#9a3412}
+  .disruption-item .di-cat.hinweis{background:#dbeafe;color:#1e40af}
   .disruption-item .di-text{margin-top:6px;font-size:0.8rem;color:#57534e;line-height:1.5;white-space:pre-line}
   .disruption-item .di-meta{margin-top:6px;font-size:0.74rem;font-weight:600;color:#92400e}
   .disruption-item .di-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}
   .disruption-item .di-links-label{font-size:0.7rem;font-weight:700;color:#92400e;margin-right:1px}
   .disruption-item .di-chip{font:inherit;font-size:0.7rem;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid #fcd34d;background:#fff;color:#78350f;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .disruption-item .di-chip:hover{border-color:#d97706;background:#fffbeb}
+  .disruption-item .di-chip-more{font-size:0.7rem;font-weight:700;color:#a16207;padding:2px 4px}
   .disruption-source{margin-top:8px;font-size:0.68rem;color:#a16207;line-height:1.4}
   .rc-live{font-size:0.72rem;font-weight:800;padding:2px 8px;border-radius:10px;background:#fee2e2;color:#b91c1c;white-space:nowrap;width:max-content}
   .rc-live.ok{background:#dcfce7;color:#166534}
@@ -288,8 +317,10 @@
   .fav-name{font-weight:700;font-size:0.95rem;color:var(--text);line-height:1.3}
   .fav-remove{background:#fee2e2;color:#991b1b;border:none;border-radius:8px;padding:6px;font-size:0.8rem;cursor:pointer}
   .fav-remove:hover{background:#fecaca}
-  .fav-alert{background:#fffbeb;color:#92400e;border:1px solid #fcd34d;border-radius:8px;padding:4px 7px;font-size:0.76rem;font-weight:800;cursor:pointer;line-height:1.2;white-space:nowrap}
+  .fav-alert{background:#fffbeb;color:#92400e;border:1px solid #fcd34d;border-radius:8px;padding:4px 7px;font-size:0.76rem;font-weight:800;cursor:pointer;line-height:1.2;white-space:nowrap;flex:0 0 auto}
   .fav-alert:hover{background:#fef3c7;border-color:#f59e0b}
+  .fav-alert.severe{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+  .fav-alert.severe:hover{background:#fee2e2;border-color:#ef4444}
   .fav-next{margin-top:4px;padding-top:10px;border-top:1px solid #f1f5f9}
   .fav-dep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:0.85rem}
   .fav-line{font-weight:800;padding:3px 9px;border-radius:6px;color:#fff;min-width:24px;text-align:center;font-size:0.8rem}
@@ -317,6 +348,9 @@
   .route-summary span{font-weight:500;color:var(--muted)}
   .route-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .route-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+  .route-sort-wrap{display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:600;color:var(--muted)}
+  .route-sort-wrap[hidden]{display:none}
+  .route-sort-wrap select{padding:5px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font:inherit;font-size:0.78rem}
   .route-choice{
     position:relative;text-align:left;display:flex;flex-direction:column;gap:6px;padding:12px 14px;
     background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);
@@ -442,6 +476,7 @@
   .offline-banner{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:150;background:#7c2d12;color:#fff;padding:8px 16px;border-radius:10px;font-size:0.85rem;font-weight:600;box-shadow:var(--shadow);max-width:calc(100vw - 24px);text-align:center}
   .offline-banner[hidden]{display:none}
   #btnHomeFav.active{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+  .dep-head-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
   .update-banner{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:150;background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;font-size:0.88rem;max-width:calc(100vw - 24px)}
   .update-banner[hidden]{display:none}
 
@@ -472,6 +507,8 @@
   .dep-clickable:focus-visible{outline:3px solid var(--lux-blue);outline-offset:2px}
   .dep-disruption{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font:inherit;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid #fcd34d;background:#fffbeb;color:#92400e;cursor:pointer;max-width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dep-disruption:hover{background:#fef3c7;border-color:#f59e0b}
+  .dep-disruption.severe{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
+  .dep-disruption.severe:hover{background:#fee2e2;border-color:#ef4444}
   .dep-line-link{display:inline-flex;align-items:center;gap:4px;margin-top:6px;margin-right:6px;font:inherit;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);cursor:pointer}
   .dep-line-link:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
   .recent-stops{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
@@ -518,6 +555,14 @@
   .trip-sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
   .disruption-none{padding:9px 11px;border:1px dashed #fcd34d;border-radius:8px;background:rgba(255,255,255,.55);color:#78350f;font-size:0.82rem;line-height:1.45}
   .disruption-none button{margin-left:6px}
+  .disruption-group{display:flex;align-items:center;gap:8px;margin:8px 0 1px;padding:2px 2px;font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#92400e}
+  .disruption-group:first-child{margin-top:2px}
+  .disruption-group .dg-count{background:#fef3c7;border:1px solid #fcd34d;border-radius:999px;padding:0 7px;font-size:0.66rem;color:#92400e;letter-spacing:0}
+  .disruption-group .dg-label{white-space:nowrap}
+  .disruption-group .dg-line{flex:1;height:1px;background:rgba(146,64,14,.18)}
+  [data-theme="dark"] .disruption-group,[data-theme="dark"] .disruption-group .dg-count{color:#fcd34d}
+  [data-theme="dark"] .disruption-group .dg-count{background:rgba(252,211,77,.14);border-color:rgba(252,211,77,.4)}
+  [data-theme="dark"] .disruption-group .dg-line{background:rgba(252,211,77,.2)}
   @media(min-width:641px){
     .trip-sheet{align-items:center;padding:24px}
     .trip-sheet-panel{border-radius:18px;max-height:82vh}
@@ -566,9 +611,6 @@
 
   <div id="toast"></div>
 
-  <section class="intro">
-    <p><b>Haltestelle suchen</b> · <b>Favoriten speichern</b> · <b>Linien &amp; Unternehmen erkunden</b> · <b>Haltestellen auf der Karte finden</b> · <b>nächste Abfahrten sehen</b></p></section>
-
   <div id="disruptionBanner" class="disruption-banner" hidden>
     <div class="disruption-head">
       <strong>🚨 Aktuelle Hinweise &amp; Störungen</strong>
@@ -578,8 +620,17 @@
       <button type="button" id="btnDisruptionRefresh" class="ghost small" title="Hinweise aktualisieren">🔄</button>
       <button type="button" id="btnDisruptionClose" class="ghost small" title="Für diese Sitzung ausblenden">✕</button>
     </div>
+    <div id="disruptionFilters" class="disruption-filters" hidden>
+      <input type="search" id="disruptionSearch" placeholder="Filtern: Linie, Ort oder Stichwort …" aria-label="Hinweise filtern">
+      <select id="disruptionCat" aria-label="Kategorie filtern">
+        <option value="all">Alle Kategorien</option>
+        <option value="störung">Störungen</option>
+        <option value="ersatzverkehr">Ersatzverkehr</option>
+        <option value="hinweis">Hinweise</option>
+      </select>
+    </div>
     <ul id="disruptionList" class="disruption-list"></ul>
-    <div class="disruption-source">Live-Hinweise von mobiliteit.lu/CFL (HAFAS) · inoffizielle API · automatisch nach heute aktiven Störungen und Ersatzverkehr gefiltert. Standardmäßig werden nur Hinweise zu deiner Haltestelle, Linie oder Verbindung angezeigt.</div>
+    <div class="disruption-source">Live-Hinweise von mobiliteit.lu/CFL (HAFAS) · inoffizielle API · zeigt heute aktive Betriebs-, Bau- und Ersatzverkehrsmeldungen. Standardmäßig werden nur Hinweise zu deiner Haltestelle, Linie oder Verbindung angezeigt.</div>
   </div>
 
   <div class="tabs">
@@ -593,11 +644,55 @@
 
   <div class="grid">
     <!-- STARTSEITE -->
-    <section id="tab-home" class="tab-panel active">
-      <aside class="card">
+    <section id="tab-home" class="tab-panel active home-panel">
+      <section class="commute-card" id="commuteCard" hidden>
+        <div class="commute-top">
+          <div class="commute-heading">
+            <div class="commute-kicker">📌 Meine Pendelstrecke</div>
+            <div class="commute-title" id="commuteTitle">—</div>
+          </div>
+          <div class="commute-actions">
+            <button type="button" id="btnCommuteEdit" class="ghost small" title="Pendelstrecke auf die aktuelle Haltestelle und den Linienfilter setzen">ändern</button>
+            <button type="button" id="btnCommuteClear" class="ghost small" title="Pendelstrecke entfernen" aria-label="Pendelstrecke entfernen">✕</button>
+          </div>
+        </div>
+        <div class="commute-body">
+          <div class="commute-next" id="commuteNext">Keine Abfahrt gefunden</div>
+          <div class="commute-alerts" id="commuteAlerts" hidden></div>
+          <button type="button" id="btnCommuteOpen" class="ghost small commute-open">Abfahrten öffnen ›</button>
+        </div>
+      </section>
+
+      <section class="card home-departures">
+        <div class="card-header"><h2 id="homeDepTitle">Nächste Abfahrten</h2>
+          <div class="dep-head-actions">
+            <button type="button" id="btnHomeCommute" class="ghost small" title="Aktuelle Haltestelle als Pendelstrecke speichern" aria-label="Als Pendelstrecke speichern" hidden>📌 Pendel</button>
+            <button type="button" id="btnHomeMap" class="ghost small" title="Haltestelle auf der Karte zeigen" aria-label="Haltestelle auf der Karte zeigen" hidden>🗺️</button>
+            <button type="button" id="btnHomeFav" class="ghost small" title="Haltestelle zu Favoriten hinzufügen" hidden>☆ Favorit</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field" style="margin-top:8px;margin-bottom:8px">
+            <label>Linien filtern</label>
+            <input type="text" id="homeDepFilter" placeholder="z. B. 4, CFL, Tram …">
+          </div>
+          <label class="route-check"><input type="checkbox" id="homeLiveOnly" class="live-only-check"><span>🔴 Nur Live-Abfahrten anzeigen</span></label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
+            <button type="button" class="ghost small" id="btnHomeLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
+          </div>
+          <div id="homeLiveStatus" class="tiny-note muted" style="display:none;margin-bottom:10px"></div>
+          <div id="homeDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
+          <div id="homeDepEmpty" class="empty">Wähle eine Haltestelle aus den Favoriten oder suche eine Haltestelle.</div>
+          <ul id="homeDepartures" class="departures" style="display:none"></ul>
+          <div id="homeDepError" class="error" style="display:none;margin-top:10px"></div>
+          <div id="homeDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
+        </div>
+      </section>
+
+      <aside class="card home-side">
         <div class="card-header"><h2>⭐ Deine Favoriten</h2></div>
         <div class="card-body">
-          <p class="muted" style="margin:0 0 12px 0">Hier erscheinen deine gespeicherten Haltestellen mit der nächsten Abfahrt.</p>
+          <p class="muted" style="margin:0 0 12px 0">Gespeicherte Haltestellen mit der nächsten Abfahrt.</p>
           <div id="favGrid" class="fav-grid">
             <div class="fav-empty" id="favEmpty">
               <b>Noch keine Favoriten</b><br>
@@ -611,28 +706,26 @@
             </div>
             <div id="recentStops" class="recent-chips"></div>
           </div>
-          <button type="button" id="btnAddFavSearch" class="secondary full" style="margin-top:12px">+ Haltestelle zu Favoriten hinzufügen</button>
+          <div id="nearbyStopsWrap" class="recent-stops" hidden>
+            <div class="recent-stops-head">
+              <span>📍 Haltestellen in deiner Nähe</span>
+              <button type="button" id="btnNearbyRefresh" class="ghost small" title="Standort erneut ermitteln">neu</button>
+            </div>
+            <div id="nearbyStops" class="recent-chips"></div>
+          </div>
+          <div id="favLineWrap" class="recent-stops" hidden>
+            <div class="recent-stops-head">
+              <span>⭐ Lieblingslinien</span>
+              <button type="button" id="btnFavLinesAll" class="ghost small" title="Alle Lieblingslinien anzeigen">alle</button>
+            </div>
+            <div id="favLineChips" class="recent-chips"></div>
+          </div>
+          <div class="route-actions" style="margin-top:12px">
+            <button type="button" id="btnNearbyStops" class="ghost small">📍 In der Nähe</button>
+            <button type="button" id="btnAddFavSearch" class="secondary small">+ Haltestelle zu Favoriten hinzufügen</button>
+          </div>
         </div>
       </aside>
-
-      <section class="card">
-        <div class="card-header"><h2 id="homeDepTitle">Nächste Abfahrten</h2><button type="button" id="btnHomeFav" class="ghost small" title="Haltestelle zu Favoriten hinzufügen" hidden>☆ Favorit</button></div>
-        <div class="card-body">
-          <div class="field" style="margin-top:8px;margin-bottom:8px">
-            <label>Linien filtern</label>
-            <input type="text" id="homeDepFilter" placeholder="z. B. 4, CFL, Tram …">
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
-            <button type="button" class="ghost small" id="btnHomeLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
-          </div>
-          <div id="homeLiveStatus" class="tiny-note muted" style="display:none;margin-bottom:10px"></div>
-          <div id="homeDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
-          <div id="homeDepEmpty" class="empty">Wähle eine Haltestelle aus den Favoriten oder suche eine Haltestelle.</div>
-          <ul id="homeDepartures" class="departures" style="display:none"></ul>
-          <div id="homeDepError" class="error" style="display:none;margin-top:10px"></div>
-          <div id="homeDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
-        </div>
-      </section>
     </section>
 
     <!-- SUCHE -->
@@ -679,6 +772,7 @@
             <label>Linien filtern</label>
             <input type="text" id="searchDepFilter" placeholder="z. B. 4, CFL, Tram …">
           </div>
+          <label class="route-check"><input type="checkbox" id="searchLiveOnly" class="live-only-check"><span>🔴 Nur Live-Abfahrten anzeigen</span></label>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
             <button type="button" class="ghost small" id="btnSearchLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
           </div>
@@ -752,7 +846,16 @@
       </aside>
 
       <section class="card">
-        <div class="card-header"><h2 id="routeResultTitle">Verbindungen</h2></div>
+        <div class="card-header"><h2 id="routeResultTitle">Verbindungen</h2>
+          <label id="routeSortWrap" class="route-sort-wrap" hidden>Sortierung
+            <select id="routeSort" aria-label="Verbindungen sortieren">
+              <option value="depart">Abfahrt</option>
+              <option value="arrive">Ankunft</option>
+              <option value="duration">Dauer</option>
+              <option value="transfers">Umstiege</option>
+            </select>
+          </label>
+        </div>
         <div class="card-body">
           <div id="routeEmpty" class="empty">Noch keine Route berechnet.</div>
           <div id="routeResult" style="display:none"></div>
@@ -1066,9 +1169,13 @@
     loadedAt: 0,
     loading: false,
     error: null,
-    scope: 'auto'
+    scope: 'auto',
+    filterQ: '',
+    filterCat: 'all',
+    expanded: false,
+    groupExpanded: {akut: false, dauer: false, hinweis: false}
   };
-  const HIM_CACHE_KEY = 'luxbus_him_cache_v3';
+  const HIM_CACHE_KEY = 'luxbus_him_cache_v4';
   const RECENT_STOPS_KEY = 'luxbus_recent_stops';
   const FAV_LINES_KEY = 'luxbus_fav_lines';
   const HIM_CACHE_MS = 10 * 60 * 1000;
@@ -2016,10 +2123,44 @@
   function himHumanDate(date, time){
     if(!/^\d{8}$/.test(String(date || ''))) return '';
     const d = `${date.slice(6,8)}.${date.slice(4,6)}.${date.slice(0,4)}`;
-    const t = /^\d{4}$/.test(String(time || ''))
-      ? `${time.slice(0,2)}:${time.slice(2,4)}`
-      : '';
+    const raw = String(time || '').replace(/\D/g, '');
+    let t = '';
+    if(raw.length === 6){
+      const hh = raw.slice(0,2), mm = raw.slice(2,4);
+      if(raw !== '235900' && !(hh === '00' && mm === '00')) t = `${hh}:${mm}`;
+    }else if(raw.length === 4){
+      t = `${raw.slice(0,2)}:${raw.slice(2,4)}`;
+    }
     return t ? `${d}, ${t} Uhr` : d;
+  }
+
+  function himSeverityRank(head, text){
+    const c = (String(head || '') + ' ' + String(text || '')).toLowerCase();
+    if(/nicht bedient|ausfall|entfall|entfäll|unterbrochen|sperrung|umleitung|ersatz|störung|verspätung|zugteilung|schienenersatz/.test(c)) return 0;
+    if(/bauarbeiten|verlegt|fahrplan|abfahrtsverleg|anbindung|halt auf anfrage/.test(c)) return 1;
+    return 2;
+  }
+
+  function himCategoryLabel(head, text, catNames){
+    const c = (String(head || '') + ' ' + String(text || '') + ' ' + (catNames || []).join(' ')).toLowerCase();
+    if(/ersatz/.test(c)) return 'Ersatzverkehr';
+    if(/störung|nicht bedient|ausfall|entfall|entfäll|unterbrochen|sperrung|umleitung|verspätung|zugteilung|bauarbeiten/.test(c)) return 'Störung';
+    if((catNames || []).some(n=>/störung/i.test(n))) return 'Störung';
+    if((catNames || []).some(n=>/ersatzverkehr/i.test(n))) return 'Ersatzverkehr';
+    return 'Hinweis';
+  }
+
+  function himProdLine(prod){
+    if(!prod) return '';
+    let line = '';
+    if(prod.prodCtx) line = prod.prodCtx.line || prod.prodCtx.name || '';
+    if(!line) line = prod.nameS || '';
+    if(!line && prod.pid){
+      const part = String(prod.pid).split('::').find(p=>p.includes('--_'));
+      if(part) line = part.split('--_')[1] || '';
+    }
+    if(!line) line = prod.name || '';
+    return String(line).replace(/^(Bus|Tram|Zug|Train)\s+/i, '').trim();
   }
 
   function parseHimMessages(res){
@@ -2028,19 +2169,23 @@
     const locs = common.locL || [];
     const prods = common.prodL || [];
     const edges = common.himMsgEdgeL || [];
-    const today = luxDateKey(0);
-    const out = [];
-    const seen = new Set();
+    const p = luxParts();
+    const nowKey = luxDateKey(0)
+      + String(p.h).padStart(2,'0') + String(p.m).padStart(2,'0') + String(p.s).padStart(2,'0');
+    const merged = new Map();
+
     for(const m of (res.msgL || [])){
       if(!m || !m.act) continue;
-      if(m.sDate && m.sDate > today) continue;
-      if(m.eDate && m.eDate < today) continue;
-      const catNames = (m.catRefL || []).map(i=>cats[i] && cats[i].name).filter(Boolean);
-      const relevant = catNames.filter(n=>/Störung/i.test(n) || /Ersatzverkehr/i.test(n));
-      if(!relevant.length) continue;
+      const startKey = (m.sDate || '00000000') + (m.sTime || '000000');
+      const endKey = (m.eDate || '99991231') + (m.eTime || '235900');
+      if(startKey > nowKey) continue;
+      if(endKey < nowKey) continue;
+
       const head = htmlToText(m.head);
       if(!head) continue;
       const text = htmlToText(m.text);
+
+      const catNames = (m.catRefL || []).map(i=>cats[i] && cats[i].name).filter(Boolean);
 
       const stopNames = new Set();
       const addLoc = idx=>{
@@ -2060,32 +2205,65 @@
       const lineNames = new Set();
       const addLine = idx=>{
         if(idx === null || idx === undefined) return;
-        const prod = prods[idx];
-        if(!prod) return;
-        const line = (prod.prodCtx && (prod.prodCtx.line || prod.prodCtx.name)) || prod.nameS || prod.name;
-        if(line) lineNames.add(String(line).trim());
+        const line = himProdLine(prods[idx]);
+        if(line) lineNames.add(line);
       };
       for(const prodIdx of (m.affProdRefL || [])) addLine(prodIdx);
+      /* Nur konkrete Linien aus dem Hauptprodukt übernehmen (nicht generische pid-Platzhalter). */
+      if(!(m.affProdRefL || []).length && m.prod != null && m.prod !== 65535){
+        const prod = prods[m.prod];
+        if(prod && (prod.prodCtx || prod.nameS)) addLine(m.prod);
+      }
 
-      const item = {
+      const label = himCategoryLabel(head, text, catNames);
+      const severity = himSeverityRank(head, text);
+      const at = (m.lModDate || m.sDate || '') + (m.lModTime || m.sTime || '');
+      const baseKey = hafasNorm(head) + '|' + hafasNorm(text);
+      const existing = merged.get(baseKey);
+      if(existing){
+        for(const s of stopNames) if(!existing.stopNames.includes(s)) existing.stopNames.push(s);
+        for(const l of lineNames) if(!existing.lines.includes(l)) existing.lines.push(l);
+        if(startKey < existing.startKey){
+          existing.startKey = startKey;
+          existing.fromDate = m.sDate || '';
+          existing.fromTime = m.sTime || '';
+        }
+        if(endKey > existing.endKey){
+          existing.endKey = endKey;
+          existing.toDate = m.eDate || '';
+          existing.toTime = m.eTime || '';
+        }
+        if(severity < existing.severity){ existing.severity = severity; existing.urgent = severity; existing.cat = label; }
+        if(at > existing.at) existing.at = at;
+        continue;
+      }
+
+      merged.set(baseKey, {
         head,
         text,
-        cat: relevant.join(' · '),
-        urgent: relevant.some(n=>/Störung/i.test(n)) ? 0 : 1,
+        cat: label,
+        severity,
+        urgent: severity,
         prio: Number(m.prio) || 100,
-        at: (m.lModDate || m.sDate || '') + (m.lModTime || m.sTime || ''),
-        validFrom: himHumanDate(m.sDate, m.sTime),
-        validTo: himHumanDate(m.eDate, m.eTime),
+        at,
+        startKey,
+        endKey,
+        fromDate: m.sDate || '',
+        fromTime: m.sTime || '',
+        toDate: m.eDate || '',
+        toTime: m.eTime || '',
         stopNames: [...stopNames],
         lines: [...lineNames]
-      };
-      const key = head + '|' + text + '|' + item.stopNames.join(',') + '|' + item.lines.join(',');
-      if(seen.has(key)) continue;
-      seen.add(key);
-      item.key = key;
-      out.push(item);
+      });
     }
-    out.sort((a,b)=>a.urgent-b.urgent || a.prio-b.prio || String(b.at).localeCompare(String(a.at)));
+
+    const out = [...merged.values()];
+    for(const item of out){
+      item.validFrom = himHumanDate(item.fromDate, item.fromTime);
+      item.validTo = himHumanDate(item.toDate, item.toTime);
+      item.key = item.head + '|' + item.text + '|' + item.stopNames.join(',') + '|' + item.lines.join(',');
+    }
+    out.sort((a,b)=>a.severity-b.severity || a.prio-b.prio || String(b.at).localeCompare(String(a.at)));
     return out;
   }
 
@@ -2118,20 +2296,49 @@
     ].join('|');
   }
 
+  function himItemTextNorm(item){
+    if(!item) return '';
+    if(item._textNorm == null) item._textNorm = hafasNorm((item.head || '') + ' ' + (item.text || ''));
+    return item._textNorm;
+  }
+
   function disruptionsForDeparture(dep, stopNameValue){
     const items = himState.items || [];
     if(!items.length || !dep) return [];
-    return items.filter(item=>{
+    const strong = [];
+    const weak = [];
+    const stopNorm = stopNameValue ? hafasNorm(stopNameValue) : '';
+    for(const item of items){
       const lines = item.lines || [];
-      if(lines.length) return lines.some(line=>himLineMatch(line, dep.line));
-      return !!stopNameValue && (item.stopNames || []).some(stop=>himNamesMatch(stop, stopNameValue));
-    });
+      const stops = item.stopNames || [];
+      const stopHit = !!stopNameValue && stops.some(stop=>himNamesMatch(stop, stopNameValue));
+      const dirHit = !!dep.dir && stops.some(stop=>himNamesMatch(stop, dep.dir));
+      const lineHit = lines.some(line=>himLineMatch(line, dep.line));
+      let score = lineHit ? 1 : 0;
+      if(stopHit) score += 5;
+      if(dirHit) score += 1;
+      if(stopNorm.length >= 4 && himItemTextNorm(item).includes(stopNorm)) score += 3;
+      /* Linienmeldung ohne Haltestellenbezug gilt für die ganze Linie. */
+      if(lineHit && (!stops.length || stopHit)) strong.push({item, score});
+      /* Haltestellen-/Richtungsmeldung ohne exakten Haltestellentreffer ist schwächer. */
+      else if(lineHit && dirHit) weak.push({item, score});
+      else if(!lines.length && (stopHit || dirHit)) weak.push({item, score});
+    }
+    const pool = strong.length ? strong : weak;
+    pool.sort((a,b)=> b.score - a.score
+      || (a.item.severity ?? 1) - (b.item.severity ?? 1)
+      || (a.item.prio ?? 100) - (b.item.prio ?? 100));
+    return pool.map(entry=>entry.item);
   }
 
   function openDisruptionInBanner(item){
     if(!item || !el.disruptionBanner) return;
     try{ sessionStorage.removeItem('luxbus_him_hidden'); }catch(_){}
     himState.scope = 'all';
+    himState.filterQ = '';
+    himState.filterCat = 'all';
+    himState.expanded = false;
+    himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
     try{ sessionStorage.setItem(HIM_SCOPE_KEY, 'all'); }catch(_){}
     const key = himItemKey(item);
     renderDisruptionBanner(himState.items, key);
@@ -2174,6 +2381,13 @@
       if(ctx.stops.length){
         ctx.kind = 'stop';
         ctx.label = currentStopName;
+        /* Linien der nächsten Abfahrten einbeziehen, damit linienweite Meldungen
+           (z. B. „Fahrt fährt früher“) nicht nur am Abfahrts-Badge erscheinen. */
+        try{
+          for(const d of getDeparturesForStop(currentStopId).slice(0, 12)){
+            if(d && d.line && !d.demo) addLine(d.line);
+          }
+        }catch(_){}
       }
     }
     return ctx;
@@ -2188,7 +2402,7 @@
       for(const ctxStop of ctx.stops) if(himNamesMatch(stop, ctxStop)) return true;
     }
     if(ctx.stops.length){
-      const text = hafasNorm((item.head || '') + ' ' + (item.text || ''));
+      const text = himItemTextNorm(item);
       for(const ctxStop of ctx.stops){
         const norm = hafasNorm(ctxStop);
         if(norm.length >= 5 && text.includes(norm)) return true;
@@ -2256,6 +2470,54 @@
     return (byOp || matches[0]).key;
   }
 
+  const HIM_GROUP_META = {
+    akut: {label:'🔴 Aktuell & wichtig'},
+    dauer: {label:'🚧 Bauarbeiten & längerfristig'},
+    hinweis: {label:'ℹ️ Hinweise'}
+  };
+  function himDurationDays(item){
+    const s = String((item && item.startKey) || '');
+    const e = String((item && item.endKey) || '');
+    if(s.length < 8 || e.length < 8) return 0;
+    const a = Date.UTC(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8));
+    const b = Date.UTC(+e.slice(0,4), +e.slice(4,6)-1, +e.slice(6,8));
+    return Math.max(0, Math.round((b-a)/86400000));
+  }
+  function himGroupKey(item){
+    const cat = hafasNorm((item && item.cat) || '');
+    if(cat.includes('ersatz')) return 'akut';
+    if(cat.includes('hinweis')) return 'hinweis';
+    if(himDurationDays(item) > 7) return 'dauer';
+    return 'akut';
+  }
+  function disruptionItemHtml(item){
+    const valid = item.validFrom || item.validTo
+      ? `<div class="di-meta">🗓️ ${item.validFrom ? `ab ${escapeHtml(item.validFrom)}` : ''}${item.validFrom && item.validTo ? ' · ' : ''}${item.validTo ? `bis ${escapeHtml(item.validTo)}` : ''}</div>`
+      : '';
+    const chips = [];
+    for(const line of (item.lines || [])){
+      chips.push(`<button type="button" class="di-chip" data-him-line="${escapeHtml(line)}" title="Linie ${escapeHtml(line)} ansehen">🚌 ${escapeHtml(line)}</button>`);
+    }
+    for(const stop of (item.stopNames || [])){
+      chips.push(`<button type="button" class="di-chip" data-him-stop="${escapeHtml(stop)}" title="Abfahrten an ${escapeHtml(stop)} anzeigen">📍 ${escapeHtml(stop)}</button>`);
+    }
+    const MAX_CHIPS = 12;
+    const chipHtml = chips.slice(0, MAX_CHIPS).join('')
+      + (chips.length > MAX_CHIPS ? `<span class="di-chip-more">+${chips.length - MAX_CHIPS} weitere</span>` : '');
+    const links = chips.length
+      ? `<div class="di-links"><span class="di-links-label">Betroffen:</span>${chipHtml}</div>`
+      : '';
+    const catCls = /ersatz/i.test(item.cat || '') ? 'ersatz' : /störung/i.test(item.cat || '') ? 'stoerung' : 'hinweis';
+    return `<li>
+      <details class="disruption-item" data-him-key="${escapeHtml(himItemKey(item))}">
+        <summary><span class="di-cat ${catCls}">${escapeHtml(item.cat)}</span>${escapeHtml(item.head)}</summary>
+        ${item.text && item.text !== item.head ? `<div class="di-text">${escapeHtml(item.text)}</div>` : ''}
+        ${valid}
+        ${links}
+      </details>
+    </li>`;
+  }
+
   function renderDisruptionBanner(items, focusKey){
     if(!el.disruptionBanner) return;
     const all = Array.isArray(items) ? items : (himState.items || []);
@@ -2267,13 +2529,46 @@
     const hasContext = !!(ctx.stops.length || ctx.lines.length);
     const matching = hasContext ? all.filter(item=>himItemMatchesContext(item, ctx)) : [];
     const showAll = himState.scope === 'all' || !hasContext;
-    const shownItems = (showAll ? all : matching).slice();
+    const scopeItems = (showAll ? all : matching).slice();
+    const filterQ = hafasNorm(himState.filterQ || '');
+    const filterCat = himState.filterCat || 'all';
+    const filterCatNorm = filterCat === 'all' ? 'all' : hafasNorm(filterCat);
+    let shownItems = scopeItems.slice();
     if(focusKey){
       const focusIndex = shownItems.findIndex(item=>himItemKey(item) === focusKey);
       if(focusIndex > 0){
         const focused = shownItems.splice(focusIndex, 1)[0];
         shownItems.unshift(focused);
       }
+    }else{
+      if(filterQ){
+        const tokens = filterQ.split(/\s+/).filter(Boolean);
+        shownItems = shownItems.filter(item=>{
+          const hay = hafasNorm([
+            item.head || '',
+            item.text || '',
+            item.cat || '',
+            (item.lines || []).join(' '),
+            (item.stopNames || []).join(' ')
+          ].join(' '));
+          return tokens.every(tok=>hay.includes(tok));
+        });
+      }
+      if(filterCat !== 'all'){
+        shownItems = shownItems.filter(item=>hafasNorm(item.cat || '') === filterCatNorm);
+      }
+    }
+    if(!focusKey){
+      shownItems.sort((a,b)=> (a.severity ?? 1) - (b.severity ?? 1) || (a.prio ?? 100) - (b.prio ?? 100));
+    }
+    const filterActive = !focusKey && !!(filterQ || filterCat !== 'all');
+
+    if(el.disruptionFilters){
+      el.disruptionFilters.hidden = all.length <= 5;
+      if(el.disruptionSearch && document.activeElement !== el.disruptionSearch){
+        el.disruptionSearch.value = himState.filterQ || '';
+      }
+      if(el.disruptionCat) el.disruptionCat.value = filterCat;
     }
 
     if(hasContext){
@@ -2286,49 +2581,54 @@
           ? `Nur Hinweise zu ${ctx.label} anzeigen`
           : 'Alle aktuellen Hinweise anzeigen';
       }
-      el.disruptionCount.textContent = showAll
-        ? `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`
-        : `${matching.length} zu ${ctx.label}`;
+      el.disruptionCount.textContent = filterActive
+        ? `${shownItems.length} von ${scopeItems.length}`
+        : (showAll
+          ? `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`
+          : `${matching.length} zu ${ctx.label}`);
       el.disruptionCount.title = showAll
         ? 'Alle aktuellen Hinweise'
         : `Gefiltert auf ${ctx.label} · insgesamt ${all.length} Hinweise`;
     }else{
       if(el.btnDisruptionScope) el.btnDisruptionScope.hidden = true;
-      el.disruptionCount.textContent = `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`;
+      el.disruptionCount.textContent = filterActive
+        ? `${shownItems.length} von ${scopeItems.length}`
+        : `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`;
       el.disruptionCount.title = 'Alle aktuellen Hinweise';
     }
 
     if(!shownItems.length){
-      el.disruptionList.innerHTML = `<li class="disruption-none">
-        Keine aktuellen Störungen zu <b>${escapeHtml(ctx.label)}</b>.
-        ${all.length ? `<button type="button" class="ghost small" data-him-show-all="1">Alle ${all.length} Hinweise</button>` : ''}
-      </li>`;
+      el.disruptionList.innerHTML = filterActive
+        ? `<li class="disruption-none">Keine Treffer für diesen Filter. <button type="button" class="ghost small" data-him-clear-filter="1">Filter löschen</button></li>`
+        : `<li class="disruption-none">
+            Keine aktuellen Störungen zu <b>${escapeHtml(ctx.label)}</b>.
+            ${all.length ? `<button type="button" class="ghost small" data-him-show-all="1">Alle ${all.length} Hinweise</button>` : ''}
+          </li>`;
+    }else if(focusKey){
+      const maxItems = himState.expanded ? shownItems.length : 8;
+      el.disruptionList.innerHTML = shownItems.slice(0, maxItems).map(disruptionItemHtml).join('') + (shownItems.length > maxItems
+        ? `<li class="disruption-none">… und ${shownItems.length - maxItems} weitere Hinweise. <button type="button" class="ghost small" data-him-expand="1">Alle anzeigen</button></li>`
+        : (himState.expanded && shownItems.length > 8
+          ? `<li class="disruption-none"><button type="button" class="ghost small" data-him-collapse="1">Weniger anzeigen</button></li>`
+          : ''));
     }else{
-      el.disruptionList.innerHTML = shownItems.slice(0, 8).map(item=>{
-        const valid = item.validFrom || item.validTo
-          ? `<div class="di-meta">🗓️ ${item.validFrom ? `ab ${escapeHtml(item.validFrom)}` : ''}${item.validFrom && item.validTo ? ' · ' : ''}${item.validTo ? `bis ${escapeHtml(item.validTo)}` : ''}</div>`
-          : '';
-        const chips = [];
-        for(const line of (item.lines || [])){
-          chips.push(`<button type="button" class="di-chip" data-him-line="${escapeHtml(line)}" title="Linie ${escapeHtml(line)} ansehen">🚌 ${escapeHtml(line)}</button>`);
+      const groups = {akut: [], dauer: [], hinweis: []};
+      for(const item of shownItems) groups[himGroupKey(item)].push(item);
+      let html = '';
+      for(const key of ['akut', 'dauer', 'hinweis']){
+        const list = groups[key];
+        if(!list.length) continue;
+        const expanded = !!himState.groupExpanded[key];
+        const visible = expanded ? list : list.slice(0, 4);
+        html += `<li class="disruption-group"><span class="dg-label">${HIM_GROUP_META[key].label}</span><span class="dg-count">${list.length}</span><span class="dg-line"></span></li>`;
+        html += visible.map(disruptionItemHtml).join('');
+        if(list.length > visible.length){
+          html += `<li class="disruption-none"><button type="button" class="ghost small" data-him-group-expand="${key}">${list.length - visible.length} weitere anzeigen</button></li>`;
+        }else if(expanded && list.length > 4){
+          html += `<li class="disruption-none"><button type="button" class="ghost small" data-him-group-collapse="${key}">Weniger anzeigen</button></li>`;
         }
-        for(const stop of (item.stopNames || [])){
-          chips.push(`<button type="button" class="di-chip" data-him-stop="${escapeHtml(stop)}" title="Abfahrten an ${escapeHtml(stop)} anzeigen">📍 ${escapeHtml(stop)}</button>`);
-        }
-        const links = chips.length
-          ? `<div class="di-links"><span class="di-links-label">Betroffen:</span>${chips.join('')}</div>`
-          : '';
-        return `<li>
-          <details class="disruption-item" data-him-key="${escapeHtml(himItemKey(item))}">
-            <summary><span class="di-cat">${escapeHtml(item.cat)}</span>${escapeHtml(item.head)}</summary>
-            ${item.text && item.text !== item.head ? `<div class="di-text">${escapeHtml(item.text)}</div>` : ''}
-            ${valid}
-            ${links}
-          </details>
-        </li>`;
-      }).join('') + (shownItems.length > 8
-        ? `<li class="disruption-none">… und ${shownItems.length - 8} weitere Hinweise. <button type="button" class="ghost small" data-him-show-all="1">Alle anzeigen</button></li>`
-        : '');
+      }
+      el.disruptionList.innerHTML = html;
     }
     el.disruptionBanner.hidden = false;
   }
@@ -2364,7 +2664,23 @@
       refreshDepartureDisruptions();
     }catch(err){
       himState.error = String(err && err.message || err);
-      if(!himState.items.length && el.disruptionBanner) el.disruptionBanner.hidden = true;
+      if(!himState.items.length){
+        /* Netzwerkfehler: lieber veraltete Hinweise zeigen als gar keine. */
+        try{
+          const cached = JSON.parse(localStorage.getItem(HIM_CACHE_KEY) || 'null');
+          if(cached && Array.isArray(cached.items) && cached.items.length){
+            himState.items = cached.items;
+            himState.loadedAt = cached.ts || 0;
+            if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(cached.items);
+            refreshDepartureDisruptions();
+            toast('Störungshinweise nicht aktualisierbar – zeige letzten Stand');
+          }else if(el.disruptionBanner){
+            el.disruptionBanner.hidden = true;
+          }
+        }catch(_){
+          if(el.disruptionBanner) el.disruptionBanner.hidden = true;
+        }
+      }
     }finally{
       himState.loading = false;
     }
@@ -2506,8 +2822,24 @@
     favGrid: document.getElementById('favGrid'),
     favEmpty: document.getElementById('favEmpty'),
     btnAddFavSearch: document.getElementById('btnAddFavSearch'),
+    btnNearbyStops: document.getElementById('btnNearbyStops'),
+    btnNearbyRefresh: document.getElementById('btnNearbyRefresh'),
+    nearbyStopsWrap: document.getElementById('nearbyStopsWrap'),
+    nearbyStops: document.getElementById('nearbyStops'),
+    favLineWrap: document.getElementById('favLineWrap'),
+    favLineChips: document.getElementById('favLineChips'),
+    btnFavLinesAll: document.getElementById('btnFavLinesAll'),
     homeDepTitle: document.getElementById('homeDepTitle'),
     btnHomeFav: document.getElementById('btnHomeFav'),
+    btnHomeMap: document.getElementById('btnHomeMap'),
+    btnHomeCommute: document.getElementById('btnHomeCommute'),
+    commuteCard: document.getElementById('commuteCard'),
+    commuteTitle: document.getElementById('commuteTitle'),
+    commuteNext: document.getElementById('commuteNext'),
+    commuteAlerts: document.getElementById('commuteAlerts'),
+    btnCommuteEdit: document.getElementById('btnCommuteEdit'),
+    btnCommuteClear: document.getElementById('btnCommuteClear'),
+    btnCommuteOpen: document.getElementById('btnCommuteOpen'),
     homeDemoNotice: document.getElementById('homeDemoNotice'),
     homeDepEmpty: document.getElementById('homeDepEmpty'),
     homeDepFilter: document.getElementById('homeDepFilter'),
@@ -2547,6 +2879,8 @@
     routeTimeLabel: document.getElementById('routeTimeLabel'),
     routeDirectOnly: document.getElementById('routeDirectOnly'),
     routeLiveCheck: document.getElementById('routeLiveCheck'),
+    routeSort: document.getElementById('routeSort'),
+    routeSortWrap: document.getElementById('routeSortWrap'),
     routeLiveStatus: document.getElementById('routeLiveStatus'),
     btnRouteCalc: document.getElementById('btnRouteCalc'),
     btnRouteSwap: document.getElementById('btnRouteSwap'),
@@ -2585,6 +2919,9 @@
     disruptionBanner: document.getElementById('disruptionBanner'),
     disruptionCount: document.getElementById('disruptionCount'),
     disruptionList: document.getElementById('disruptionList'),
+    disruptionFilters: document.getElementById('disruptionFilters'),
+    disruptionSearch: document.getElementById('disruptionSearch'),
+    disruptionCat: document.getElementById('disruptionCat'),
     btnDisruptionScope: document.getElementById('btnDisruptionScope'),
     btnDisruptionRefresh: document.getElementById('btnDisruptionRefresh'),
     btnDisruptionClose: document.getElementById('btnDisruptionClose'),
@@ -2604,6 +2941,7 @@
   let currentStopName = null;
   let activeTab = 'home';
   let currentFilter = 'all';
+  let liveOnlyFilter = false;
   let currentLineMode = 'all';
   let currentLineKey = null;
   let currentLineDirection = '';
@@ -2619,6 +2957,24 @@
   }
   setInterval(updateClock, 1000);
   updateClock();
+
+  function updateCountdownLabels(){
+    const ns = nowSecs();
+    document.querySelectorAll('.countdown[data-secs]').forEach(node=>{
+      const secs = Number(node.dataset.secs);
+      if(!Number.isFinite(secs)) return;
+      const mins = Math.max(0, Math.ceil((secs - ns)/60));
+      const text = mins <= 0 ? 'jetzt' : `in ${mins} min`;
+      if(node.textContent !== text) node.textContent = text;
+    });
+  }
+  setInterval(updateCountdownLabels, 10000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) updateCountdownLabels(); });
+  document.addEventListener('visibilitychange', ()=>{
+    if(document.hidden) return;
+    if(Date.now() - (himState.loadedAt || 0) > HIM_CACHE_MS) loadDisruptions();
+  });
+  setInterval(()=>{ if(!document.hidden) loadDisruptions(); }, HIM_CACHE_MS);
 
   /* Theme */
   const themeBtn = document.getElementById('btnTheme');
@@ -2691,14 +3047,65 @@
   });
   if(el.btnDisruptionScope) el.btnDisruptionScope.addEventListener('click', ()=>{
     himState.scope = himState.scope === 'all' ? 'auto' : 'all';
+    himState.expanded = false;
+    himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
     try{ sessionStorage.setItem(HIM_SCOPE_KEY, himState.scope); }catch(_){}
+    renderDisruptionBanner(himState.items);
+  });
+  if(el.disruptionSearch) el.disruptionSearch.addEventListener('input', ()=>{
+    himState.filterQ = el.disruptionSearch.value || '';
+    himState.expanded = false;
+    himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
+    renderDisruptionBanner(himState.items);
+  });
+  if(el.disruptionCat) el.disruptionCat.addEventListener('change', ()=>{
+    himState.filterCat = el.disruptionCat.value || 'all';
+    himState.expanded = false;
+    himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
     renderDisruptionBanner(himState.items);
   });
   if(el.disruptionList) el.disruptionList.addEventListener('click', (e)=>{
     const showAllBtn = e.target.closest('[data-him-show-all]');
     if(showAllBtn){
       himState.scope = 'all';
+      himState.expanded = false;
+      himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
       try{ sessionStorage.setItem(HIM_SCOPE_KEY, 'all'); }catch(_){}
+      renderDisruptionBanner(himState.items);
+      return;
+    }
+    const groupExpandBtn = e.target.closest('[data-him-group-expand]');
+    if(groupExpandBtn){
+      himState.groupExpanded[groupExpandBtn.dataset.himGroupExpand] = true;
+      renderDisruptionBanner(himState.items);
+      return;
+    }
+    const groupCollapseBtn = e.target.closest('[data-him-group-collapse]');
+    if(groupCollapseBtn){
+      himState.groupExpanded[groupCollapseBtn.dataset.himGroupCollapse] = false;
+      renderDisruptionBanner(himState.items);
+      return;
+    }
+    const expandBtn = e.target.closest('[data-him-expand]');
+    if(expandBtn){
+      himState.expanded = true;
+      renderDisruptionBanner(himState.items);
+      return;
+    }
+    const collapseBtn = e.target.closest('[data-him-collapse]');
+    if(collapseBtn){
+      himState.expanded = false;
+      renderDisruptionBanner(himState.items);
+      return;
+    }
+    const clearFilterBtn = e.target.closest('[data-him-clear-filter]');
+    if(clearFilterBtn){
+      himState.filterQ = '';
+      himState.filterCat = 'all';
+      himState.expanded = false;
+      himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
+      if(el.disruptionSearch) el.disruptionSearch.value = '';
+      if(el.disruptionCat) el.disruptionCat.value = 'all';
       renderDisruptionBanner(himState.items);
       return;
     }
@@ -2778,6 +3185,109 @@
   function addFavorite(id, name){ const favs=getFavorites(); if(!favs.some(f=>f.id===id)) favs.push({id,name}); saveFavorites(favs); }
   function removeFavorite(id){ const favs=getFavorites().filter(f=>f.id!==id); saveFavorites(favs); renderFavorites(); if(currentStopId===id) currentStopId=null; clearReminder(id); renderCurrentFavButton(); }
 
+  /* ---------- Pendelstrecke ---------- */
+  const COMMUTE_KEY = 'luxbus_commute_v1';
+  function getCommute(){
+    try{
+      const c = JSON.parse(localStorage.getItem(COMMUTE_KEY) || 'null');
+      return c && c.stopId && c.stopName ? c : null;
+    }catch(_){ return null; }
+  }
+  function saveCommute(c){
+    try{ localStorage.setItem(COMMUTE_KEY, JSON.stringify(c)); }catch(_){}
+  }
+  function commuteDepartures(c){
+    if(!c) return [];
+    const filter = String(c.line || '').trim().toLowerCase();
+    const list = getDeparturesForStop(c.stopId) || [];
+    if(!filter) return list;
+    return list.filter(d =>
+      (d.line||'').toLowerCase().includes(filter) ||
+      (d.dir||'').toLowerCase().includes(filter) ||
+      (d.operator||'').toLowerCase().includes(filter) ||
+      (d.operatorDisplay||'').toLowerCase().includes(filter)
+    );
+  }
+  function commuteMatchesCurrent(){
+    const c = getCommute();
+    if(!c || !currentStopId || c.stopId !== currentStopId) return false;
+    return String(c.line||'').trim() === String((el.homeDepFilter && el.homeDepFilter.value) || '').trim();
+  }
+  function renderHomeCommuteButton(){
+    if(!el.btnHomeCommute) return;
+    if(!currentStopId){ el.btnHomeCommute.hidden = true; return; }
+    el.btnHomeCommute.hidden = false;
+    const active = commuteMatchesCurrent();
+    el.btnHomeCommute.textContent = active ? '📌 Pendel ✓' : '📌 Pendel';
+    el.btnHomeCommute.title = active ? 'Diese Haltestelle ist deine Pendelstrecke' : 'Aktuelle Haltestelle als Pendelstrecke speichern';
+    el.btnHomeCommute.classList.toggle('active', active);
+  }
+  function setCommuteFromCurrent(){
+    if(!currentStopId){ toast('Öffne zuerst eine Haltestelle'); return; }
+    const line = ((el.homeDepFilter && el.homeDepFilter.value) || '').trim();
+    saveCommute({stopId: currentStopId, stopName: currentStopName || stopName(currentStopId), line});
+    toast(line ? `Pendelstrecke gespeichert: ${currentStopName} · ${line}` : `Pendelstrecke gespeichert: ${currentStopName}`);
+    renderCommuteCard();
+  }
+  function openCommute(){
+    const c = getCommute();
+    if(!c) return;
+    let id = c.stopId;
+    const known = (gtfsReady && gtfs && gtfs.stops.has(id)) || STOPS.some(s=>s.id === id);
+    if(!known) id = findStopIdByHimName(c.stopName);
+    if(!id){ toast('Haltestelle nicht in den Fahrplandaten gefunden'); return; }
+    switchTab('home');
+    if(el.homeDepFilter){ el.homeDepFilter.value = c.line || ''; }
+    currentLineFilter = c.line || '';
+    showDepartures(id, stopName(id));
+    const title = document.getElementById('homeDepTitle');
+    if(title && title.scrollIntoView) title.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  function maybeCommuteAlertToast(heads, c){
+    if(!heads.length || !c) return;
+    const stamp = `${luxDateKey(0)}|${c.stopId}|${c.line || ''}|${heads.length}`;
+    try{
+      if(sessionStorage.getItem('luxbus_commute_toast') === stamp) return;
+      sessionStorage.setItem('luxbus_commute_toast', stamp);
+    }catch(_){ return; }
+    setTimeout(()=>toast(`⚠️ ${heads.length} ${heads.length === 1 ? 'Störung' : 'Störungen'} auf deiner Pendelstrecke`), 900);
+  }
+  function renderCommuteCard(){
+    if(!el.commuteCard) return;
+    renderHomeCommuteButton();
+    const c = getCommute();
+    if(!c){ el.commuteCard.hidden = true; return; }
+    el.commuteCard.hidden = false;
+    el.commuteTitle.textContent = c.stopName + (c.line ? ` · ${c.line}` : '');
+    const dep = (commuteDepartures(c) || [])[0] || null;
+    if(dep){
+      const ns = nowSecs();
+      const mins = dep.secs != null ? Math.max(0, Math.ceil((dep.secs - ns)/60)) : null;
+      const countdown = mins != null
+        ? ` · <span class="countdown" data-secs="${dep.secs}">${mins <= 0 ? 'jetzt' : `in ${mins} min`}</span>`
+        : '';
+      el.commuteNext.innerHTML = `<b>${escapeHtml(dep.time || '—')}</b>${countdown} → ${escapeHtml(dep.dir || '')}<br><small>${escapeHtml(dep.line || '')}${dep.operatorDisplay ? ' · ' + escapeHtml(dep.operatorDisplay) : ''}${dep.tomorrow ? ' · morgen' : ''}${dep.demo ? ' · Demo' : ''}</small>`;
+    }else{
+      el.commuteNext.innerHTML = `<b>—</b> <small>Keine passende Abfahrt gefunden</small>`;
+    }
+    const alerts = dep
+      ? disruptionsForDeparture(dep, c.stopName)
+      : (himState.items || []).filter(item=>(item.stopNames || []).some(s=>himNamesMatch(s, c.stopName)));
+    const heads = [...new Set(alerts.map(item=>item.head))];
+    if(heads.length){
+      el.commuteAlerts.hidden = false;
+      el.commuteAlerts.classList.remove('ok');
+      el.commuteAlerts.innerHTML = `⚠️ ${heads.length} ${heads.length === 1 ? 'Störung' : 'Störungen'} · ${escapeHtml(heads[0])}`;
+      el.commuteAlerts.title = heads.join(' | ');
+      maybeCommuteAlertToast(heads, c);
+    }else{
+      el.commuteAlerts.hidden = false;
+      el.commuteAlerts.classList.add('ok');
+      el.commuteAlerts.textContent = '✓ Keine Störungen auf dieser Strecke';
+      el.commuteAlerts.title = '';
+    }
+  }
+
   function getFavLines(){
     try{
       const list = JSON.parse(localStorage.getItem(FAV_LINES_KEY) || '[]');
@@ -2806,16 +3316,47 @@
     saveFavLines(list);
     refreshLineFavButtons();
     renderLineList();
+    renderFavLineChips();
+  }
+
+  function renderFavLineChips(){
+    if(!el.favLineWrap || !el.favLineChips) return;
+    const keys = getFavLines();
+    if(!keys.length){
+      el.favLineWrap.hidden = true;
+      el.favLineChips.innerHTML = '';
+      return;
+    }
+    const index = (gtfsReady && gtfs) ? buildLinesIndex() : null;
+    el.favLineChips.innerHTML = '';
+    keys.forEach(key=>{
+      const line = index ? index.lines.find(l=>l.key === key) : null;
+      const short = line ? line.short : key.split('|')[0];
+      const op = key.split('|')[1] || '';
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'recent-chip';
+      chip.textContent = short + (op && op !== 'CFL' ? ' · ' + op : '');
+      chip.title = line && line.long ? line.long : 'Lieblingslinie ' + short;
+      chip.addEventListener('click', ()=>{
+        switchTab('lines');
+        selectLine(key);
+      });
+      el.favLineChips.appendChild(chip);
+    });
+    el.favLineWrap.hidden = false;
   }
 
   function renderCurrentFavButton(){
     if(!el.btnHomeFav) return;
+    if(el.btnHomeMap) el.btnHomeMap.hidden = !currentStopId;
     if(!currentStopId){ el.btnHomeFav.hidden = true; return; }
     const fav = getFavorites().some(f=>f.id === currentStopId);
     el.btnHomeFav.hidden = false;
     el.btnHomeFav.classList.toggle('active', fav);
     el.btnHomeFav.textContent = fav ? '⭐ Favorit' : '☆ Favorit';
     el.btnHomeFav.title = fav ? 'Haltestelle aus Favoriten entfernen' : 'Haltestelle zu Favoriten hinzufügen';
+    renderHomeCommuteButton();
   }
 
   function getRecentStops(){
@@ -2860,10 +3401,73 @@
     el.recentStopsWrap.hidden = false;
   }
 
+  let nearbyLoaded = false;
+
+  function loadHomeNearbyStops(force){
+    if(!el.nearbyStops || !el.nearbyStopsWrap) return;
+    if(!navigator.geolocation){
+      toast('Standortbestimmung wird von diesem Browser nicht unterstützt');
+      return;
+    }
+    if(nearbyLoaded && !force){
+      el.nearbyStopsWrap.hidden = false;
+      return;
+    }
+    el.nearbyStopsWrap.hidden = false;
+    el.nearbyStops.innerHTML = '<span class="tiny-note">📍 Standort wird ermittelt …</span>';
+    if(el.btnNearbyStops){ el.btnNearbyStops.disabled = true; el.btnNearbyStops.textContent = '📍 Suche …'; }
+    navigator.geolocation.getCurrentPosition(pos=>{
+      if(el.btnNearbyStops){ el.btnNearbyStops.disabled = false; el.btnNearbyStops.textContent = '📍 In der Nähe'; }
+      const list = mapStops().filter(validMapStop)
+        .map(s=>({...s, dist:haversine(pos.coords.latitude, pos.coords.longitude, +s.lat, +s.lon)}))
+        .sort((a,b)=>a.dist-b.dist)
+        .slice(0, 8);
+      if(!list.length){
+        el.nearbyStops.innerHTML = '<span class="tiny-note">Keine Haltestellen mit Koordinaten gefunden.</span>';
+        nearbyLoaded = true;
+        return;
+      }
+      el.nearbyStops.innerHTML = '';
+      list.forEach(stop=>{
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'recent-chip';
+        chip.textContent = `${stop.name} · ${stop.dist < 1 ? Math.round(stop.dist * 1000) + ' m' : stop.dist.toFixed(1) + ' km'}`;
+        chip.title = stop.name;
+        chip.addEventListener('click', ()=>{
+          currentStopId = stop.id;
+          currentStopName = stop.name;
+          if(el.stopSearch) el.stopSearch.value = stop.name;
+          showDepartures(stop.id, stop.name);
+          switchTab('home');
+        });
+        el.nearbyStops.appendChild(chip);
+      });
+      nearbyLoaded = true;
+    }, ()=>{
+      if(el.btnNearbyStops){ el.btnNearbyStops.disabled = false; el.btnNearbyStops.textContent = '📍 In der Nähe'; }
+      el.nearbyStops.innerHTML = '<span class="tiny-note">Standort nicht verfügbar. Bitte Zugriff erlauben oder die Karte nutzen.</span>';
+      toast('Standort konnte nicht ermittelt werden');
+    }, {enableHighAccuracy:false, timeout:10000, maximumAge:60000});
+  }
+
+  if(el.btnNearbyStops) el.btnNearbyStops.addEventListener('click', ()=>loadHomeNearbyStops(true));
+  if(el.btnNearbyRefresh) el.btnNearbyRefresh.addEventListener('click', ()=>loadHomeNearbyStops(true));
+  if(el.btnFavLinesAll) el.btnFavLinesAll.addEventListener('click', ()=>{
+    switchTab('lines');
+    currentLineMode = 'fav';
+    document.querySelectorAll('#lineModeFilter .filter-chip').forEach(c=>{
+      c.classList.toggle('active', c.dataset.lineMode === 'fav');
+    });
+    renderLineList();
+  });
+
   function renderFavorites(){
+    renderCommuteCard();
     const favs = getFavorites();
     el.favGrid.querySelectorAll('.fav-card').forEach(card=>card.remove());
     renderCurrentFavButton();
+    renderFavLineChips();
     if(favs.length===0){ el.favEmpty.style.display='block'; return; }
     el.favEmpty.style.display='none';
     const items = favs.map(f=>({...f, dep:getNextDepartureForStop(f.id)}))
@@ -2873,18 +3477,22 @@
       card.className='fav-card'+(currentStopId===id ? ' selected' : '');
       const lineMode = dep ? dep.mode : 'unknown';
       const school = dep && isSchoolBus(dep.line, dep);
-      const stopAlerts = (himState.items || []).filter(item=>{
-        if((item.stopNames || []).some(stop=>himNamesMatch(stop, name))) return true;
-        return !!dep && (item.lines || []).some(line=>himLineMatch(line, dep.line));
-      });
-      const alertTitle = stopAlerts.map(item=>item.head).join(' | ');
+      const nameNorm = hafasNorm(name);
+      const stopAlerts = dep
+        ? disruptionsForDeparture(dep, name)
+        : (himState.items || []).filter(item=>
+            (item.stopNames || []).some(stop=>himNamesMatch(stop, name))
+            || (nameNorm.length >= 4 && himItemTextNorm(item).includes(nameNorm))
+          );
+      const alertHeads = [...new Set(stopAlerts.map(item=>item.head))];
+      const alertTitle = alertHeads.join(' | ');
       const detail = dep
         ? `<b>Linie ${escapeHtml(dep.line)}</b> · ${escapeHtml(dep.operatorFull || dep.operatorDisplay)}<br>Richtung ${escapeHtml(dep.dir)}${dep.tomorrow ? ' (morgen)' : ''}${dep.demo ? ' · ⚠️ Demo' : ''}`
         : 'Keine Abfahrten heute';
       card.innerHTML = `
         <div class="fav-header">
           <div class="fav-name">${escapeHtml(name)}</div>
-          ${stopAlerts.length ? `<button type="button" class="fav-alert" title="${escapeHtml(alertTitle)}">⚠️${stopAlerts.length > 1 ? ' ' + stopAlerts.length : ''}</button>` : ''}
+          ${stopAlerts.length ? `<button type="button" class="fav-alert${(stopAlerts[0].severity ?? 0) === 0 ? ' severe' : ''}" title="${escapeHtml(alertTitle)}">⚠️${alertHeads.length > 1 ? ' ' + alertHeads.length : ''}</button>` : ''}
           <button class="fav-remove" title="Entfernen">✕</button>
         </div>
         <div class="fav-next">
@@ -2940,6 +3548,42 @@
       }
       renderFavorites();
       renderCurrentFavButton();
+    });
+  }
+
+  if(el.btnHomeMap){
+    el.btnHomeMap.addEventListener('click', ()=>{
+      if(currentStopId) showStopOnMap(currentStopId);
+    });
+  }
+
+  if(el.btnHomeCommute){
+    el.btnHomeCommute.addEventListener('click', setCommuteFromCurrent);
+  }
+  if(el.btnCommuteEdit){
+    el.btnCommuteEdit.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      setCommuteFromCurrent();
+    });
+  }
+  if(el.btnCommuteClear){
+    el.btnCommuteClear.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      try{ localStorage.removeItem(COMMUTE_KEY); }catch(_){}
+      renderCommuteCard();
+      toast('Pendelstrecke entfernt');
+    });
+  }
+  if(el.commuteCard){
+    el.commuteCard.addEventListener('click', (e)=>{
+      if(e.target.closest('button')) return;
+      openCommute();
+    });
+  }
+  if(el.btnCommuteOpen){
+    el.btnCommuteOpen.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      openCommute();
     });
   }
 
@@ -3109,6 +3753,7 @@
   /* Linienfilter für Abfahrten */
   el.homeDepFilter.addEventListener('input', ()=>{
     currentLineFilter = el.homeDepFilter.value.trim();
+    renderHomeCommuteButton();
     if(currentStopId){
       renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
     }
@@ -3138,6 +3783,18 @@
     if(currentFilter === 'schoolbus') return departures.filter(d => isSchoolBus(d.line, d));
     return departures.filter(d => d.mode === currentFilter);
   }
+
+  document.querySelectorAll('.live-only-check').forEach(check=>{
+    check.addEventListener('change', ()=>{
+      liveOnlyFilter = check.checked;
+      document.querySelectorAll('.live-only-check').forEach(other=>{ other.checked = liveOnlyFilter; });
+      if(currentStopId){
+        renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+        renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+      }
+      if(liveOnlyFilter && !liveState.enabled) toast('Live-Modus ist aus – aktiviere Live-Daten für Ergebnisse');
+    });
+  });
 
   /* ---------- Linien-Browser ---------- */
   let linesIndex = null;
@@ -3335,7 +3992,7 @@
   }
 
   /* ---------- Routenplaner ---------- */
-  const routeState = {rideGraph:null, walkGraph:null, last:null, results:[], selectedIndex:0, from:null, to:null, mode:'depart'};
+  const routeState = {rideGraph:null, walkGraph:null, last:null, results:[], selectedIndex:0, from:null, to:null, mode:'depart', sort:'depart'};
 
   function populateRouteOptions(){
     if(!el.routeStopOptions) return;
@@ -3591,6 +4248,25 @@
   function routeDeparture(result){
     if(!result || !result.legs || !result.legs.length) return result ? result.start : 0;
     return Math.min(...result.legs.map(l=>l.dep));
+  }
+
+  function routeArrivalForSort(result){
+    if(!result) return 0;
+    return (result.liveArrivalEstimate && Number.isFinite(result.liveArrival)) ? result.liveArrival : (result.arrival || 0);
+  }
+  function routeRideCount(result){
+    return (result && result.legs ? result.legs : []).filter(l=>l.type === 'ride').length;
+  }
+  function routeDurationSec(result){
+    return Math.max(0, routeArrivalForSort(result) - routeDeparture(result));
+  }
+  function sortRouteResults(list, mode){
+    const byDeparture = (a,b)=>routeDeparture(a) - routeDeparture(b);
+    const byArrival = (a,b)=>routeArrivalForSort(a) - routeArrivalForSort(b);
+    if(mode === 'arrive') return list.sort((a,b)=>byArrival(a,b) || byDeparture(a,b));
+    if(mode === 'duration') return list.sort((a,b)=>routeDurationSec(a) - routeDurationSec(b) || byDeparture(a,b));
+    if(mode === 'transfers') return list.sort((a,b)=>routeRideCount(a) - routeRideCount(b) || byArrival(a,b));
+    return list.sort((a,b)=>byDeparture(a,b) || byArrival(a,b));
   }
 
   /* Direkte Verbindungen mit Ankunft <= Zielzeit. */
@@ -3875,6 +4551,7 @@
 
   function renderRouteResult(results, from, to){
     if(!Array.isArray(results)) results = results ? [results] : [];
+    if(el.routeSortWrap) el.routeSortWrap.hidden = true;
     el.routeEmpty.style.display = 'none';
     el.routeResult.style.display = 'block';
     el.routeResultTitle.textContent = from.name + ' → ' + to.name;
@@ -3887,6 +4564,9 @@
       el.routeResult.innerHTML = '<div class="empty">Keine passende Verbindung gefunden.</div>';
       return;
     }
+    sortRouteResults(valid, routeState.sort);
+    if(el.routeSort){ el.routeSort.value = routeState.sort; }
+    if(el.routeSortWrap) el.routeSortWrap.hidden = valid.length < 2;
     routeState.results = valid;
     const selected = routeState.selectedIndex < valid.length ? routeState.selectedIndex : 0;
     routeState.selectedIndex = selected;
@@ -4113,6 +4793,11 @@
     setRouteMode('depart');
     setRouteTimeNow();
     calculateRoute();
+  });
+  if(el.routeSort) el.routeSort.addEventListener('change', ()=>{
+    routeState.sort = el.routeSort.value || 'depart';
+    routeState.selectedIndex = 0;
+    if(routeState.last) renderRouteResult(routeState.last.results, routeState.last.from, routeState.last.to);
   });
   if(el.btnRouteModeDepart) el.btnRouteModeDepart.addEventListener('click', ()=>{
     setRouteMode('depart');
@@ -4549,6 +5234,26 @@
     showDepartures(stopId, currentStopName);
   }
 
+  function showStopOnMap(stopId){
+    const stop = mapStops().find(s=>s.id === stopId);
+    if(!stop){
+      toast('Für diese Haltestelle sind keine Koordinaten hinterlegt');
+      return;
+    }
+    switchTab('map');
+    let tries = 0;
+    const focus = ()=>{
+      if(mapState.map){
+        const fresh = mapStops().find(s=>s.id === stopId);
+        if(fresh){ focusMapStop(fresh); renderMapStopList([fresh]); }
+        return;
+      }
+      if(tries++ < 40) setTimeout(focus, 250);
+      else toast('Karte ist noch nicht bereit – bitte erneut versuchen');
+    };
+    setTimeout(focus, 100);
+  }
+
   function lineDetailHeadHtml(line){
     const opDisplay = lineOperatorDisplay(line);
     const rgtrOps = line.agencyShort === 'RGTR' ? rgtrLineOperators(line.short) : [];
@@ -4680,7 +5385,7 @@
       const multiOps = state.line.agencyShort === 'RGTR' ? rgtrLineOperators(state.line.short) : [];
       const tripOp = multiOps.length > 1 ? rgtrOperatorForLine(state.line.short, trip.id) : null;
       li.innerHTML = `
-        <span class="trip-time">${fmtHms(trip.firstSec)}${mins!==null?`<div class="countdown">in ${mins} min</div>`:''}</span>
+        <span class="trip-time">${fmtHms(trip.firstSec)}${mins!==null?`<div class="countdown" data-secs="${trip.firstSec}">in ${mins} min</div>`:''}</span>
         <span class="trip-dir">→ ${escapeHtml(trip.dir)}${tripOp?`<div class="trip-operator">Bus: ${escapeHtml(tripOp)}</div>`:''}<div class="muted tiny-note">${escapeHtml(trip.lastStopName)}</div></span>
         <span class="trip-tag">${trip.activeToday ? 'heute' : 'Fahrplan'}</span>
       `;
@@ -4828,6 +5533,7 @@
   function renderDeparturesList(container, empty, stopId, stopName, updatedEl, noticeEl){
     let departures = getDeparturesForStop(stopId);
     departures = filterDeparturesByMode(departures);
+    if(liveOnlyFilter) departures = departures.filter(d=>d.live);
     if(currentLineFilter){
       const f = currentLineFilter.toLowerCase();
       departures = departures.filter(d =>
@@ -4842,10 +5548,12 @@
     const anyLive = departures.some(d=>d.live);
     if(noticeEl) noticeEl.hidden = !anyDemo;
     if(departures.length===0){
-      const filtered = currentFilter!=='all' || currentLineFilter;
-      empty.textContent = filtered
-        ? `Keine Abfahrten für "${stopName}" mit diesem Filter.`
-        : `Keine Abfahrten für "${stopName}" hinterlegt.`;
+      const filtered = currentFilter!=='all' || currentLineFilter || liveOnlyFilter;
+      empty.textContent = liveOnlyFilter
+        ? `Keine Live-Abfahrten für "${stopName}" verfügbar. Lade Live-Daten oder deaktiviere den Filter.`
+        : filtered
+          ? `Keine Abfahrten für "${stopName}" mit diesem Filter.`
+          : `Keine Abfahrten für "${stopName}" hinterlegt.`;
       empty.style.display='block'; container.style.display='none'; return;
     }
     empty.style.display='none'; container.style.display='block';
@@ -4881,16 +5589,21 @@
       const lineLinkBadge = departureLineKey
         ? `<button type="button" class="dep-line-link" data-line-key="${escapeHtml(departureLineKey)}">🚌 Linie anzeigen</button>`
         : '';
-      const disruptionTitle = disruptions
-        .map(item=>item.head + (item.text && item.text !== item.head ? ' – ' + item.text : ''))
+      const disruptionHeads = [...new Set(disruptions.map(item=>item.head))];
+      const disruptionTitle = disruptionHeads
+        .map(head=>{
+          const item = disruptions.find(x=>x.head === head);
+          return head + (item && item.text && item.text !== head ? ' – ' + item.text : '');
+        })
         .join(' | ');
+      const disruptionSevere = !!disruptions.length && (disruptions[0].severity ?? 0) === 0;
       const disruptionBadge = disruptions.length
-        ? `<button type="button" class="dep-disruption" data-him-key="${escapeHtml(himItemKey(disruptions[0]))}" title="${escapeHtml(disruptionTitle)}">
-            ⚠️ ${disruptions.length === 1 ? escapeHtml(disruptions[0].head) : disruptions.length + ' Hinweise'}
+        ? `<button type="button" class="dep-disruption${disruptionSevere ? ' severe' : ''}" data-him-key="${escapeHtml(himItemKey(disruptions[0]))}" title="${escapeHtml(disruptionTitle)}">
+            ⚠️ ${escapeHtml(disruptionHeads[0])}${disruptionHeads.length > 1 ? ` +${disruptionHeads.length - 1}` : ''}
           </button>`
         : '';
       li.innerHTML = `
-        <div class="time">${d.time}${d.tomorrow ? '<span class="tomorrow-tag">morgen</span>' : ''}${mins!==null ? `<div class="countdown">in ${mins} min</div>` : ''}${d.live ? '<div class="live-time-label">Echtzeit</div>' : ''}</div>
+        <div class="time">${d.time}${d.tomorrow ? '<span class="tomorrow-tag">morgen</span>' : ''}${mins!==null ? `<div class="countdown" data-secs="${d.secs}">in ${mins} min</div>` : ''}${d.live ? '<div class="live-time-label">Echtzeit</div>' : ''}</div>
         <div class="line-badge-grp">
           <span class="line ${d.mode} line-hint" data-tip="${lineTip}">${escapeHtml(d.line)}</span>
           ${isSchool ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
@@ -5447,8 +6160,14 @@
       window._pendingRouteFromUrl = true;
     }
   }
+  function openTabFromUrl(){
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if(['home','search','route','lines','companies','map'].includes(tab)) switchTab(tab);
+  }
   openStopFromUrl();
+  openTabFromUrl();
   renderRecentStops();
+  renderCommuteCard();
 
   loadGtfs().then(()=>{
     if(gtfsReady && el.sourceChip){
@@ -5479,6 +6198,7 @@
     renderLineList();
     renderLocalInfo();
     renderCompanyList();
+    renderCommuteCard();
     if(window._pendingRouteFromUrl){
       window._pendingRouteFromUrl = false;
       switchTab('route');
