@@ -122,6 +122,31 @@
   .commute-open{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
   .commute-open:hover{background:rgba(255,255,255,.28)}
 
+  /* Startseite: Schnellsuche */
+  .home-quick{grid-column:1/-1;position:relative;margin:0 0 2px;z-index:30}
+  .home-quick-row{display:flex;gap:8px;align-items:stretch}
+  .home-quick input{flex:1 1 auto;min-width:0;background:var(--card);border:1px solid var(--border);box-shadow:var(--shadow-sm);padding:12px 16px;font-size:0.95rem}
+  .home-quick .primary.small{white-space:nowrap;padding:0 16px}
+  .home-quick-results{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);z-index:45;max-height:min(60vh,420px);overflow-y:auto;padding:6px}
+  .home-quick-results[hidden]{display:none}
+  .home-quick-item{display:block;width:100%;text-align:left;background:transparent;border:none;border-radius:10px;padding:10px 12px;color:var(--text);font:inherit;font-size:0.9rem;cursor:pointer}
+  .home-quick-item:hover,.home-quick-item:focus{background:var(--surface-soft)}
+  .home-quick-item small{display:block;color:var(--muted);font-size:0.72rem;margin-top:1px}
+  .home-quick-empty{padding:10px 12px;color:var(--muted);font-size:0.85rem}
+  @media(max-width:560px){
+    .home-quick{margin-bottom:0}
+    .home-quick input{padding:11px 13px;font-size:0.9rem}
+    .home-quick .primary.small{padding:0 12px}
+  }
+
+  /* Startseite: Filter & Live einklappbar */
+  .dep-controls{margin:0 0 10px}
+  .dep-controls>summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;font-weight:800;color:var(--muted);padding:6px 11px;border:1px solid var(--border);border-radius:999px;background:var(--surface-soft);margin:0 0 8px}
+  .dep-controls>summary::-webkit-details-marker{display:none}
+  .dep-controls>summary::after{content:'▾';color:var(--muted);font-size:0.72rem}
+  .dep-controls[open]>summary::after{content:'▴'}
+  .dep-controls[open]>summary{margin-bottom:10px}
+
   .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--transition)}
   .card:hover{box-shadow:var(--shadow)}
   .card-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -254,13 +279,64 @@
   .disruption-banner{background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--radius-sm);padding:12px 14px;margin:0 0 14px;box-shadow:0 2px 8px -6px rgba(146,64,14,0.4)}
   .disruption-banner[hidden]{display:none}
   .disruption-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#92400e;font-size:0.88rem}
+  .disruption-toggle{display:inline-flex;align-items:center;gap:8px;background:transparent;border:none;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;min-width:0}
+  .disruption-toggle:hover{opacity:.9}
+  .disruption-chevron{display:inline-block;font-size:0.9rem;line-height:1;transition:transform .15s ease;color:#b45309}
+  .disruption-banner.collapsed .disruption-chevron{transform:rotate(-90deg)}
   .disruption-count{background:#f59e0b;color:#fff;font-size:0.72rem;font-weight:800;padding:1px 8px;border-radius:10px}
   .disruption-spacer{flex:1}
+  .disruption-summary{margin-top:8px;font-size:0.78rem;color:#78350f;line-height:1.45;background:transparent;border:none;padding:0;text-align:left;cursor:pointer;width:100%;font:inherit}
+  .disruption-summary[hidden]{display:none}
+  .disruption-summary b{color:#92400e}
+  .disruption-body[hidden]{display:none}
+  .disruption-banner.collapsed{display:flex;align-items:center;gap:6px;padding:7px 10px;margin:0 0 8px;background:rgba(255,251,235,.85)}
+  .disruption-banner.collapsed.severe{background:#fef2f2;border-color:#fca5a5}
+  .disruption-banner.collapsed .disruption-summary{display:block;flex:1 1 auto;width:auto;margin:0;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:0.8rem;font-weight:600;color:#78350f}
+  .disruption-banner.collapsed .disruption-summary b{font-weight:800}
+  .disruption-banner.collapsed .disruption-summary .summary-more{color:#b45309;font-weight:800}
+  .disruption-banner.collapsed .disruption-summary .muted{display:none}
+  .disruption-banner.collapsed .disruption-head{gap:0;flex:0 0 auto;flex-wrap:nowrap}
+  .disruption-banner.collapsed .disruption-toggle,
+  .disruption-banner.collapsed .disruption-count,
+  .disruption-banner.collapsed .disruption-spacer,
+  .disruption-banner.collapsed #btnDisruptionScope,
+  .disruption-banner.collapsed #btnDisruptionRefresh{display:none}
+  .disruption-banner.collapsed #btnDisruptionClose{padding:4px 7px;font-size:0.72rem}
+  .disruption-sheet-handle{display:none}
+  .disruption-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(2px);z-index:240}
+  .disruption-backdrop[hidden]{display:none}
+  @media(max-width:640px){
+    body.disruption-sheet-open{overflow:hidden}
+    .disruption-banner:not(.collapsed){
+      position:fixed;left:0;right:0;bottom:0;z-index:250;margin:0;
+      border-radius:18px 18px 0 0;max-height:82vh;
+      display:flex;flex-direction:column;
+      padding:6px 14px calc(12px + env(safe-area-inset-bottom));
+      box-shadow:0 -12px 40px rgba(0,0,0,.28);
+    }
+    .disruption-sheet-handle{display:block;flex:0 0 auto;width:42px;height:4px;border-radius:999px;background:rgba(146,64,14,.35);margin:4px auto 6px}
+    .disruption-banner:not(.collapsed) .disruption-head{flex-wrap:nowrap}
+    .disruption-banner:not(.collapsed) .disruption-body{max-height:none;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+  }
+  @media(max-width:640px){
+    .disruption-banner{padding:10px 12px;margin:0 0 10px}
+    .disruption-banner.collapsed{padding:7px 10px;margin:0 0 8px}
+    .disruption-head{gap:6px;font-size:0.84rem}
+    .disruption-head .ghost.small{padding:5px 8px;font-size:0.72rem}
+    .disruption-toggle strong{font-size:0.82rem}
+    .disruption-count{font-size:0.68rem;padding:1px 7px}
+    .disruption-source{display:none}
+    .disruption-item .di-text{font-size:0.76rem}
+    .disruption-item{padding:6px 8px}
+    .disruption-item summary{font-size:0.8rem}
+    .disruption-body{max-height:58vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+  }
   .disruption-list{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
   .disruption-filters{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
   .disruption-filters[hidden]{display:none}
   .disruption-filters input{flex:1 1 180px;min-width:0;padding:6px 9px;border:1px solid #fcd34d;border-radius:8px;background:#fff;color:#78350f;font:inherit;font-size:0.8rem}
   .disruption-filters select{padding:6px 8px;border:1px solid #fcd34d;border-radius:8px;background:#fff;color:#78350f;font:inherit;font-size:0.8rem}
+  .disruption-filters .disruption-important[aria-pressed="true"]{background:#fee2e2;border-color:#fca5a5;color:#991b1b}
   .disruption-item{background:rgba(255,255,255,0.72);border:1px solid #fde68a;border-radius:8px;padding:7px 10px}
   .disruption-item summary{cursor:pointer;font-weight:700;color:#78350f;font-size:0.84rem;line-height:1.4;list-style:none}
   .disruption-item summary::-webkit-details-marker{display:none}
@@ -509,6 +585,12 @@
   .dep-disruption:hover{background:#fef3c7;border-color:#f59e0b}
   .dep-disruption.severe{border-color:#fca5a5;background:#fef2f2;color:#991b1b}
   .dep-disruption.severe:hover{background:#fee2e2;border-color:#ef4444}
+  .dep-disruption .dd-count{display:none}
+  @media(max-width:640px){
+    .dep-disruption{padding:2px 7px;font-size:0.68rem;gap:3px}
+    .dep-disruption .dd-label{display:none}
+    .dep-disruption .dd-count{display:inline;font-weight:800}
+  }
   .dep-line-link{display:inline-flex;align-items:center;gap:4px;margin-top:6px;margin-right:6px;font:inherit;font-size:0.72rem;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);cursor:pointer}
   .dep-line-link:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
   .recent-stops{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
@@ -612,26 +694,35 @@
   <div id="toast"></div>
 
   <div id="disruptionBanner" class="disruption-banner" hidden>
+    <div class="disruption-sheet-handle" aria-hidden="true"></div>
+    <button type="button" id="disruptionSummary" class="disruption-summary" aria-expanded="false" aria-controls="disruptionBody" hidden></button>
     <div class="disruption-head">
-      <strong>🚨 Aktuelle Hinweise &amp; Störungen</strong>
+      <button type="button" id="btnDisruptionToggle" class="disruption-toggle" aria-expanded="true" aria-controls="disruptionBody" title="Hinweise ein-/ausklappen">
+        <span class="disruption-chevron" aria-hidden="true">▾</span>
+        <strong id="disruptionTitle">🚨 Hinweise</strong>
+      </button>
       <span id="disruptionCount" class="disruption-count"></span>
       <span class="disruption-spacer"></span>
       <button type="button" id="btnDisruptionScope" class="ghost small" title="Zwischen allen und relevanten Hinweisen wechseln" hidden>Alle anzeigen</button>
       <button type="button" id="btnDisruptionRefresh" class="ghost small" title="Hinweise aktualisieren">🔄</button>
       <button type="button" id="btnDisruptionClose" class="ghost small" title="Für diese Sitzung ausblenden">✕</button>
     </div>
-    <div id="disruptionFilters" class="disruption-filters" hidden>
-      <input type="search" id="disruptionSearch" placeholder="Filtern: Linie, Ort oder Stichwort …" aria-label="Hinweise filtern">
-      <select id="disruptionCat" aria-label="Kategorie filtern">
-        <option value="all">Alle Kategorien</option>
-        <option value="störung">Störungen</option>
-        <option value="ersatzverkehr">Ersatzverkehr</option>
-        <option value="hinweis">Hinweise</option>
-      </select>
+    <div id="disruptionBody" class="disruption-body">
+      <div id="disruptionFilters" class="disruption-filters" hidden>
+        <input type="search" id="disruptionSearch" placeholder="Filtern: Linie, Ort oder Stichwort …" aria-label="Hinweise filtern">
+        <select id="disruptionCat" aria-label="Kategorie filtern">
+          <option value="all">Alle Kategorien</option>
+          <option value="störung">Störungen</option>
+          <option value="ersatzverkehr">Ersatzverkehr</option>
+          <option value="hinweis">Hinweise</option>
+        </select>
+        <button type="button" id="btnDisruptionImportant" class="ghost small disruption-important" aria-pressed="false" title="Nur Betriebsstörungen anzeigen">🔴 Nur wichtige</button>
+      </div>
+      <ul id="disruptionList" class="disruption-list"></ul>
+      <div class="disruption-source">Live-Hinweise von mobiliteit.lu/CFL (HAFAS) · inoffizielle API. Standardmäßig nur Hinweise zu deiner Auswahl.</div>
     </div>
-    <ul id="disruptionList" class="disruption-list"></ul>
-    <div class="disruption-source">Live-Hinweise von mobiliteit.lu/CFL (HAFAS) · inoffizielle API · zeigt heute aktive Betriebs-, Bau- und Ersatzverkehrsmeldungen. Standardmäßig werden nur Hinweise zu deiner Haltestelle, Linie oder Verbindung angezeigt.</div>
   </div>
+  <div id="disruptionBackdrop" class="disruption-backdrop" hidden></div>
 
   <div class="tabs">
     <button type="button" class="tab-btn active" id="tabHomeBtn" data-tab="home">🏠 Startseite</button>
@@ -645,6 +736,14 @@
   <div class="grid">
     <!-- STARTSEITE -->
     <section id="tab-home" class="tab-panel active home-panel">
+      <div class="home-quick">
+        <div class="home-quick-row">
+          <input type="search" id="homeQuickSearch" placeholder="Haltestelle suchen – z. B. Gare, Kirchberg …" aria-label="Haltestelle suchen" autocomplete="off">
+          <button type="button" id="btnHomeQuickSearch" class="primary small">Suchen</button>
+        </div>
+        <div id="homeQuickResults" class="home-quick-results" hidden></div>
+      </div>
+
       <section class="commute-card" id="commuteCard" hidden>
         <div class="commute-top">
           <div class="commute-heading">
@@ -672,17 +771,20 @@
           </div>
         </div>
         <div class="card-body">
-          <div class="field" style="margin-top:8px;margin-bottom:8px">
-            <label>Linien filtern</label>
-            <input type="text" id="homeDepFilter" placeholder="z. B. 4, CFL, Tram …">
-          </div>
-          <label class="route-check"><input type="checkbox" id="homeLiveOnly" class="live-only-check"><span>🔴 Nur Live-Abfahrten anzeigen</span></label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
-            <button type="button" class="ghost small" id="btnHomeLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
-          </div>
+          <details id="homeDepControls" class="dep-controls" open>
+            <summary>⚙️ Filter &amp; Live</summary>
+            <div class="field" style="margin-top:8px;margin-bottom:8px">
+              <label>Linien filtern</label>
+              <input type="text" id="homeDepFilter" placeholder="z. B. 4, CFL, Tram …">
+            </div>
+            <label class="route-check"><input type="checkbox" id="homeLiveOnly" class="live-only-check"><span>🔴 Nur Live-Abfahrten anzeigen</span></label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
+              <button type="button" class="ghost small" id="btnHomeLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
+            </div>
+          </details>
           <div id="homeLiveStatus" class="tiny-note muted" style="display:none;margin-bottom:10px"></div>
           <div id="homeDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
-          <div id="homeDepEmpty" class="empty">Wähle eine Haltestelle aus den Favoriten oder suche eine Haltestelle.</div>
+          <div id="homeDepEmpty" class="empty">Suche oben eine Haltestelle oder wähle einen Favoriten.</div>
           <ul id="homeDepartures" class="departures" style="display:none"></ul>
           <div id="homeDepError" class="error" style="display:none;margin-top:10px"></div>
           <div id="homeDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
@@ -1173,7 +1275,9 @@
     filterQ: '',
     filterCat: 'all',
     expanded: false,
-    groupExpanded: {akut: false, dauer: false, hinweis: false}
+    groupExpanded: {akut: false, dauer: false, hinweis: false},
+    collapsed: null,
+    importantOnly: null
   };
   const HIM_CACHE_KEY = 'luxbus_him_cache_v4';
   const RECENT_STOPS_KEY = 'luxbus_recent_stops';
@@ -2337,13 +2441,17 @@
     himState.scope = 'all';
     himState.filterQ = '';
     himState.filterCat = 'all';
+    himState.importantOnly = false;
     himState.expanded = false;
     himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
+    himState.collapsed = false;
     try{ sessionStorage.setItem(HIM_SCOPE_KEY, 'all'); }catch(_){}
+    try{ sessionStorage.removeItem('luxbus_him_important'); }catch(_){}
+    try{ sessionStorage.setItem('luxbus_him_collapsed', '0'); }catch(_){}
     const key = himItemKey(item);
     renderDisruptionBanner(himState.items, key);
     el.disruptionBanner.hidden = false;
-    if(el.disruptionBanner.scrollIntoView){
+    if(!window.matchMedia('(max-width:640px)').matches && el.disruptionBanner.scrollIntoView){
       el.disruptionBanner.scrollIntoView({behavior:'smooth', block:'start'});
     }
     const details = [...el.disruptionList.querySelectorAll('details[data-him-key]')]
@@ -2422,7 +2530,8 @@
   }
 
   function refreshDisruptionBanner(){
-    if(!el.disruptionBanner || el.disruptionBanner.hidden) return;
+    if(!el.disruptionBanner) return;
+    if(sessionStorage.getItem('luxbus_him_hidden') === '1') return;
     renderDisruptionBanner(himState.items);
   }
 
@@ -2490,6 +2599,9 @@
     if(himDurationDays(item) > 7) return 'dauer';
     return 'akut';
   }
+  function isHimImportant(item){
+    return !!item && (item.severity ?? 2) === 0;
+  }
   function disruptionItemHtml(item){
     const valid = item.validFrom || item.validTo
       ? `<div class="di-meta">🗓️ ${item.validFrom ? `ab ${escapeHtml(item.validFrom)}` : ''}${item.validFrom && item.validTo ? ' · ' : ''}${item.validTo ? `bis ${escapeHtml(item.validTo)}` : ''}</div>`
@@ -2523,7 +2635,12 @@
     const all = Array.isArray(items) ? items : (himState.items || []);
     if(!all.length){
       el.disruptionBanner.hidden = true;
+      syncDisruptionSheet();
       return;
+    }
+    if(himState.importantOnly === null){
+      try{ himState.importantOnly = sessionStorage.getItem('luxbus_him_important') === '1'; }
+      catch(_){ himState.importantOnly = false; }
     }
     const ctx = disruptionContext();
     const hasContext = !!(ctx.stops.length || ctx.lines.length);
@@ -2557,18 +2674,53 @@
       if(filterCat !== 'all'){
         shownItems = shownItems.filter(item=>hafasNorm(item.cat || '') === filterCatNorm);
       }
+      if(himState.importantOnly){
+        shownItems = shownItems.filter(isHimImportant);
+      }
     }
     if(!focusKey){
       shownItems.sort((a,b)=> (a.severity ?? 1) - (b.severity ?? 1) || (a.prio ?? 100) - (b.prio ?? 100));
     }
-    const filterActive = !focusKey && !!(filterQ || filterCat !== 'all');
+    const filterActive = !focusKey && !!(filterQ || filterCat !== 'all' || himState.importantOnly);
+
+    /* Auto-Modus ohne relevante Treffer: Banner ausblenden (Abfahrts-Badges reichen).
+       Aber nicht verstecken, wenn Linienkontext noch fehlt (GTFS lädt noch) – sonst
+       verschwinden linienweite Meldungen fälschlich. */
+    let noRelevant = !focusKey && !filterActive && !showAll && hasContext && matching.length === 0;
+    if(noRelevant && ctx.kind === 'stop' && !ctx.lines.length){
+      try{
+        const hasDepMatch = (getDeparturesForStop(currentStopId) || []).slice(0, 8)
+          .some(d=>disruptionsForDeparture(d, currentStopName).length > 0);
+        if(hasDepMatch) noRelevant = false;
+      }catch(_){}
+    }
+    if(noRelevant){
+      el.disruptionBanner.hidden = true;
+      syncDisruptionSheet();
+      return;
+    }
+
+    /* Standard: eingeklappt (weniger nervig, vor allem am Handy). */
+    if(himState.collapsed === null){
+      try{
+        const stored = sessionStorage.getItem('luxbus_him_collapsed');
+        if(stored === '1' || stored === '0') himState.collapsed = stored === '1';
+        else himState.collapsed = true;
+      }catch(_){
+        himState.collapsed = true;
+      }
+    }
+    const collapsed = !!himState.collapsed && !focusKey;
 
     if(el.disruptionFilters){
-      el.disruptionFilters.hidden = all.length <= 5;
+      el.disruptionFilters.hidden = collapsed || all.length <= 5;
       if(el.disruptionSearch && document.activeElement !== el.disruptionSearch){
         el.disruptionSearch.value = himState.filterQ || '';
       }
       if(el.disruptionCat) el.disruptionCat.value = filterCat;
+      if(el.btnDisruptionImportant){
+        el.btnDisruptionImportant.setAttribute('aria-pressed', himState.importantOnly ? 'true' : 'false');
+      }
     }
 
     if(hasContext){
@@ -2584,17 +2736,56 @@
       el.disruptionCount.textContent = filterActive
         ? `${shownItems.length} von ${scopeItems.length}`
         : (showAll
-          ? `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`
+          ? `${all.length}`
           : `${matching.length} zu ${ctx.label}`);
       el.disruptionCount.title = showAll
-        ? 'Alle aktuellen Hinweise'
-        : `Gefiltert auf ${ctx.label} · insgesamt ${all.length} Hinweise`;
+        ? `${all.length} aktuelle Hinweise`
+        : `${matching.length} relevante Hinweise zu ${ctx.label} · insgesamt ${all.length}`;
     }else{
       if(el.btnDisruptionScope) el.btnDisruptionScope.hidden = true;
       el.disruptionCount.textContent = filterActive
         ? `${shownItems.length} von ${scopeItems.length}`
-        : `${all.length} ${all.length === 1 ? 'Hinweis' : 'Hinweise'}`;
+        : `${all.length}`;
       el.disruptionCount.title = 'Alle aktuellen Hinweise';
+    }
+
+    const summaryItems = (hasContext && !showAll) ? matching : all;
+    if(el.disruptionSummary){
+      if(collapsed){
+        const importantItems = summaryItems.filter(isHimImportant);
+        const severe = hasContext && importantItems.length > 0;
+        const icon = !hasContext ? 'ℹ️' : (severe ? '🔴' : 'ℹ️');
+        let text;
+        if(!hasContext){
+          text = 'Verkehrshinweise anzeigen';
+        }else if(showAll){
+          text = `Alle ${summaryItems.length} Hinweise`;
+        }else if(importantItems.length){
+          const first = importantItems[0];
+          text = `<b>${importantItems.length}</b> wichtig`
+            + (first ? ` · ${escapeHtml(first.head)}` : '')
+            + (summaryItems.length > importantItems.length ? ` <span class="summary-more">+${summaryItems.length - importantItems.length}</span>` : '');
+        }else{
+          text = `<b>${summaryItems.length}</b> ${summaryItems.length === 1 ? 'Hinweis' : 'Hinweise'}`;
+        }
+        el.disruptionSummary.innerHTML = `${icon} ${text}`;
+        el.disruptionBanner.classList.toggle('severe', severe);
+      }else{
+        el.disruptionBanner.classList.remove('severe');
+      }
+      el.disruptionSummary.hidden = !collapsed;
+    }
+    if(el.btnDisruptionToggle){
+      el.btnDisruptionToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      el.btnDisruptionToggle.title = collapsed ? 'Hinweise anzeigen' : 'Hinweise einklappen';
+    }
+    if(el.disruptionBody) el.disruptionBody.hidden = collapsed;
+    el.disruptionBanner.classList.toggle('collapsed', collapsed);
+
+    if(collapsed){
+      el.disruptionBanner.hidden = false;
+      syncDisruptionSheet();
+      return;
     }
 
     if(!shownItems.length){
@@ -2631,6 +2822,25 @@
       el.disruptionList.innerHTML = html;
     }
     el.disruptionBanner.hidden = false;
+    syncDisruptionSheet();
+  }
+
+  function syncDisruptionSheet(){
+    if(!el.disruptionBanner) return;
+    const open = window.matchMedia('(max-width:640px)').matches
+      && !el.disruptionBanner.hidden
+      && !el.disruptionBanner.classList.contains('collapsed');
+    if(el.disruptionBackdrop) el.disruptionBackdrop.hidden = !open;
+    document.body.classList.toggle('disruption-sheet-open', !!open);
+  }
+
+  function collapseDisruptionSheet(){
+    if(!el.disruptionBanner || el.disruptionBanner.hidden) return;
+    if(el.disruptionBanner.classList.contains('collapsed')) return;
+    if(!window.matchMedia('(max-width:640px)').matches) return;
+    himState.collapsed = true;
+    try{ sessionStorage.setItem('luxbus_him_collapsed', '1'); }catch(_){}
+    renderDisruptionBanner(himState.items);
   }
 
   async function loadDisruptions(force){
@@ -2650,7 +2860,7 @@
           refreshDepartureDisruptions();
           return;
         }
-      }catch(_){}
+      }catch(e){ console.error('HIM cache render failed', e); }
     }
     himState.loading = true;
     try{
@@ -2829,6 +3039,10 @@
     favLineWrap: document.getElementById('favLineWrap'),
     favLineChips: document.getElementById('favLineChips'),
     btnFavLinesAll: document.getElementById('btnFavLinesAll'),
+    homeQuickSearch: document.getElementById('homeQuickSearch'),
+    btnHomeQuickSearch: document.getElementById('btnHomeQuickSearch'),
+    homeQuickResults: document.getElementById('homeQuickResults'),
+    homeDepControls: document.getElementById('homeDepControls'),
     homeDepTitle: document.getElementById('homeDepTitle'),
     btnHomeFav: document.getElementById('btnHomeFav'),
     btnHomeMap: document.getElementById('btnHomeMap'),
@@ -2922,6 +3136,12 @@
     disruptionFilters: document.getElementById('disruptionFilters'),
     disruptionSearch: document.getElementById('disruptionSearch'),
     disruptionCat: document.getElementById('disruptionCat'),
+    btnDisruptionImportant: document.getElementById('btnDisruptionImportant'),
+    disruptionBackdrop: document.getElementById('disruptionBackdrop'),
+    disruptionBody: document.getElementById('disruptionBody'),
+    disruptionSummary: document.getElementById('disruptionSummary'),
+    disruptionTitle: document.getElementById('disruptionTitle'),
+    btnDisruptionToggle: document.getElementById('btnDisruptionToggle'),
     btnDisruptionScope: document.getElementById('btnDisruptionScope'),
     btnDisruptionRefresh: document.getElementById('btnDisruptionRefresh'),
     btnDisruptionClose: document.getElementById('btnDisruptionClose'),
@@ -3064,6 +3284,13 @@
     himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
     renderDisruptionBanner(himState.items);
   });
+  if(el.btnDisruptionImportant) el.btnDisruptionImportant.addEventListener('click', ()=>{
+    himState.importantOnly = !himState.importantOnly;
+    himState.expanded = false;
+    himState.groupExpanded = {akut: false, dauer: false, hinweis: false};
+    try{ sessionStorage.setItem('luxbus_him_important', himState.importantOnly ? '1' : '0'); }catch(_){}
+    renderDisruptionBanner(himState.items);
+  });
   if(el.disruptionList) el.disruptionList.addEventListener('click', (e)=>{
     const showAllBtn = e.target.closest('[data-him-show-all]');
     if(showAllBtn){
@@ -3137,9 +3364,34 @@
       }
     }
   });
+  if(el.btnDisruptionToggle) el.btnDisruptionToggle.addEventListener('click', ()=>{
+    himState.collapsed = !himState.collapsed;
+    try{ sessionStorage.setItem('luxbus_him_collapsed', himState.collapsed ? '1' : '0'); }catch(_){}
+    renderDisruptionBanner(himState.items);
+  });
+  if(el.disruptionSummary) el.disruptionSummary.addEventListener('click', ()=>{
+    himState.collapsed = false;
+    try{ sessionStorage.setItem('luxbus_him_collapsed', '0'); }catch(_){}
+    renderDisruptionBanner(himState.items);
+  });
   if(el.btnDisruptionClose) el.btnDisruptionClose.addEventListener('click', ()=>{
     sessionStorage.setItem('luxbus_him_hidden', '1');
     if(el.disruptionBanner) el.disruptionBanner.hidden = true;
+    syncDisruptionSheet();
+  });
+  if(el.disruptionBackdrop) el.disruptionBackdrop.addEventListener('click', ()=>{
+    himState.collapsed = true;
+    try{ sessionStorage.setItem('luxbus_him_collapsed', '1'); }catch(_){}
+    renderDisruptionBanner(himState.items);
+  });
+  window.addEventListener('resize', ()=>{ syncDisruptionSheet(); });
+  document.addEventListener('keydown', (event)=>{
+    if(event.key === 'Escape' && !tripSheetState.open && el.disruptionBanner
+      && !el.disruptionBanner.hidden && !el.disruptionBanner.classList.contains('collapsed')){
+      himState.collapsed = true;
+      try{ sessionStorage.setItem('luxbus_him_collapsed', '1'); }catch(_){}
+      renderDisruptionBanner(himState.items);
+    }
   });
   setTimeout(()=>{
     if(sessionStorage.getItem('luxbus_him_hidden') !== '1') loadDisruptions(false);
@@ -3154,7 +3406,9 @@
   el.tabCompaniesBtn.addEventListener('click', ()=>switchTab('companies'));
   el.tabMapBtn.addEventListener('click', ()=>switchTab('map'));
   function switchTab(tab){
+    const prevTab = activeTab;
     activeTab = tab;
+    if(prevTab !== tab) collapseDisruptionSheet();
     el.tabHomeBtn.classList.toggle('active', tab==='home');
     el.tabSearchBtn.classList.toggle('active', tab==='search');
     el.tabRouteBtn.classList.toggle('active', tab==='route');
@@ -3748,6 +4002,102 @@
     }
     const filtered = allStops().filter(s => (s.name||'').toLowerCase().includes(q) || (s.id||'').toLowerCase().includes(q));
     renderSuggestions(filtered);
+  });
+
+  /* Startseite: Schnellsuche */
+  function hideHomeQuick(){
+    if(!el.homeQuickResults) return;
+    el.homeQuickResults.hidden = true;
+    el.homeQuickResults.innerHTML = '';
+  }
+
+  function renderHomeQuick(query){
+    if(!el.homeQuickResults) return;
+    const q = hafasNorm(query);
+    if(!q){
+      hideHomeQuick();
+      return;
+    }
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const matches = [];
+    for(const stop of allStops()){
+      const hay = hafasNorm(stop.name);
+      if(!tokens.every(tok=>hay.includes(tok))) continue;
+      matches.push(stop);
+      if(matches.length >= 8) break;
+    }
+    el.homeQuickResults.innerHTML = '';
+    if(!matches.length){
+      el.homeQuickResults.innerHTML = '<div class="home-quick-empty">Keine Haltestelle gefunden.</div>';
+      el.homeQuickResults.hidden = false;
+      return;
+    }
+    matches.forEach(stop=>{
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'home-quick-item';
+      btn.innerHTML = `📍 ${escapeHtml(stop.name)}<small>${escapeHtml(stop.id)}</small>`;
+      btn.addEventListener('click', ()=>{
+        if(el.homeQuickSearch) el.homeQuickSearch.value = stop.name;
+        hideHomeQuick();
+        showDepartures(stop.id, stop.name);
+        switchTab('home');
+      });
+      el.homeQuickResults.appendChild(btn);
+    });
+    el.homeQuickResults.hidden = false;
+  }
+
+  function runHomeQuickSearch(){
+    const query = (el.homeQuickSearch && el.homeQuickSearch.value || '').trim();
+    if(!query){
+      hideHomeQuick();
+      return;
+    }
+    const q = hafasNorm(query);
+    const matches = allStops().filter(stop=>hafasNorm(stop.name).includes(q));
+    if(matches.length === 1){
+      const stop = matches[0];
+      el.homeQuickSearch.value = stop.name;
+      hideHomeQuick();
+      showDepartures(stop.id, stop.name);
+      switchTab('home');
+      return;
+    }
+    if(matches.length > 1){
+      renderHomeQuick(query);
+      return;
+    }
+    hideHomeQuick();
+    switchTab('search');
+    if(el.stopSearch){
+      el.stopSearch.value = query;
+      el.stopSearch.dispatchEvent(new Event('input', {bubbles:true}));
+      el.stopSearch.focus();
+    }
+  }
+
+  if(el.homeQuickSearch){
+    el.homeQuickSearch.addEventListener('input', ()=>renderHomeQuick(el.homeQuickSearch.value));
+    el.homeQuickSearch.addEventListener('keydown', (event)=>{
+      if(event.key === 'Enter'){
+        event.preventDefault();
+        runHomeQuickSearch();
+      }else if(event.key === 'Escape'){
+        hideHomeQuick();
+      }
+    });
+    el.homeQuickSearch.addEventListener('focus', ()=>{
+      if((el.homeQuickSearch.value || '').trim()) renderHomeQuick(el.homeQuickSearch.value);
+    });
+  }
+  if(el.btnHomeQuickSearch){
+    el.btnHomeQuickSearch.addEventListener('click', runHomeQuickSearch);
+  }
+  document.addEventListener('click', (event)=>{
+    if(!el.homeQuickResults || el.homeQuickResults.hidden) return;
+    if(event.target.closest('.home-quick')) return;
+    hideHomeQuick();
   });
 
   /* Linienfilter für Abfahrten */
@@ -5598,8 +5948,10 @@
         .join(' | ');
       const disruptionSevere = !!disruptions.length && (disruptions[0].severity ?? 0) === 0;
       const disruptionBadge = disruptions.length
-        ? `<button type="button" class="dep-disruption${disruptionSevere ? ' severe' : ''}" data-him-key="${escapeHtml(himItemKey(disruptions[0]))}" title="${escapeHtml(disruptionTitle)}">
-            ⚠️ ${escapeHtml(disruptionHeads[0])}${disruptionHeads.length > 1 ? ` +${disruptionHeads.length - 1}` : ''}
+        ? `<button type="button" class="dep-disruption${disruptionSevere ? ' severe' : ''}" data-him-key="${escapeHtml(himItemKey(disruptions[0]))}" title="${escapeHtml(disruptionTitle)}" aria-label="Hinweis: ${escapeHtml(disruptionTitle)}">
+            <span aria-hidden="true">⚠️</span>
+            <span class="dd-label">${escapeHtml(disruptionHeads[0])}${disruptionHeads.length > 1 ? ` +${disruptionHeads.length - 1}` : ''}</span>
+            <span class="dd-count" aria-hidden="true">${disruptionHeads.length > 1 ? disruptionHeads.length : ''}</span>
           </button>`
         : '';
       li.innerHTML = `
