@@ -95,6 +95,33 @@
     .tab-btn{padding:9px 6px;font-size:0.82rem;border-bottom-width:2px;border-radius:8px 8px 0 0}
   }
 
+  /* Mobile Bottom-Navigation */
+  .bottom-nav{display:none}
+  @media(max-width:640px){
+    .tabs{display:none}
+    .bottom-nav{
+      display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+      position:fixed;left:0;right:0;bottom:0;z-index:180;
+      background:var(--card);border-top:1px solid var(--border);
+      padding:4px 4px calc(4px + env(safe-area-inset-bottom));
+      box-shadow:0 -6px 18px rgba(15,23,42,.10)
+    }
+    .bottom-nav-btn{
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+      min-width:0;padding:6px 2px;border:none;border-radius:10px;background:transparent;
+      color:var(--muted);font:inherit;font-size:0.6rem;font-weight:700;cursor:pointer;
+      transition:background .15s,color .15s
+    }
+    .bottom-nav-btn .bn-icon{font-size:1.15rem;line-height:1.15}
+    .bottom-nav-btn .bn-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bottom-nav-btn.active{color:var(--lux-blue);background:rgba(0,158,219,.12)}
+    .bottom-nav-btn:active{transform:scale(.96)}
+    body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+    #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+    .install-banner{bottom:calc(76px + env(safe-area-inset-bottom))}
+    .update-banner{bottom:calc(136px + env(safe-area-inset-bottom))}
+  }
+
   .grid{display:block}
   .tab-panel{display:none;grid-template-columns:1fr;gap:20px}
   .tab-panel.active{display:grid}
@@ -146,6 +173,57 @@
   .dep-controls>summary::after{content:'▾';color:var(--muted);font-size:0.72rem}
   .dep-controls[open]>summary::after{content:'▴'}
   .dep-controls[open]>summary{margin-bottom:10px}
+
+  /* Netz- & Live-Statistik */
+  .stats-details{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+  .stats-details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:800;color:var(--muted)}
+  .stats-details>summary::-webkit-details-marker{display:none}
+  .stats-details>summary>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stats-details>summary::after{content:'▾';margin-left:auto;font-size:0.72rem}
+  .stats-details[open]>summary::after{content:'▴'}
+  .stats-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .stat-tile{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0}
+  .stat-tile b{display:block;font-size:1.1rem;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--text)}
+  .stat-tile span{display:block;font-size:0.7rem;color:var(--muted);font-weight:700;margin-top:1px}
+  .stats-breakdown{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+  .stats-breakdown-title{font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-bottom:6px}
+  .stats-bars{display:flex;flex-direction:column;gap:5px}
+  .stats-bar{display:grid;grid-template-columns:minmax(54px,86px) minmax(0,1fr) auto;gap:7px;align-items:center;font-size:0.72rem}
+  .stats-bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+  .stats-bar-track{height:7px;background:var(--surface-soft);border:1px solid var(--border);border-radius:999px;overflow:hidden}
+  .stats-bar-track i{display:block;height:100%;background:linear-gradient(90deg,var(--lux-blue),#38bdf8);border-radius:999px}
+  .stats-bar-count{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:800}
+  .stats-breakdown-more{margin-top:5px;font-size:0.68rem;color:var(--muted)}
+  .stats-chart{margin-top:12px;padding-top:10px;border-top:1px dashed var(--border)}
+  .stats-hours{display:flex;align-items:flex-end;gap:2px;height:64px;margin-top:4px}
+  .stats-hour{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+  .stats-hour i{display:block;width:100%;min-height:2px;max-height:calc(100% - 10px);background:linear-gradient(180deg,#38bdf8,var(--lux-blue));border-radius:2px 2px 0 0;opacity:0.55;transition:opacity .2s}
+  .stats-hour.now i{opacity:1;background:linear-gradient(180deg,#fbbf24,#f59e0b)}
+  .stats-hour span{display:block;height:10px;line-height:10px;text-align:center;font-size:0.5rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .stats-hour.good i{opacity:1;background:linear-gradient(180deg,#4ade80,#16a34a)}
+  .stats-hour.warn i{opacity:1;background:linear-gradient(180deg,#fbbf24,#d97706)}
+  .stats-hour.bad i{opacity:1;background:linear-gradient(180deg,#f87171,#dc2626)}
+  .stats-hour.no-data i{background:transparent;border:1px dashed var(--border);opacity:0.6}
+  .stats-compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:4px}
+  .stats-compare-item{background:var(--surface-soft);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0}
+  .stats-compare-item>span{display:block;font-size:0.64rem;font-weight:800;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stats-compare-item>b{display:block;font-size:1rem;font-variant-numeric:tabular-nums;margin-top:1px}
+  .stats-compare-delta{display:block;font-style:normal;font-size:0.66rem;font-weight:800;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stats-compare-delta.good{color:#15803d}
+  .stats-compare-delta.bad{color:#b91c1c}
+  .stats-compare-delta small{font-weight:600;color:var(--muted);margin-left:3px}
+  .stats-delay-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-top:1px solid var(--border);font-size:0.75rem}
+  .stats-delay-row:first-child{border-top:0;padding-top:0}
+  .stats-delay-line{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stats-delay-line small{font-weight:600;color:var(--muted);margin-left:5px}
+  .stats-delay-avg{font-weight:800;color:#b45309;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .stats-delay-meta{grid-column:1/-1;font-size:0.65rem;color:var(--muted);margin-top:-1px}
+  .stats-delay-empty{font-size:0.7rem;color:var(--muted);padding:2px 0}
+  [data-theme="dark"] .stats-compare-delta.good{color:#4ade80}
+  [data-theme="dark"] .stats-compare-delta.bad{color:#f87171}
+  [data-theme="dark"] .stats-delay-avg{color:#fbbf24}
+  .mute-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:7px 9px;border:1px dashed var(--border);border-radius:9px;font-size:0.72rem;color:var(--muted);line-height:1.35}
+  .mute-summary[hidden]{display:none}
 
   .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--transition)}
   .card:hover{box-shadow:var(--shadow)}
@@ -223,6 +301,58 @@
   }
   .time{grid-area:time;font-size:1.35rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.15}
   .countdown{font-size:0.78rem;color:var(--muted);font-weight:700;margin-top:2px}
+  .leave-note{display:inline-block;font-size:0.7rem;font-weight:800;color:var(--muted);margin-top:3px;line-height:1.2;white-space:nowrap}
+  .leave-note.now{color:#b45309}
+  .dep-day-filter{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+  .dep-day-filter[hidden]{display:none}
+  .day-chip{background:var(--surface-soft);border:1px solid var(--border);color:var(--muted);font-size:0.76rem;font-weight:700;padding:5px 12px;border-radius:999px;cursor:pointer;transition:var(--transition)}
+  .day-chip:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
+  .day-chip.active{background:var(--lux-blue);border-color:var(--lux-blue);color:#fff}
+  .dep-view-toggle{display:flex;gap:4px;margin:0 0 10px;padding:3px;background:var(--surface-soft);border:1px solid var(--border);border-radius:999px;width:max-content;max-width:100%}
+  .dep-view-toggle[hidden]{display:none}
+  .view-chip{background:none;border:0;color:var(--muted);font-size:0.76rem;font-weight:800;padding:4px 12px;border-radius:999px;cursor:pointer}
+  .view-chip.active{background:var(--surface);color:var(--lux-blue);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+  .line-chip-row{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin:0 0 10px;padding-bottom:2px;scrollbar-width:none}
+  .line-chip-row::-webkit-scrollbar{display:none}
+  .line-chip-row[hidden]{display:none}
+  .line-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:var(--surface-soft);border:1px solid var(--border);color:var(--text);font-size:0.76rem;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;transition:var(--transition)}
+  .line-chip:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
+  .line-chip.active{background:var(--lux-blue);border-color:var(--lux-blue);color:#fff}
+  .line-chip .line-count{font-size:0.66rem;font-weight:700;opacity:0.7}
+  .line-chip .line-warn{font-size:0.7rem;line-height:1;color:#b45309;cursor:pointer;padding:0 1px;border-radius:4px}
+  .line-chip .line-warn:hover{background:rgba(180,83,9,.12)}
+  .dep-group-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 4px 2px;margin-top:2px}
+  .dep-group-head .line{font-size:0.78rem;padding:3px 8px;min-width:auto}
+  .dep-group-meta{font-size:0.74rem;font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .direct-dest{margin-top:14px;border-top:1px solid var(--border);padding-top:10px}
+  .direct-dest[hidden]{display:none}
+  .direct-dest>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:800;color:var(--muted)}
+  .direct-dest>summary::-webkit-details-marker{display:none}
+  .direct-dest>summary::after{content:'▾';margin-left:auto;font-size:0.72rem}
+  .direct-dest[open]>summary::after{content:'▴'}
+  .direct-dest-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:320px;overflow-y:auto}
+  .direct-dest-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);cursor:pointer;transition:var(--transition)}
+  .direct-dest-row:hover{border-color:var(--lux-blue);background:var(--surface-soft)}
+  .direct-dest-row .line{font-size:0.74rem;padding:3px 8px;min-width:auto}
+  .dd-name{display:block;font-weight:700;font-size:0.85rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dd-sub{display:block;font-size:0.72rem;color:var(--muted);font-weight:600}
+  .dd-arrow{color:var(--lux-blue);font-weight:800}
+  .commute-legs{display:flex;gap:6px;flex-wrap:wrap;margin:0}
+  .commute-legs[hidden]{display:none}
+  .commute-leg-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:0.74rem;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;opacity:.72}
+  .commute-leg-chip.active{background:#fff;border-color:#fff;color:#1e3a8a;opacity:1}
+  .commute-remind{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+  .commute-remind.active{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+  .commute-alarm.active{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+  .dep-remind{display:inline-flex;align-items:center;justify-content:center;margin-top:4px;background:var(--surface-soft);border:1px solid var(--border);color:var(--muted);font-size:0.72rem;line-height:1;padding:3px 6px;border-radius:8px;cursor:pointer}
+  .dep-remind:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
+  .dep-remind.active{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+  .home-recent-routes{margin:0 0 14px;padding:10px 12px;background:var(--surface-soft);border:1px solid var(--border);border-radius:var(--radius-sm)}
+  .home-recent-routes[hidden]{display:none}
+  .home-recent-label{font-size:0.7rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px}
+  .home-recent-chips{display:flex;gap:6px;flex-wrap:wrap}
+  .home-recent-chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:5px 10px;font-size:0.76rem;font-weight:600;color:var(--text);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .home-recent-chip:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
   .line-badge{font-size:0.8rem;font-weight:800;padding:4px 9px;border-radius:8px;color:#fff;display:inline-block;min-width:26px;text-align:center}
   .line.bus{background:#16a34a}
   .line.train{background:#be185d}
@@ -411,6 +541,13 @@
   .fav-remind{margin-left:auto;background:var(--surface-soft);border:1px solid var(--border);color:var(--text);font-size:0.72rem;padding:3px 8px;border-radius:10px;cursor:pointer}
   .fav-remind:hover{background:var(--border)}
   .fav-remind.active{background:#dbeafe;color:#1e40af;border-color:#bfdbfe}
+  .fav-more-btn{background:none;border:none;color:var(--lux-blue);font-size:0.72rem;font-weight:700;padding:2px 0;cursor:pointer;text-align:left}
+  .fav-more-btn:hover{text-decoration:underline}
+  .fav-more{display:flex;flex-direction:column;gap:5px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+  .fav-more[hidden]{display:none}
+  .fav-more-row{display:flex;flex-wrap:wrap;align-items:center;gap:7px;font-size:0.78rem}
+  .fav-more-row .fav-dir{font-size:0.72rem;white-space:normal}
+  .fav-more-row .leave-note{font-size:0.7rem}
 
   /* Route planner */
   .route-leg{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface)}
@@ -423,6 +560,7 @@
   .route-summary{padding:14px 16px;border-radius:var(--radius-sm);background:var(--surface-soft);border:1px solid var(--border);margin-bottom:12px;font-weight:700}
   .route-summary span{font-weight:500;color:var(--muted)}
   .route-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .route-recent{max-width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
   .route-options{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
   .route-sort-wrap{display:flex;align-items:center;gap:6px;font-size:0.76rem;font-weight:600;color:var(--muted)}
   .route-sort-wrap[hidden]{display:none}
@@ -480,6 +618,9 @@
   .line-fav-btn{flex:0 0 auto;margin-left:auto;background:var(--surface-soft);border:1px solid var(--border);color:var(--muted);font-size:1rem;line-height:1;padding:7px 10px;border-radius:10px;cursor:pointer}
   .line-fav-btn:hover{border-color:#f59e0b;color:#b45309}
   .line-fav-btn.active{background:#fef3c7;border-color:#fcd34d;color:#b45309}
+  .line-mute-btn{flex:0 0 auto;background:var(--surface-soft);border:1px solid var(--border);color:var(--muted);font-size:1rem;line-height:1;padding:7px 10px;border-radius:10px;cursor:pointer}
+  .line-mute-btn:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
+  .line-mute-btn.active{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1}
   .line-info{flex:1;min-width:0}
   .line-info .name{font-weight:700;font-size:0.88rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .line-info .meta{font-size:0.72rem;color:var(--muted);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
@@ -498,7 +639,36 @@
   .map-canvas{width:100%;height:58vh;min-height:360px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:#e8edf2;z-index:0}
   @media(min-width:768px){.map-canvas{height:70vh;min-height:480px}}
   .map-canvas .leaflet-container{font-family:inherit}
+  .map-card{min-width:0}
+  .map-head-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .map-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:0.72rem;color:var(--muted);font-weight:600;margin-top:10px}
+  .map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .map-route-stops{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto}
+  .map-route-stops[hidden]{display:none}
+  .map-route-stop{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;padding:6px 8px;border-radius:8px;cursor:pointer}
+  .map-route-stop:hover{background:var(--surface-soft)}
+  .map-route-stop .rst-time{font-variant-numeric:tabular-nums;font-size:0.76rem;font-weight:700;color:var(--muted)}
+  .map-route-stop .rst-name{font-size:0.82rem;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .map-popup-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .leaflet-popup-content .map-popup-actions button{margin-top:0}
   .leaflet-popup-content button{margin-top:6px}
+  .map-popup-deps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+  .map-popup-dep{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;align-items:baseline;font-size:0.76rem;padding:3px 4px;margin:0 -4px;border-radius:6px;cursor:pointer}
+  .map-popup-dep:hover,.map-popup-dep:focus-visible{background:var(--surface-soft);outline:none}
+  .map-popup-dep .mpd-time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--text)}
+  .map-popup-dep .mpd-line{font-size:0.68rem;padding:1px 5px}
+  .map-popup-dep .mpd-dir{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+  .map-popup-dep .mpd-meta{grid-column:1/-1;display:flex;gap:6px;align-items:center;font-size:0.68rem;color:var(--muted)}
+  .mpd-live{color:#16a34a;font-weight:700}
+  .mpd-late{color:#b91c1c;font-weight:700}
+  .map-popup-deps-empty{font-size:0.75rem;color:var(--muted);margin-top:6px}
+  .map-filter-chips{margin:10px 0 0;gap:6px}
+  .map-filter-chips .filter-chip{padding:5px 10px;font-size:0.75rem}
+  .map-cluster{display:flex;align-items:center;justify-content:center;background:rgba(0,158,219,.92);border:2px solid #fff;border-radius:50%;color:#fff;font-weight:800;font-size:12px;line-height:1;box-shadow:0 3px 10px rgba(15,23,42,.28);cursor:pointer}
+  .map-cluster:hover{background:rgba(0,127,175,.96)}
+  .map-cluster span{pointer-events:none}
+  [data-theme="dark"] .map-cluster{border-color:#0f172a}
+  [data-theme="dark"] .map-canvas .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.86) contrast(.92)}
   .line-count{flex:0 0 auto;font-size:0.7rem;color:var(--muted);font-weight:600}
   .line-detail-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px}
   .line-detail-head h3{margin:0 0 3px;font-size:1.15rem;line-height:1.3;color:var(--text)}
@@ -598,9 +768,11 @@
   .recent-chips{display:flex;flex-wrap:wrap;gap:6px}
   .recent-chip{font:inherit;font-size:0.76rem;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid var(--border);background:var(--surface-soft);color:var(--text);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .recent-chip:hover{border-color:var(--lux-blue);background:var(--surface)}
-  .dep-open-row{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;margin-top:2px}
+  .dep-open-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
   .dep-open-hint{font-size:0.72rem;font-weight:800;color:var(--lux-blue);letter-spacing:.2px}
   .dep-clickable:hover .dep-open-hint{text-decoration:underline}
+  .dep-share{background:none;border:1px solid var(--border);color:var(--muted);font-size:0.7rem;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .dep-share:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
 
   /* Fahrtverlauf / Live-Verlauf (Bottom-Sheet bzw. Dialog) */
   .trip-sheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:0}
@@ -733,6 +905,15 @@
     <button type="button" class="tab-btn" id="tabMapBtn" data-tab="map">🗺️ Karte</button>
   </div>
 
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <button type="button" class="bottom-nav-btn active" data-nav="home" aria-label="Abfahrten"><span class="bn-icon" aria-hidden="true">🏠</span><span class="bn-label">Abfahrten</span></button>
+    <button type="button" class="bottom-nav-btn" data-nav="search" aria-label="Suche"><span class="bn-icon" aria-hidden="true">🔍</span><span class="bn-label">Suche</span></button>
+    <button type="button" class="bottom-nav-btn" data-nav="route" aria-label="Route"><span class="bn-icon" aria-hidden="true">🧭</span><span class="bn-label">Route</span></button>
+    <button type="button" class="bottom-nav-btn" data-nav="lines" aria-label="Linien"><span class="bn-icon" aria-hidden="true">🚌</span><span class="bn-label">Linien</span></button>
+    <button type="button" class="bottom-nav-btn" data-nav="companies" aria-label="Unternehmen"><span class="bn-icon" aria-hidden="true">🏢</span><span class="bn-label">Firmen</span></button>
+    <button type="button" class="bottom-nav-btn" data-nav="map" aria-label="Karte"><span class="bn-icon" aria-hidden="true">🗺️</span><span class="bn-label">Karte</span></button>
+  </nav>
+
   <div class="grid">
     <!-- STARTSEITE -->
     <section id="tab-home" class="tab-panel active home-panel">
@@ -751,13 +932,17 @@
             <div class="commute-title" id="commuteTitle">—</div>
           </div>
           <div class="commute-actions">
-            <button type="button" id="btnCommuteEdit" class="ghost small" title="Pendelstrecke auf die aktuelle Haltestelle und den Linienfilter setzen">ändern</button>
+            <button type="button" id="btnCommuteAlarm" class="ghost small" title="Werktags-Erinnerung zur Losgehen-Zeit" aria-label="Pendelalarm" aria-pressed="false">🔕</button>
+            <button type="button" id="btnCommuteBack" class="ghost small" title="Aktuelle Haltestelle als Rückweg speichern">↩︎ Rückweg</button>
+            <button type="button" id="btnCommuteEdit" class="ghost small" title="Aktuelle Haltestelle für den aktiven Weg übernehmen">ändern</button>
             <button type="button" id="btnCommuteClear" class="ghost small" title="Pendelstrecke entfernen" aria-label="Pendelstrecke entfernen">✕</button>
           </div>
         </div>
+        <div class="commute-legs" id="commuteLegs" hidden></div>
         <div class="commute-body">
           <div class="commute-next" id="commuteNext">Keine Abfahrt gefunden</div>
           <div class="commute-alerts" id="commuteAlerts" hidden></div>
+          <button type="button" id="btnCommuteRemind" class="ghost small commute-remind" hidden>🔔</button>
           <button type="button" id="btnCommuteOpen" class="ghost small commute-open">Abfahrten öffnen ›</button>
         </div>
       </section>
@@ -765,17 +950,41 @@
       <section class="card home-departures">
         <div class="card-header"><h2 id="homeDepTitle">Nächste Abfahrten</h2>
           <div class="dep-head-actions">
+            <button type="button" id="btnShareStop" class="ghost small" title="Haltestelle teilen" aria-label="Haltestelle teilen" hidden>↗</button>
+            <button type="button" id="btnHomeMute" class="ghost small" title="Hinweise für diese Haltestelle 24 h ausblenden" aria-label="Hinweise für diese Haltestelle stummschalten" hidden>🔕</button>
             <button type="button" id="btnHomeCommute" class="ghost small" title="Aktuelle Haltestelle als Pendelstrecke speichern" aria-label="Als Pendelstrecke speichern" hidden>📌 Pendel</button>
             <button type="button" id="btnHomeMap" class="ghost small" title="Haltestelle auf der Karte zeigen" aria-label="Haltestelle auf der Karte zeigen" hidden>🗺️</button>
             <button type="button" id="btnHomeFav" class="ghost small" title="Haltestelle zu Favoriten hinzufügen" hidden>☆ Favorit</button>
           </div>
         </div>
         <div class="card-body">
+          <div class="dep-day-filter" id="homeDayFilter" hidden>
+            <button type="button" class="day-chip active" data-day="0">Heute</button>
+            <button type="button" class="day-chip" data-day="1">Morgen</button>
+            <button type="button" class="day-chip" data-day="2">Übermorgen</button>
+          </div>
+          <div class="dep-view-toggle" id="homeDepViewToggle" hidden>
+            <button type="button" class="view-chip active" data-view="list">Liste</button>
+            <button type="button" class="view-chip" data-view="line">Nach Linie</button>
+          </div>
+          <div class="line-chip-row" id="homeLineChips" hidden></div>
           <details id="homeDepControls" class="dep-controls" open>
             <summary>⚙️ Filter &amp; Live</summary>
             <div class="field" style="margin-top:8px;margin-bottom:8px">
               <label>Linien filtern</label>
               <input type="text" id="homeDepFilter" placeholder="z. B. 4, CFL, Tram …">
+            </div>
+            <div class="field" style="margin-bottom:8px">
+              <label for="walkMinutes">Fußweg zur Haltestelle</label>
+              <select id="walkMinutes">
+                <option value="0">0 Min – direkt</option>
+                <option value="2">2 Min</option>
+                <option value="5">5 Min</option>
+                <option value="8">8 Min</option>
+                <option value="10">10 Min</option>
+                <option value="15">15 Min</option>
+              </select>
+              <div class="tiny-note muted" style="margin-top:4px">Bestimmt „Losgehen in …“ an den Abfahrten.</div>
             </div>
             <label class="route-check"><input type="checkbox" id="homeLiveOnly" class="live-only-check"><span>🔴 Nur Live-Abfahrten anzeigen</span></label>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
@@ -788,6 +997,10 @@
           <ul id="homeDepartures" class="departures" style="display:none"></ul>
           <div id="homeDepError" class="error" style="display:none;margin-top:10px"></div>
           <div id="homeDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
+          <details class="direct-dest" id="homeDirectDetails" hidden>
+            <summary id="homeDirectSummary">🧭 Direkt erreichbar – ohne Umstieg</summary>
+            <div class="direct-dest-list" id="homeDirectList"></div>
+          </details>
         </div>
       </section>
 
@@ -795,6 +1008,10 @@
         <div class="card-header"><h2>⭐ Deine Favoriten</h2></div>
         <div class="card-body">
           <p class="muted" style="margin:0 0 12px 0">Gespeicherte Haltestellen mit der nächsten Abfahrt.</p>
+          <div id="homeRecentRoutes" class="home-recent-routes" hidden>
+            <div class="home-recent-label">🧭 Zuletzt gesuchte Routen</div>
+            <div id="homeRecentChips" class="home-recent-chips"></div>
+          </div>
           <div id="favGrid" class="fav-grid">
             <div class="fav-empty" id="favEmpty">
               <b>Noch keine Favoriten</b><br>
@@ -826,6 +1043,39 @@
             <button type="button" id="btnNearbyStops" class="ghost small">📍 In der Nähe</button>
             <button type="button" id="btnAddFavSearch" class="secondary small">+ Haltestelle zu Favoriten hinzufügen</button>
           </div>
+
+          <details class="stats-details" id="statsDetails">
+            <summary><span id="statsSummaryText">📊 Netz &amp; Live</span></summary>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="stats-breakdown" id="statsBreakdown" hidden>
+              <div class="stats-breakdown-title">Fahrzeuge nach Unternehmen</div>
+              <div class="stats-bars" id="statsOperatorBars"></div>
+              <div class="stats-breakdown-more" id="statsBreakdownMore" hidden></div>
+            </div>
+            <div class="stats-chart" id="statsHourChart" hidden>
+              <div class="stats-breakdown-title">Fahrten heute nach Stunde</div>
+              <div class="stats-hours" id="statsHourBars" aria-label="Fahrten pro Stunde"></div>
+              <div class="stats-breakdown-more" id="statsHourNote"></div>
+            </div>
+            <div class="stats-chart" id="statsPunctChart" hidden>
+              <div class="stats-breakdown-title">Pünktlichkeit im Tagesverlauf</div>
+              <div class="stats-hours" id="statsPunctBars" aria-label="Pünktlichkeit pro Stunde"></div>
+              <div class="stats-breakdown-more" id="statsPunctNote"></div>
+            </div>
+            <div class="stats-breakdown" id="statsTopDelays" hidden>
+              <div class="stats-breakdown-title">Top-Verspätungen heute</div>
+              <div id="statsDelayList"></div>
+            </div>
+            <div class="stats-chart" id="statsCompare" hidden>
+              <div class="stats-breakdown-title">Vergleich mit gestern</div>
+              <div class="stats-compare" id="statsCompareGrid"></div>
+            </div>
+            <div class="tiny-note muted" id="statsNote" style="margin-top:8px">Wird geladen …</div>
+            <div class="mute-summary" id="muteSummary" hidden>
+              <span id="muteSummaryText"></span>
+              <button type="button" id="btnClearMutes" class="ghost small">alle aktivieren</button>
+            </div>
+          </details>
         </div>
       </aside>
     </section>
@@ -878,12 +1128,26 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px 0">
             <button type="button" class="ghost small" id="btnSearchLive">🔴 Live-Daten laden (mobiliteit.lu/CFL)</button>
           </div>
+          <div class="dep-day-filter" id="searchDayFilter" hidden>
+            <button type="button" class="day-chip active" data-day="0">Heute</button>
+            <button type="button" class="day-chip" data-day="1">Morgen</button>
+            <button type="button" class="day-chip" data-day="2">Übermorgen</button>
+          </div>
+          <div class="dep-view-toggle" id="searchDepViewToggle" hidden>
+            <button type="button" class="view-chip active" data-view="list">Liste</button>
+            <button type="button" class="view-chip" data-view="line">Nach Linie</button>
+          </div>
+          <div class="line-chip-row" id="searchLineChips" hidden></div>
           <div id="searchLiveStatus" class="tiny-note muted" style="display:none;margin-bottom:10px"></div>
           <div id="searchDemoNotice" class="demo-banner" hidden><b>⚠️ Demo-Daten:</b> Die angezeigten Zeiten sind Beispielwerte, keine echten Abfahrten.</div>
           <div id="searchDepEmpty" class="empty">Wähle eine Haltestelle aus der Liste.</div>
           <ul id="searchDepartures" class="departures" style="display:none"></ul>
           <div id="searchDepError" class="error" style="display:none;margin-top:10px"></div>
           <div id="searchDepUpdated" class="muted tiny-note" style="margin-top:8px;display:none"></div>
+          <details class="direct-dest" id="searchDirectDetails" hidden>
+            <summary id="searchDirectSummary">🧭 Direkt erreichbar – ohne Umstieg</summary>
+            <div class="direct-dest-list" id="searchDirectList"></div>
+          </details>
         </div>
       </section>
     </section>
@@ -943,6 +1207,7 @@
           <button type="button" id="btnRouteCalc" class="primary full" style="margin-top:12px">Verbindungen suchen</button>
           <div class="tiny-note" id="routeStatus" style="margin-top:10px">Start und Ziel eingeben, dann suchen.</div>
           <div class="tiny-note" id="routeLiveStatus" style="margin-top:8px;display:none"></div>
+          <div id="routeRecent" style="margin-top:12px" hidden></div>
           <div id="routeFavs" style="margin-top:12px"></div>
         </div>
       </aside>
@@ -1046,34 +1311,56 @@
 
     <!-- KARTE -->
     <section id="tab-map" class="tab-panel">
-      <aside class="card">
+      <aside class="card map-sidebar">
         <div class="card-header"><h2>🗺️ Haltestellen finden</h2></div>
         <div class="card-body">
           <div class="field">
             <label for="mapStopSearch">Haltestelle suchen</label>
-            <input type="text" id="mapStopSearch" placeholder="Name oder Haltestellen-ID …">
+            <input type="text" id="mapStopSearch" placeholder="Name oder Haltestellen-ID …" enterkeyhint="search">
+          </div>
+          <div class="filter-chip-group map-filter-chips" id="mapFilterChips" role="group" aria-label="Karte filtern">
+            <button type="button" class="filter-chip active" data-map-filter="all" aria-pressed="true">Alle</button>
+            <button type="button" class="filter-chip" data-map-filter="bus" aria-pressed="false">🚌 Bus</button>
+            <button type="button" class="filter-chip" data-map-filter="train" aria-pressed="false">🚆 Zug</button>
+            <button type="button" class="filter-chip" data-map-filter="tram" aria-pressed="false">🚊 Tram</button>
+            <button type="button" class="filter-chip" data-map-filter="soon" aria-pressed="false">🕒 &lt;30 Min</button>
+            <button type="button" class="filter-chip" data-map-filter="fav" aria-pressed="false">⭐ Favoriten</button>
           </div>
           <button type="button" id="mapBtnNearby" class="ghost small full">📍 In der Nähe suchen</button>
-          <ul id="mapStopList" class="stop-list" style="margin-top:14px"></ul>
+          <div class="map-legend">
+            <span><i style="background:#009edb"></i>Haltestelle</span>
+            <span><i style="background:#f59e0b"></i>Favorit</span>
+            <span><i style="background:#d52b1e"></i>Auswahl</span>
+            <span><i style="background:#7c3aed"></i>Route</span>
+          </div>
+          <ul id="mapStopList" class="stop-list" style="margin-top:12px"></ul>
           <div id="mapStopEmpty" class="empty" style="display:none">Keine Haltestellen gefunden.</div>
           <div class="field" style="margin-top:18px">
             <label for="mapLineSelect">Linienroute auf der Karte</label>
             <select id="mapLineSelect"><option value="">Keine Route</option></select>
           </div>
+          <div class="field" id="mapDirectionField" style="margin-top:10px" hidden>
+            <label for="mapDirectionSelect">Richtung</label>
+            <select id="mapDirectionSelect"></select>
+          </div>
+          <ul id="mapRouteStops" class="map-route-stops" hidden></ul>
           <div class="tiny-note" id="mapStatus" style="margin-top:10px">Karte wird vorbereitet …</div>
         </div>
       </aside>
 
-      <section class="card">
+      <section class="card map-card">
         <div class="card-header">
           <h2>Luxemburg · Haltestellenkarte</h2>
-          <button type="button" id="mapResetBtn" class="ghost small">Ganze Karte</button>
+          <div class="map-head-actions">
+            <button type="button" id="mapShareBtn" class="ghost small">🔗 Teilen</button>
+            <button type="button" id="mapResetBtn" class="ghost small">Ganze Karte</button>
+          </div>
         </div>
         <div class="card-body">
           <div id="map" class="map-canvas"></div>
           <div id="mapError" class="error" style="display:none;margin-top:10px"></div>
           <div class="tiny-note" style="margin-top:10px">
-            Karte: OpenStreetMap-Mitwirkende · Haltestellen aus den GTFS-Fahrplandaten. Keine Live-Positionen.
+            Haltestelle antippen: ⭐ speichert als Favorit, „Von hier“/„Nach hier“ übernimmt sie in den Routenplaner. <b>Enter</b> im Suchfeld springt zum ersten Treffer. Der letzte Kartenausschnitt wird automatisch gemerkt.
           </div>
         </div>
       </section>
@@ -1343,6 +1630,12 @@
     return p.h*3600 + p.m*60 + p.s;
   }
 
+  function leaveInfo(secs){
+    const mins = Math.max(0, Math.ceil((Number(secs) - nowSecs())/60));
+    const left = mins - walkMinutes;
+    return {text: left <= 0 ? 'jetzt los' : `los in ${left} min`, now: left <= 0, mins};
+  }
+
   async function loadGtfs(){
     if(typeof JSZip === 'undefined'){
       gtfsFailed = true;
@@ -1402,6 +1695,7 @@
       ]);
       buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt);
       linesIndex = null;
+      try{ mapState.dirCache.clear(); }catch(_){}
       gtfsReady = true;
     }catch(e){
       gtfsFailed = true;
@@ -1697,19 +1991,21 @@
     return fallback ? fallback.name : stopId;
   }
 
-  function realDepartures(stopId, limit=12){
+  function realDepartures(stopId, limit=12, dayOffset=0){
     const out = [];
     const list = gtfs.stopTimes.get(stopId);
     if(!list) return out;
     const ns = nowSecs();
-    for(let offset=0; offset<=1; offset++){
+    const future = dayOffset === 1 || dayOffset === 2;
+    const offsets = future ? [dayOffset] : [0,1];
+    for(const offset of offsets){
       const active = gtfs.activeByDate.get(offset);
       if(!active) continue;
       for(const e of list){
         const svc = gtfs.tripService.get(e.t);
         if(!svc || !active.has(svc)) continue;
         const absoluteSecs = e.s + offset*86400;
-        if(absoluteSecs < ns) continue;
+        if(!future && absoluteSecs < ns) continue;
         const routeId = gtfs.tripRoute.get(e.t);
         const rt = gtfs.routes.get(routeId);
         let dir = gtfs.tripHeadsign.get(e.t)||'';
@@ -1765,21 +2061,152 @@
       routeLong:'', secs:null, tomorrow:false, demo:true
     };
   }
-  function getDeparturesForStop(stopId){
-    const live = liveDeparturesForStop(stopId);
-    if(live) return live;
+  function getDeparturesForStop(stopId, dayOffset=0){
+    dayOffset = dayOffset === 1 || dayOffset === 2 ? dayOffset : 0;
+    if(dayOffset === 0){
+      const live = liveDeparturesForStop(stopId);
+      if(live) return live;
+    }
     if(gtfsReady && gtfs){
-      let list = realDepartures(stopId);
+      let list = realDepartures(stopId, dayOffset === 0 ? 12 : 20, dayOffset);
       if(!list.length){
         const name = stopName(stopId);
         const match = [...gtfs.stops.values()].find(s=>s.name===name);
-        if(match && match.id!==stopId) list = realDepartures(match.id);
+        if(match && match.id!==stopId) list = realDepartures(match.id, dayOffset === 0 ? 12 : 20, dayOffset);
       }
       if(list.length) return list;
     }
-    const embedded = DEPARTURES_DATA[stopId];
-    if(embedded && embedded.length) return embedded.map(asDemoDeparture);
-    return generateGenericDepartures(stopName(stopId)).map(asDemoDeparture);
+    if(dayOffset === 0){
+      const embedded = DEPARTURES_DATA[stopId];
+      if(embedded && embedded.length) return embedded.map(asDemoDeparture);
+      return generateGenericDepartures(stopName(stopId)).map(asDemoDeparture);
+    }
+    return [];
+  }
+
+  /* ---------- Direktziele ab einer Haltestelle (ohne Umstieg) ---------- */
+  let directDestCache = null;
+  function destinationArea(name){
+    return hafasNorm(name)
+      .replace(/\b(routiere|quai|quais|platform|gleis|p\+r)\b/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function computeDirectDestinations(stopId, dayOffset=0, limit=40){
+    if(!gtfsReady || !gtfs) return [];
+    const idx = gtfs.stopIndex.get(stopId);
+    if(idx == null) return [];
+    const bucket = Math.floor(nowSecs()/300);
+    const key = stopId + '|' + dayOffset + '|' + bucket;
+    if(directDestCache && directDestCache.key === key) return directDestCache.data;
+    const active = gtfs.activeByDate.get(dayOffset);
+    const list = gtfs.stopTimes.get(stopId);
+    if(!active || !list){ directDestCache = {key, data:[]}; return []; }
+    const ns = nowSecs();
+    const originArea = destinationArea(stopName(stopId));
+    const best = new Map();
+    for(const e of list){
+      const svc = gtfs.tripService.get(e.t);
+      if(!svc || !active.has(svc)) continue;
+      const depAbs = e.s + dayOffset*86400;
+      if(dayOffset === 0 && depAbs < ns - 60) continue;
+      const flat = gtfs.tripStops.get(e.t);
+      if(!flat) continue;
+      let pos = -1;
+      for(let i=0; i<flat.length; i+=4){
+        if(flat[i] === idx){ pos = i; break; }
+      }
+      if(pos < 0) continue;
+      const routeId = gtfs.tripRoute.get(e.t);
+      const rt = gtfs.routes.get(routeId);
+      const line = rt ? rt.short : '?';
+      const agencyName = rt ? gtfs.agencies.get(rt.agency) : '—';
+      const operatorAgency = operatorShort(agencyName);
+      let operatorDisplay = operatorAgency;
+      if(operatorAgency === 'RGTR' && rt){
+        const comp = rgtrOperatorForLine(rt.short, e.t);
+        operatorDisplay = comp ? comp + ' (RGTR)' : 'RGTR';
+      }
+      for(let i=pos+4; i<flat.length; i+=4){
+        const dIdx = flat[i];
+        if(dIdx < 0) continue;
+        const destId = gtfs.stopIds[dIdx];
+        if(!destId || destId === stopId) continue;
+        const destName = stopName(destId);
+        if(!destName || (originArea && destinationArea(destName) === originArea)) continue;
+        const arrSec = flat[i+1] || flat[i+2] || 0;
+        const arrAbs = arrSec + dayOffset*86400;
+        const travel = arrAbs - depAbs;
+        if(travel <= 0 || travel > 3*3600) continue;
+        const cur = best.get(destId);
+        if(!cur || arrAbs < cur.arrAbs){
+          best.set(destId, {
+            stopId: destId,
+            name: stopName(destId),
+            line,
+            mode: modeOf(rt ? rt.type : '3'),
+            operatorDisplay,
+            departAbs: depAbs,
+            arrAbs,
+            travel
+          });
+        }
+      }
+    }
+    const data = [...best.values()]
+      .sort((a,b)=> a.travel - b.travel || a.departAbs - b.departAbs)
+      .slice(0, limit);
+    directDestCache = {key, data};
+    return data;
+  }
+  function formatTravelDuration(secs){
+    const mins = Math.max(1, Math.round(secs/60));
+    if(mins < 60) return mins + ' Min';
+    const h = Math.floor(mins/60), m = mins % 60;
+    return h + ' Std' + (m ? ' ' + m + ' Min' : '');
+  }
+  function renderDirectDestinations(){
+    const blocks = [
+      { details: el.homeDirectDetails, summary: el.homeDirectSummary, list: el.homeDirectList },
+      { details: el.searchDirectDetails, summary: el.searchDirectSummary, list: el.searchDirectList }
+    ];
+    const show = !!currentStopId && gtfsReady && !!gtfs;
+    const dests = show ? computeDirectDestinations(currentStopId, departuresDay, 40) : [];
+    const ns = nowSecs();
+    blocks.forEach(block=>{
+      if(!block.details || !block.list) return;
+      if(!dests.length){
+        block.details.hidden = true;
+        block.list.innerHTML = '';
+        return;
+      }
+      block.details.hidden = false;
+      if(block.summary) block.summary.textContent = `🧭 ${dests.length} Ziele ohne Umstieg`;
+      block.list.innerHTML = dests.map((d, i)=>{
+        const depLabel = departuresDay === 0
+          ? (d.departAbs <= ns + 30 ? 'jetzt' : `in ${Math.max(1, Math.ceil((d.departAbs - ns)/60))} min`)
+          : fmtHms(d.departAbs % 86400) + ' Uhr';
+        return `<button type="button" class="direct-dest-row" data-dd-index="${i}">
+          <span class="line ${d.mode}">${escapeHtml(d.line)}</span>
+          <span><span class="dd-name">${escapeHtml(d.name)}</span><span class="dd-sub">${depLabel} · ${formatTravelDuration(d.travel)} · ${escapeHtml(d.operatorDisplay)}</span></span>
+          <span class="dd-arrow" aria-hidden="true">→</span>
+        </button>`;
+      }).join('');
+      block.list.querySelectorAll('.direct-dest-row').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const d = dests[+btn.dataset.ddIndex];
+          if(!d) return;
+          switchTab('route');
+          el.routeFrom.value = currentStopName || stopName(currentStopId);
+          el.routeTo.value = d.name;
+          setRouteMode('depart');
+          el.routeDay.value = String(departuresDay);
+          if(departuresDay === 0 && d.departAbs - nowSecs() < 60) setRouteTimeNow();
+          else el.routeTime.value = fmtHms(d.departAbs % 86400);
+          calculateRoute();
+        });
+      });
+    });
   }
 
   /* ---------- HAFAS Live-Abfahrten (mobiliteit.lu/CFL) ----------
@@ -1803,6 +2230,74 @@
     return hafasNorm(value)
       .replace(/^(bus|tram|zug|train)\s+/, '')
       .replace(/\s+/g, '');
+  }
+
+  /* Robuste Haltestellensuche: Akzente/Umlaute, deutsche/französische/luxemburgische
+     Synonyme (Hauptbahnhof → Gare, Flughafen → Findel …) und Wortteil-Treffer. */
+  const STOP_SEARCH_PHRASES = [
+    [/\b(hauptbahnhof|zentralbahnhof|central station|gare centrale|hbf)\b/g, 'luxembourg gare centrale'],
+    [/\b(flughafen|airport|aeroport|aéroport|lux airport)\b/g, 'findel'],
+    [/\b(luxemburg stadt|luxembourg ville)\b/g, 'luxembourg']
+  ];
+  const STOP_SEARCH_SYNONYMS = {
+    bahnhof:'gare', gare:'gare', station:'gare',
+    schule:'ecole', schoul:'ecole', school:'ecole',
+    kirche:'eglise', kierch:'eglise', church:'eglise',
+    markt:'marche', maart:'marche', market:'marche',
+    zentrum:'centre', center:'centre', centre:'centre',
+    platz:'place', plaz:'place',
+    bruecke:'pont', bruck:'pont', bridge:'pont',
+    schloss:'chateau', castle:'chateau',
+    friedhof:'cimetiere', cemetery:'cimetiere',
+    krankenhaus:'hopital', hospital:'hopital', spital:'hopital',
+    luxemburg:'luxembourg'
+  };
+  function stopNameNorm(stop){
+    if(!stop) return '';
+    if(stop._normName == null) stop._normName = hafasNorm(stop.name);
+    return stop._normName;
+  }
+  function stopSearchTokens(query){
+    let raw = String(query || '').toLowerCase();
+    for(const [re, rep] of STOP_SEARCH_PHRASES) raw = raw.replace(re, rep);
+    return hafasNorm(raw).split(/\s+/).filter(Boolean).map(tok=>{
+      const syn = STOP_SEARCH_SYNONYMS[tok];
+      return syn && syn !== tok ? [tok, syn] : [tok];
+    });
+  }
+  function stopSearchScore(stop, tokens){
+    if(!stop || !tokens.length) return 0;
+    const norm = stopNameNorm(stop);
+    if(!norm) return 0;
+    const words = norm.split(' ');
+    let score = 0;
+    for(const alts of tokens){
+      let best = 0;
+      for(const tok of alts){
+        if(!tok) continue;
+        if(norm === tok) best = Math.max(best, 120);
+        else if(words.includes(tok)) best = Math.max(best, 90);
+        else if(words.some(w=>w.startsWith(tok))) best = Math.max(best, 70);
+        else if(norm.startsWith(tok)) best = Math.max(best, 65);
+        else if(norm.includes(tok)) best = Math.max(best, 35);
+      }
+      if(!best) return 0;
+      score += best;
+    }
+    return score;
+  }
+  function searchStops(query, limit){
+    const tokens = stopSearchTokens(query);
+    if(!tokens.length) return [];
+    const scored = [];
+    for(const stop of allStops()){
+      const score = stopSearchScore(stop, tokens);
+      if(score > 0) scored.push({stop, score});
+    }
+    scored.sort((a,b)=> b.score - a.score
+      || stopNameNorm(a.stop).length - stopNameNorm(b.stop).length
+      || stopNameNorm(a.stop).localeCompare(stopNameNorm(b.stop)));
+    return scored.slice(0, limit || 25).map(entry=>entry.stop);
   }
 
   function hafasTimeToSecs(t){
@@ -2406,9 +2901,73 @@
     return item._textNorm;
   }
 
+  const HIM_MUTE_KEY = 'luxbus_him_mute_v1';
+  const HIM_MUTE_MS = 24*60*60*1000;
+  function getHimMutes(){
+    let store = {stops:{}, lines:{}};
+    try{
+      const parsed = JSON.parse(localStorage.getItem(HIM_MUTE_KEY) || 'null');
+      if(parsed && typeof parsed === 'object'){
+        store = {stops: parsed.stops || {}, lines: parsed.lines || {}};
+      }
+    }catch(_){}
+    const now = Date.now();
+    let changed = false;
+    for(const key of ['stops','lines']){
+      for(const entry of Object.keys(store[key])){
+        if(!(Number(store[key][entry]) > now)){ delete store[key][entry]; changed = true; }
+      }
+    }
+    if(changed){
+      try{ localStorage.setItem(HIM_MUTE_KEY, JSON.stringify(store)); }catch(_){}
+    }
+    return store;
+  }
+  function saveHimMutes(store){
+    try{ localStorage.setItem(HIM_MUTE_KEY, JSON.stringify(store)); }catch(_){}
+  }
+  function isStopMuted(name){
+    if(!name) return false;
+    const store = getHimMutes();
+    return !!store.stops[hafasNorm(name)];
+  }
+  function isLineMuted(line){
+    if(!line) return false;
+    const store = getHimMutes();
+    const key = hafasLineNorm(line);
+    return !!store.lines[key];
+  }
+  function setStopMuted(name, muted){
+    if(!name) return;
+    const store = getHimMutes();
+    const key = hafasNorm(name);
+    if(!key) return;
+    if(muted) store.stops[key] = Date.now() + HIM_MUTE_MS;
+    else delete store.stops[key];
+    saveHimMutes(store);
+  }
+  function setLineMuted(line, muted){
+    if(!line) return;
+    const store = getHimMutes();
+    const key = hafasLineNorm(line);
+    if(!key) return;
+    if(muted) store.lines[key] = Date.now() + HIM_MUTE_MS;
+    else delete store.lines[key];
+    saveHimMutes(store);
+  }
+  function himItemFullyMuted(item){
+    if(!item) return false;
+    const lines = item.lines || [];
+    if(lines.length && lines.every(isLineMuted)) return true;
+    const stops = item.stopNames || [];
+    if(stops.length && stops.every(isStopMuted)) return true;
+    return false;
+  }
+
   function disruptionsForDeparture(dep, stopNameValue){
     const items = himState.items || [];
     if(!items.length || !dep) return [];
+    if(isStopMuted(stopNameValue) || isLineMuted(dep.line)) return [];
     const strong = [];
     const weak = [];
     const stopNorm = stopNameValue ? hafasNorm(stopNameValue) : '';
@@ -2600,7 +3159,7 @@
     return 'akut';
   }
   function isHimImportant(item){
-    return !!item && (item.severity ?? 2) === 0;
+    return !!item && (item.severity ?? 2) === 0 && himGroupKey(item) === 'akut';
   }
   function disruptionItemHtml(item){
     const valid = item.validFrom || item.validTo
@@ -2644,7 +3203,12 @@
     }
     const ctx = disruptionContext();
     const hasContext = !!(ctx.stops.length || ctx.lines.length);
-    const matching = hasContext ? all.filter(item=>himItemMatchesContext(item, ctx)) : [];
+    const ctxMuted = (ctx.kind === 'stop' && ctx.stops.some(isStopMuted))
+      || (ctx.kind === 'line' && ctx.lines.some(isLineMuted))
+      || (ctx.kind === 'route' && ctx.lines.length > 0 && ctx.lines.every(isLineMuted));
+    const matching = hasContext && !ctxMuted
+      ? all.filter(item=>himItemMatchesContext(item, ctx) && !himItemFullyMuted(item))
+      : [];
     const showAll = himState.scope === 'all' || !hasContext;
     const scopeItems = (showAll ? all : matching).slice();
     const filterQ = hafasNorm(himState.filterQ || '');
@@ -2858,6 +3422,7 @@
           himState.loadedAt = cached.ts;
           if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(cached.items);
           refreshDepartureDisruptions();
+          renderStats();
           return;
         }
       }catch(e){ console.error('HIM cache render failed', e); }
@@ -2872,6 +3437,7 @@
       try{ localStorage.setItem(HIM_CACHE_KEY, JSON.stringify({ts: himState.loadedAt, items})); }catch(_){}
       if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(items);
       refreshDepartureDisruptions();
+      renderStats();
     }catch(err){
       himState.error = String(err && err.message || err);
       if(!himState.items.length){
@@ -2883,6 +3449,7 @@
             himState.loadedAt = cached.ts || 0;
             if(!sessionStorage.getItem('luxbus_him_hidden')) renderDisruptionBanner(cached.items);
             refreshDepartureDisruptions();
+            renderStats();
             toast('Störungshinweise nicht aktualisierbar – zeige letzten Stand');
           }else if(el.disruptionBanner){
             el.disruptionBanner.hidden = true;
@@ -2929,11 +3496,13 @@
         const items = parseHafasBoard(res);
         if(!items.length) throw new Error('Keine Live-Abfahrten gefunden');
         liveState.data.set(stopId, {items, ts: Date.now(), hafasStop});
+        recordLiveSample();
         liveState.lastError = null;
         liveState.lastFetched = Date.now();
         const now = luxParts();
         setLiveStatus(`● Live: mobiliteit.lu/CFL (HAFAS) · ${String(now.h).padStart(2,'0')}:${String(now.m).padStart(2,'0')} · Echtzeit-Verspätungen und Gleise, inoffizielle API`, false);
         if(currentStopId === stopId) renderCurrentDepartures();
+        renderStats();
         return items;
       }catch(err){
         liveState.lastError = String(err && err.message || err);
@@ -2967,6 +3536,7 @@
       }
       if(!autoRefresh) stopAutoRefresh();
       renderCurrentDepartures();
+      renderStats();
       return;
     }
     startAutoRefresh();
@@ -3043,8 +3613,49 @@
     btnHomeQuickSearch: document.getElementById('btnHomeQuickSearch'),
     homeQuickResults: document.getElementById('homeQuickResults'),
     homeDepControls: document.getElementById('homeDepControls'),
+    walkMinutes: document.getElementById('walkMinutes'),
+    statsDetails: document.getElementById('statsDetails'),
+    statsGrid: document.getElementById('statsGrid'),
+    statsBreakdown: document.getElementById('statsBreakdown'),
+    statsOperatorBars: document.getElementById('statsOperatorBars'),
+    statsBreakdownMore: document.getElementById('statsBreakdownMore'),
+    statsHourChart: document.getElementById('statsHourChart'),
+    statsHourBars: document.getElementById('statsHourBars'),
+    statsHourNote: document.getElementById('statsHourNote'),
+    statsPunctChart: document.getElementById('statsPunctChart'),
+    statsPunctBars: document.getElementById('statsPunctBars'),
+    statsPunctNote: document.getElementById('statsPunctNote'),
+    statsTopDelays: document.getElementById('statsTopDelays'),
+    statsDelayList: document.getElementById('statsDelayList'),
+    statsCompare: document.getElementById('statsCompare'),
+    statsCompareGrid: document.getElementById('statsCompareGrid'),
+    statsNote: document.getElementById('statsNote'),
+    statsSummaryText: document.getElementById('statsSummaryText'),
+    muteSummary: document.getElementById('muteSummary'),
+    muteSummaryText: document.getElementById('muteSummaryText'),
+    btnClearMutes: document.getElementById('btnClearMutes'),
     homeDepTitle: document.getElementById('homeDepTitle'),
+    homeDayFilter: document.getElementById('homeDayFilter'),
+    searchDayFilter: document.getElementById('searchDayFilter'),
+    homeDepViewToggle: document.getElementById('homeDepViewToggle'),
+    searchDepViewToggle: document.getElementById('searchDepViewToggle'),
+    homeLineChips: document.getElementById('homeLineChips'),
+    searchLineChips: document.getElementById('searchLineChips'),
+    homeDirectDetails: document.getElementById('homeDirectDetails'),
+    homeDirectSummary: document.getElementById('homeDirectSummary'),
+    homeDirectList: document.getElementById('homeDirectList'),
+    searchDirectDetails: document.getElementById('searchDirectDetails'),
+    searchDirectSummary: document.getElementById('searchDirectSummary'),
+    searchDirectList: document.getElementById('searchDirectList'),
+    commuteLegs: document.getElementById('commuteLegs'),
+    btnCommuteAlarm: document.getElementById('btnCommuteAlarm'),
+    btnCommuteBack: document.getElementById('btnCommuteBack'),
+    btnCommuteRemind: document.getElementById('btnCommuteRemind'),
+    homeRecentRoutes: document.getElementById('homeRecentRoutes'),
+    homeRecentChips: document.getElementById('homeRecentChips'),
+    btnShareStop: document.getElementById('btnShareStop'),
     btnHomeFav: document.getElementById('btnHomeFav'),
+    btnHomeMute: document.getElementById('btnHomeMute'),
     btnHomeMap: document.getElementById('btnHomeMap'),
     btnHomeCommute: document.getElementById('btnHomeCommute'),
     commuteCard: document.getElementById('commuteCard'),
@@ -3105,6 +3716,7 @@
     btnRouteModeArrive: document.getElementById('btnRouteModeArrive'),
     routeStatus: document.getElementById('routeStatus'),
     routeFavs: document.getElementById('routeFavs'),
+    routeRecent: document.getElementById('routeRecent'),
     routeResultTitle: document.getElementById('routeResultTitle'),
     routeEmpty: document.getElementById('routeEmpty'),
     routeResult: document.getElementById('routeResult'),
@@ -3127,6 +3739,9 @@
     mapStopEmpty: document.getElementById('mapStopEmpty'),
     mapBtnNearby: document.getElementById('mapBtnNearby'),
     mapLineSelect: document.getElementById('mapLineSelect'),
+    mapDirectionField: document.getElementById('mapDirectionField'),
+    mapDirectionSelect: document.getElementById('mapDirectionSelect'),
+    mapRouteStops: document.getElementById('mapRouteStops'),
     mapStatus: document.getElementById('mapStatus'),
     mapResetBtn: document.getElementById('mapResetBtn'),
     mapError: document.getElementById('mapError'),
@@ -3167,6 +3782,27 @@
   let currentLineDirection = '';
   let currentLineTripKey = null;
   let currentCompanyKey = null;
+  const WALK_KEY = 'luxbus_walk_minutes';
+  let walkMinutes = (()=>{
+    try{
+      const value = parseInt(localStorage.getItem(WALK_KEY), 10);
+      return Number.isFinite(value) && value >= 0 && value <= 30 ? value : 5;
+    }catch(_){ return 5; }
+  })();
+  const DEP_DAY_KEY = 'luxbus_dep_day';
+  let departuresDay = (()=>{
+    try{
+      const value = parseInt(sessionStorage.getItem(DEP_DAY_KEY), 10);
+      return value === 1 || value === 2 ? value : 0;
+    }catch(_){ return 0; }
+  })();
+  const DEP_VIEW_KEY = 'luxbus_dep_view';
+  let departuresView = (()=>{
+    try{ return localStorage.getItem(DEP_VIEW_KEY) === 'line' ? 'line' : 'list'; }catch(_){ return 'list'; }
+  })();
+  function dayOffsetLabel(offset){
+    return offset === 1 ? 'morgen' : offset === 2 ? 'übermorgen' : 'heute';
+  }
 
   function escapeHtml(t){ return String(t===''?t:t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
@@ -3187,13 +3823,30 @@
       const text = mins <= 0 ? 'jetzt' : `in ${mins} min`;
       if(node.textContent !== text) node.textContent = text;
     });
+    if(walkMinutes){
+      document.querySelectorAll('.leave-note[data-leave-secs]').forEach(node=>{
+        const secs = Number(node.dataset.leaveSecs);
+        if(!Number.isFinite(secs)) return;
+        const info = leaveInfo(secs);
+        if(node.textContent !== info.text) node.textContent = info.text;
+        node.classList.toggle('now', info.now);
+      });
+    }
   }
   setInterval(updateCountdownLabels, 10000);
+  setInterval(()=>{
+    if(!gtfsReady || document.hidden) return;
+    recordLiveSample();
+    statsSig = '';
+    renderStats();
+  }, 60000);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) updateCountdownLabels(); });
   document.addEventListener('visibilitychange', ()=>{
-    if(document.hidden) return;
+    if(document.hidden){ saveStatsHistory(true); return; }
+    if(gtfsReady){ recordLiveSample(); statsSig = ''; renderStats(); }
     if(Date.now() - (himState.loadedAt || 0) > HIM_CACHE_MS) loadDisruptions();
   });
+  window.addEventListener('pagehide', ()=>saveStatsHistory(true));
   setInterval(()=>{ if(!document.hidden) loadDisruptions(); }, HIM_CACHE_MS);
 
   /* Theme */
@@ -3405,6 +4058,9 @@
   el.tabLinesBtn.addEventListener('click', ()=>switchTab('lines'));
   el.tabCompaniesBtn.addEventListener('click', ()=>switchTab('companies'));
   el.tabMapBtn.addEventListener('click', ()=>switchTab('map'));
+  document.querySelectorAll('.bottom-nav-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>switchTab(btn.dataset.nav));
+  });
   function switchTab(tab){
     const prevTab = activeTab;
     activeTab = tab;
@@ -3415,6 +4071,12 @@
     el.tabLinesBtn.classList.toggle('active', tab==='lines');
     el.tabCompaniesBtn.classList.toggle('active', tab==='companies');
     el.tabMapBtn.classList.toggle('active', tab==='map');
+    document.querySelectorAll('.bottom-nav-btn').forEach(btn=>{
+      const on = btn.dataset.nav === tab;
+      btn.classList.toggle('active', on);
+      if(on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
     el.tabHome.classList.toggle('active', tab==='home');
     el.tabSearch.classList.toggle('active', tab==='search');
     el.tabRoute.classList.toggle('active', tab==='route');
@@ -3437,7 +4099,7 @@
   function getFavorites(){ try{ return JSON.parse(localStorage.getItem('luxbus_favorites')||'[]'); }catch(e){ return []; } }
   function saveFavorites(favs){ localStorage.setItem('luxbus_favorites', JSON.stringify(favs)); }
   function addFavorite(id, name){ const favs=getFavorites(); if(!favs.some(f=>f.id===id)) favs.push({id,name}); saveFavorites(favs); }
-  function removeFavorite(id){ const favs=getFavorites().filter(f=>f.id!==id); saveFavorites(favs); renderFavorites(); if(currentStopId===id) currentStopId=null; clearReminder(id); renderCurrentFavButton(); }
+  function removeFavorite(id){ const favs=getFavorites().filter(f=>f.id!==id); saveFavorites(favs); favMoreOpen.delete(id); renderFavorites(); if(currentStopId===id) currentStopId=null; clearReminder(id); renderCurrentFavButton(); }
 
   /* ---------- Pendelstrecke ---------- */
   const COMMUTE_KEY = 'luxbus_commute_v1';
@@ -3450,10 +4112,46 @@
   function saveCommute(c){
     try{ localStorage.setItem(COMMUTE_KEY, JSON.stringify(c)); }catch(_){}
   }
-  function commuteDepartures(c){
+  const COMMUTE_LEG_KEY = 'luxbus_commute_leg';
+  const COMMUTE_ALARM_DAY_KEY = 'luxbus_commute_alarm_day';
+  const COMMUTE_BACK_AFTER = 12*60; // ab 12:00 automatisch Rückweg
+  function commuteLegs(c){
     if(!c) return [];
-    const filter = String(c.line || '').trim().toLowerCase();
-    const list = getDeparturesForStop(c.stopId) || [];
+    const legs = [{kind:'out', stopId:c.stopId, stopName:c.stopName, line:c.line||''}];
+    if(c.backStopId){
+      legs.push({kind:'back', stopId:c.backStopId, stopName:c.backStopName || stopName(c.backStopId), line:c.backLine||''});
+    }
+    return legs;
+  }
+  function commuteMinutesNow(){
+    const p = luxParts();
+    return (Number(p.h) || 0) * 60 + (Number(p.m) || 0);
+  }
+  function commuteAutoLeg(c){
+    const legs = commuteLegs(c);
+    if(legs.length < 2) return legs[0] || null;
+    return commuteMinutesNow() >= COMMUTE_BACK_AFTER ? legs[1] : legs[0];
+  }
+  function commuteManualLeg(c){
+    try{
+      const value = sessionStorage.getItem(COMMUTE_LEG_KEY);
+      if(value !== 'out' && value !== 'back') return null;
+      return commuteLegs(c).find(leg=>leg.kind === value) || null;
+    }catch(_){ return null; }
+  }
+  function activeCommuteLeg(c){
+    return commuteManualLeg(c) || commuteAutoLeg(c);
+  }
+  function setCommuteLegOverride(kind){
+    try{
+      if(kind === 'out' || kind === 'back') sessionStorage.setItem(COMMUTE_LEG_KEY, kind);
+      else sessionStorage.removeItem(COMMUTE_LEG_KEY);
+    }catch(_){}
+  }
+  function commuteDeparturesForLeg(leg){
+    if(!leg) return [];
+    const filter = String(leg.line || '').trim().toLowerCase();
+    const list = getDeparturesForStop(leg.stopId) || [];
     if(!filter) return list;
     return list.filter(d =>
       (d.line||'').toLowerCase().includes(filter) ||
@@ -3462,10 +4160,16 @@
       (d.operatorDisplay||'').toLowerCase().includes(filter)
     );
   }
+  function commuteDepartures(c){
+    return commuteDeparturesForLeg(activeCommuteLeg(c));
+  }
   function commuteMatchesCurrent(){
     const c = getCommute();
-    if(!c || !currentStopId || c.stopId !== currentStopId) return false;
-    return String(c.line||'').trim() === String((el.homeDepFilter && el.homeDepFilter.value) || '').trim();
+    if(!c || !currentStopId) return false;
+    const line = String((el.homeDepFilter && el.homeDepFilter.value) || '').trim();
+    return commuteLegs(c).some(leg =>
+      leg.stopId === currentStopId && String(leg.line || '').trim() === line
+    );
   }
   function renderHomeCommuteButton(){
     if(!el.btnHomeCommute) return;
@@ -3476,23 +4180,56 @@
     el.btnHomeCommute.title = active ? 'Diese Haltestelle ist deine Pendelstrecke' : 'Aktuelle Haltestelle als Pendelstrecke speichern';
     el.btnHomeCommute.classList.toggle('active', active);
   }
-  function setCommuteFromCurrent(){
+  function renderHomeMuteButton(){
+    if(!el.btnHomeMute) return;
+    if(!currentStopId || !currentStopName){ el.btnHomeMute.hidden = true; return; }
+    el.btnHomeMute.hidden = false;
+    const muted = isStopMuted(currentStopName);
+    el.btnHomeMute.textContent = muted ? '🔔' : '🔕';
+    el.btnHomeMute.classList.toggle('active', muted);
+    el.btnHomeMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    el.btnHomeMute.title = muted
+      ? 'Hinweise für diese Haltestelle wieder anzeigen'
+      : 'Hinweise für diese Haltestelle 24 h ausblenden';
+    el.btnHomeMute.setAttribute('aria-label', muted
+      ? 'Hinweise für diese Haltestelle wieder anzeigen'
+      : 'Hinweise für diese Haltestelle stummschalten');
+  }
+  function setCommuteFromCurrent(legKind){
     if(!currentStopId){ toast('Öffne zuerst eine Haltestelle'); return; }
+    const c = getCommute() || {};
     const line = ((el.homeDepFilter && el.homeDepFilter.value) || '').trim();
-    saveCommute({stopId: currentStopId, stopName: currentStopName || stopName(currentStopId), line});
-    toast(line ? `Pendelstrecke gespeichert: ${currentStopName} · ${line}` : `Pendelstrecke gespeichert: ${currentStopName}`);
+    const kind = legKind === 'back' ? 'back' : (legKind === 'out' ? 'out' : (activeCommuteLeg(c)?.kind || 'out'));
+    const name = currentStopName || stopName(currentStopId);
+    if(kind === 'back'){
+      c.backStopId = currentStopId;
+      c.backStopName = name;
+      c.backLine = line;
+    }else{
+      c.stopId = currentStopId;
+      c.stopName = name;
+      c.line = line;
+    }
+    saveCommute(c);
+    setCommuteLegOverride(kind);
+    if(kind === 'back') toast(`Rückweg gespeichert: ${name}${line ? ' · ' + line : ''}`);
+    else toast(line ? `Pendelstrecke gespeichert: ${name} · ${line}` : `Pendelstrecke gespeichert: ${name}`);
     renderCommuteCard();
+    renderHomeCommuteButton();
   }
   function openCommute(){
     const c = getCommute();
     if(!c) return;
-    let id = c.stopId;
+    const leg = activeCommuteLeg(c);
+    if(!leg) return;
+    let id = leg.stopId;
     const known = (gtfsReady && gtfs && gtfs.stops.has(id)) || STOPS.some(s=>s.id === id);
-    if(!known) id = findStopIdByHimName(c.stopName);
+    if(!known) id = findStopIdByHimName(leg.stopName);
     if(!id){ toast('Haltestelle nicht in den Fahrplandaten gefunden'); return; }
     switchTab('home');
-    if(el.homeDepFilter){ el.homeDepFilter.value = c.line || ''; }
-    currentLineFilter = c.line || '';
+    if(el.homeDepFilter){ el.homeDepFilter.value = leg.line || ''; }
+    if(el.searchDepFilter){ el.searchDepFilter.value = leg.line || ''; }
+    currentLineFilter = leg.line || '';
     showDepartures(id, stopName(id));
     const title = document.getElementById('homeDepTitle');
     if(title && title.scrollIntoView) title.scrollIntoView({behavior:'smooth', block:'start'});
@@ -3506,27 +4243,110 @@
     }catch(_){ return; }
     setTimeout(()=>toast(`⚠️ ${heads.length} ${heads.length === 1 ? 'Störung' : 'Störungen'} auf deiner Pendelstrecke`), 900);
   }
+  function maybeScheduleCommuteAlarm(c, leg, dep){
+    if(!c || !c.alarm || !leg || !dep || dep.secs == null) return;
+    if(departuresDay !== 0) return;
+    const today = luxDateKey(0);
+    try{
+      if(localStorage.getItem(COMMUTE_ALARM_DAY_KEY) === today) return;
+    }catch(_){}
+    const now = nowSecs();
+    const leaveSecs = dep.secs - Math.max(0, walkMinutes) * 60;
+    if(leaveSecs <= now + 30) return;
+    const depMs = Date.now() + (dep.secs - now) * 1000;
+    const targetWeekday = new Intl.DateTimeFormat('en-US',{timeZone:TIME_ZONE,weekday:'short'}).format(new Date(depMs));
+    if(targetWeekday === 'Sat' || targetWeekday === 'Sun') return;
+    const key = 'commute-alarm|' + leg.stopId + '|' + (dep.tripId || dep.time || '') + '|' + (dep.line || '') + '|' + (dep.dir || '');
+    const targetAt = Date.now() + (leaveSecs - now) * 1000;
+    const data = {
+      key,
+      stopId: leg.stopId,
+      stopName: leg.stopName || '',
+      line: dep.line || '',
+      dir: dep.dir || '',
+      time: dep.time || '',
+      depSecs: dep.secs,
+      leaveSecs,
+      walkMinutes,
+      targetAt,
+      createdAt: Date.now()
+    };
+    writeReminderStore([...readReminderStore().filter(r=>r.key !== key), data]);
+    scheduleReminder(data);
+    try{ localStorage.setItem(COMMUTE_ALARM_DAY_KEY, today); }catch(_){}
+  }
   function renderCommuteCard(){
     if(!el.commuteCard) return;
     renderHomeCommuteButton();
     const c = getCommute();
     if(!c){ el.commuteCard.hidden = true; return; }
     el.commuteCard.hidden = false;
-    el.commuteTitle.textContent = c.stopName + (c.line ? ` · ${c.line}` : '');
-    const dep = (commuteDepartures(c) || [])[0] || null;
+    const legs = commuteLegs(c);
+    const leg = activeCommuteLeg(c) || legs[0];
+    if(!leg){ el.commuteCard.hidden = true; return; }
+    el.commuteTitle.textContent = (leg.stopName || '—') + (leg.line ? ` · ${leg.line}` : '') + (leg.kind === 'back' ? ' · Rückweg' : '');
+
+    if(el.commuteLegs){
+      if(legs.length > 1){
+        const override = commuteManualLeg(c);
+        el.commuteLegs.hidden = false;
+        el.commuteLegs.innerHTML = legs.map(item =>
+          `<button type="button" class="commute-leg-chip${item.kind === leg.kind ? ' active' : ''}" data-commute-leg="${item.kind}">${item.kind === 'back' ? '↩︎ Rückweg' : '→ Hinweg'}</button>`
+        ).join('') + (override ? '<button type="button" class="commute-leg-chip" data-commute-leg="auto">🕒 auto</button>' : '');
+        el.commuteLegs.querySelectorAll('[data-commute-leg]').forEach(btn=>{
+          btn.addEventListener('click', (event)=>{
+            event.stopPropagation();
+            const value = btn.dataset.commuteLeg;
+            setCommuteLegOverride(value === 'auto' ? '' : value);
+            renderCommuteCard();
+          });
+        });
+      }else{
+        el.commuteLegs.hidden = true;
+        el.commuteLegs.innerHTML = '';
+      }
+    }
+
+    if(el.btnCommuteAlarm){
+      const on = !!c.alarm;
+      el.btnCommuteAlarm.classList.toggle('active', on);
+      el.btnCommuteAlarm.textContent = on ? '🔔' : '🔕';
+      el.btnCommuteAlarm.setAttribute('aria-pressed', on ? 'true' : 'false');
+      el.btnCommuteAlarm.title = on ? 'Werktags-Erinnerung aktiv – ausschalten' : 'Werktags zur Losgehen-Zeit erinnern';
+    }
+
+    const dep = (commuteDeparturesForLeg(leg) || [])[0] || null;
     if(dep){
       const ns = nowSecs();
       const mins = dep.secs != null ? Math.max(0, Math.ceil((dep.secs - ns)/60)) : null;
       const countdown = mins != null
         ? ` · <span class="countdown" data-secs="${dep.secs}">${mins <= 0 ? 'jetzt' : `in ${mins} min`}</span>`
         : '';
-      el.commuteNext.innerHTML = `<b>${escapeHtml(dep.time || '—')}</b>${countdown} → ${escapeHtml(dep.dir || '')}<br><small>${escapeHtml(dep.line || '')}${dep.operatorDisplay ? ' · ' + escapeHtml(dep.operatorDisplay) : ''}${dep.tomorrow ? ' · morgen' : ''}${dep.demo ? ' · Demo' : ''}</small>`;
+      const leave = dep.secs != null && walkMinutes ? leaveInfo(dep.secs) : null;
+      const leaveHtml = leave
+        ? ` · <span class="leave-note${leave.now ? ' now' : ''}" data-leave-secs="${dep.secs}">${leave.text}</span>`
+        : '';
+      el.commuteNext.innerHTML = `<b>${escapeHtml(dep.time || '—')}</b>${countdown}${leaveHtml} → ${escapeHtml(dep.dir || '')}<br><small>${escapeHtml(dep.line || '')}${dep.operatorDisplay ? ' · ' + escapeHtml(dep.operatorDisplay) : ''}${dep.tomorrow ? ' · morgen' : ''}${dep.demo ? ' · Demo' : ''}</small>`;
+      maybeScheduleCommuteAlarm(c, leg, dep);
     }else{
       el.commuteNext.innerHTML = `<b>—</b> <small>Keine passende Abfahrt gefunden</small>`;
     }
+
+    if(el.btnCommuteRemind){
+      if(dep && dep.secs != null){
+        const on = isDepartureReminderActive(dep, leg.stopId);
+        el.btnCommuteRemind.hidden = false;
+        el.btnCommuteRemind.classList.toggle('active', on);
+        el.btnCommuteRemind.textContent = on ? '🔔' : '🔕';
+        el.btnCommuteRemind.title = on ? 'Erinnerung entfernen' : `Erinnerung ${walkMinutes ? walkMinutes + ' Min vor Abfahrt' : 'zur Abfahrt'}`;
+      }else{
+        el.btnCommuteRemind.hidden = true;
+      }
+    }
+
     const alerts = dep
-      ? disruptionsForDeparture(dep, c.stopName)
-      : (himState.items || []).filter(item=>(item.stopNames || []).some(s=>himNamesMatch(s, c.stopName)));
+      ? disruptionsForDeparture(dep, leg.stopName)
+      : (isStopMuted(leg.stopName) ? [] : (himState.items || []).filter(item=>(item.stopNames || []).some(s=>himNamesMatch(s, leg.stopName))));
     const heads = [...new Set(alerts.map(item=>item.head))];
     if(heads.length){
       el.commuteAlerts.hidden = false;
@@ -3604,6 +4424,7 @@
   function renderCurrentFavButton(){
     if(!el.btnHomeFav) return;
     if(el.btnHomeMap) el.btnHomeMap.hidden = !currentStopId;
+    if(el.btnShareStop) el.btnShareStop.hidden = !currentStopId;
     if(!currentStopId){ el.btnHomeFav.hidden = true; return; }
     const fav = getFavorites().some(f=>f.id === currentStopId);
     el.btnHomeFav.hidden = false;
@@ -3716,8 +4537,491 @@
     renderLineList();
   });
 
+  let statsCache = null;
+  let statsSig = '';
+  let fleetCache = {bucket:-1, data:null};
+  let upcomingCache = {bucket:-1, count:0};
+
+  const ONTIME_MAX_DELAY = 3;
+  const STATS_HISTORY_KEY = 'luxbus_stats_history_v1';
+  const STATS_HISTORY_MAX_DAYS = 8;
+  let statsHistory = loadStatsHistory();
+  let statsHistorySaveTimer = null;
+
+  function loadStatsHistory(){
+    try{
+      const raw = localStorage.getItem(STATS_HISTORY_KEY);
+      if(!raw) return {v:1, days:{}};
+      const parsed = JSON.parse(raw);
+      if(parsed && typeof parsed === 'object' && parsed.days && typeof parsed.days === 'object'){
+        return {v:1, days:parsed.days};
+      }
+    }catch(_){}
+    return {v:1, days:{}};
+  }
+  function saveStatsHistory(force){
+    if(!force && statsHistorySaveTimer) return;
+    if(statsHistorySaveTimer){ clearTimeout(statsHistorySaveTimer); statsHistorySaveTimer = null; }
+    try{ localStorage.setItem(STATS_HISTORY_KEY, JSON.stringify(statsHistory)); }catch(_){}
+  }
+  function scheduleStatsHistorySave(){
+    if(statsHistorySaveTimer) return;
+    statsHistorySaveTimer = setTimeout(()=>{ statsHistorySaveTimer = null; saveStatsHistory(true); }, 5000);
+  }
+  function ensureStatsDay(key){
+    let day = statsHistory.days[key];
+    if(!day || typeof day !== 'object') day = statsHistory.days[key] = {};
+    if(!day.hours || typeof day.hours !== 'object') day.hours = {};
+    if(!day.lines || typeof day.lines !== 'object') day.lines = {};
+    if(!day.fleet || typeof day.fleet !== 'object') day.fleet = {};
+    if(!day.seen || typeof day.seen !== 'object') day.seen = {};
+    return day;
+  }
+  function pruneStatsHistory(){
+    const keys = Object.keys(statsHistory.days).sort();
+    while(keys.length > STATS_HISTORY_MAX_DAYS) delete statsHistory.days[keys.shift()];
+  }
+  function daySampleTotal(day){
+    if(!day || !day.hours) return 0;
+    let total = 0;
+    for(const bucket of Object.values(day.hours)) total += Number(bucket && bucket.total) || 0;
+    return total;
+  }
+  function dayPunctuality(day){
+    if(!day || !day.hours) return null;
+    let total = 0, ontime = 0, delaySum = 0;
+    for(const bucket of Object.values(day.hours)){
+      if(!bucket) continue;
+      total += Number(bucket.total) || 0;
+      ontime += Number(bucket.ontime) || 0;
+      delaySum += Number(bucket.delaySum) || 0;
+    }
+    if(!total) return null;
+    return {total, ontime, pct: ontime / total * 100, avg: delaySum / total};
+  }
+  function recordLiveSample(){
+    if(!gtfsReady || !gtfs || document.hidden) return;
+    const key = luxDateKey(0);
+    const day = ensureStatsDay(key);
+    const p = luxParts();
+    let changed = false;
+
+    if(liveState.enabled && liveState.data.size){
+      const ns = nowSecs();
+      const from = ns - 120;
+      const to = ns + 900;
+      for(const [stopId, entry] of liveState.data){
+        if(!entry || !Array.isArray(entry.items) || !entry.items.length) continue;
+        for(const dep of entry.items){
+          if(!dep || dep.delay == null) continue;
+          const secs = Number(dep.secs);
+          const planSecs = Number(dep.planSecs);
+          if(!Number.isFinite(secs) || !Number.isFinite(planSecs)) continue;
+          if(secs < from || secs > to || secs >= 86400) continue;
+          const unique = dep.jid ? ('j:' + dep.jid) : ('s:' + stopId + '|' + `${dep.line || '?'}|${dep.dir || ''}|${Math.round(planSecs)}`);
+          if(day.seen[unique]) continue;
+          day.seen[unique] = 1;
+          const hour = Math.floor((planSecs % 86400) / 3600);
+          const bucket = day.hours[hour] || (day.hours[hour] = {total:0, ontime:0, late:0, delaySum:0});
+          const delay = Number(dep.delay) || 0;
+          bucket.total++;
+          if(delay <= ONTIME_MAX_DELAY) bucket.ontime++; else bucket.late++;
+          bucket.delaySum += delay;
+          const lineKey = (dep.operator || '?') + '|' + (dep.line || '?');
+          let line = day.lines[lineKey];
+          if(!line){
+            line = day.lines[lineKey] = {line: dep.line || '?', operator: dep.operator || '', mode: dep.mode || 'bus', count:0, delaySum:0, max:0, late:0};
+          }
+          line.count++;
+          line.delaySum += delay;
+          line.max = Math.max(line.max, delay);
+          if(delay > ONTIME_MAX_DELAY) line.late++;
+          changed = true;
+        }
+      }
+      const seenKeys = Object.keys(day.seen);
+      if(seenKeys.length > 6000){
+        const keep = seenKeys.slice(-3000);
+        day.seen = {};
+        for(const k of keep) day.seen[k] = 1;
+      }
+    }
+
+    const fleet = computeActiveFleet();
+    if(fleet){
+      const prev = day.fleet[p.h];
+      if(!prev || prev.total !== fleet.total || prev.bus !== fleet.bus || prev.train !== fleet.train || prev.tram !== fleet.tram){
+        day.fleet[p.h] = {total: fleet.total, bus: fleet.bus, train: fleet.train, tram: fleet.tram, ts: Date.now()};
+        changed = true;
+      }
+    }
+
+    if(changed){
+      pruneStatsHistory();
+      scheduleStatsHistorySave();
+      statsSig = '';
+    }
+  }
+
+  function computeActiveFleet(){
+    if(!gtfsReady || !gtfs) return null;
+    const bucket = Math.floor(nowSecs()/60);
+    if(fleetCache.bucket === bucket) return fleetCache.data;
+    const active = gtfs.activeByDate.get(0);
+    if(!active){
+      fleetCache = {bucket, data:null};
+      return null;
+    }
+    const ns = nowSecs();
+    const counts = {total:0, bus:0, train:0, tram:0, other:0, lines:0, operators:[]};
+    const operatorCounts = new Map();
+    const lineSet = new Set();
+    for(const [tripId, service] of gtfs.tripService){
+      if(!active.has(service)) continue;
+      const flat = gtfs.tripStops.get(tripId);
+      if(!flat || flat.length < 8) continue;
+      const firstDep = flat[2];
+      const lastArr = flat[flat.length - 3];
+      if(ns < firstDep || ns > lastArr) continue;
+      const routeId = gtfs.tripRoute.get(tripId);
+      const route = routeId && gtfs.routes.get(routeId);
+      const mode = modeOf(route ? route.type : '3');
+      counts.total++;
+      if(mode === 'bus') counts.bus++;
+      else if(mode === 'train') counts.train++;
+      else if(mode === 'tram') counts.tram++;
+      else counts.other++;
+      const agencyName = route ? (gtfs.agencies.get(route.agency) || '') : '';
+      const operator = operatorShort(agencyName);
+      operatorCounts.set(operator, (operatorCounts.get(operator) || 0) + 1);
+      if(route) lineSet.add(String(route.short || '?') + '|' + operator);
+    }
+    counts.lines = lineSet.size;
+    counts.operators = [...operatorCounts.entries()].sort((a,b)=>b[1]-a[1]);
+    fleetCache = {bucket, data:counts};
+    return counts;
+  }
+  function computeGtfsStats(){
+    if(!gtfsReady || !gtfs) return null;
+    const active = gtfs.activeByDate.get(0) || new Set();
+    let trips = 0;
+    const hours = new Array(24).fill(0);
+    for(const [tripId, service] of gtfs.tripService){
+      if(!active.has(service)) continue;
+      trips++;
+      const first = gtfs.firstStop.get(tripId);
+      let sec = first ? first[2] : NaN;
+      if(!Number.isFinite(sec)){
+        const flat = gtfs.tripStops.get(tripId);
+        sec = flat && flat.length >= 3 ? flat[2] : NaN;
+      }
+      if(Number.isFinite(sec)) hours[Math.floor(sec / 3600) % 24]++;
+    }
+    let peakHour = 0, peakCount = 0;
+    hours.forEach((count, hour)=>{ if(count > peakCount){ peakCount = count; peakHour = hour; } });
+    return {
+      stops: gtfs.stops.size,
+      routes: gtfs.routes.size,
+      agencies: gtfs.agencies.size,
+      trips,
+      hours,
+      peakHour,
+      peakCount
+    };
+  }
+  function computeUpcomingDepartures(){
+    if(!gtfsReady || !gtfs) return null;
+    const bucket = Math.floor(nowSecs() / 300);
+    if(upcomingCache.bucket === bucket) return upcomingCache;
+    const active = gtfs.activeByDate.get(0);
+    if(!active){
+      upcomingCache = {bucket, count:0};
+      return upcomingCache;
+    }
+    const ns = nowSecs();
+    const until = ns + 3600;
+    let count = 0;
+    for(const list of gtfs.stopTimes.values()){
+      for(const entry of list){
+        if(entry.s < ns || entry.s > until) continue;
+        const service = gtfs.tripService.get(entry.t);
+        if(service && active.has(service)) count++;
+      }
+    }
+    upcomingCache = {bucket, count};
+    return upcomingCache;
+  }
+  function computeLiveStats(){
+    if(!liveState.enabled || !liveState.data || !liveState.data.size) return null;
+    let total = 0, ontime = 0, late = 0, delaySum = 0, stops = 0;
+    for(const entry of liveState.data.values()){
+      if(!entry || !Array.isArray(entry.items) || !entry.items.length) continue;
+      let used = false;
+      for(const dep of entry.items){
+        if(!dep || dep.delay == null) continue;
+        const delay = Number(dep.delay) || 0;
+        total++;
+        used = true;
+        if(delay <= ONTIME_MAX_DELAY) ontime++; else late++;
+        delaySum += delay;
+      }
+      if(used) stops++;
+    }
+    if(!total) return null;
+    return {total, ontime, late, stops, avg: delaySum / total};
+  }
+  function renderFleetBreakdown(fleet){
+    if(!el.statsBreakdown || !el.statsOperatorBars) return;
+    if(!fleet || !fleet.operators || !fleet.operators.length){
+      el.statsBreakdown.hidden = true;
+      return;
+    }
+    el.statsBreakdown.hidden = false;
+    const list = fleet.operators;
+    const shown = list.slice(0, 6);
+    const max = shown.length ? shown[0][1] : 1;
+    el.statsOperatorBars.innerHTML = shown.map(([operator, count])=>{
+      const width = Math.max(3, Math.round(count / max * 100));
+      return `<div class="stats-bar">
+        <span class="stats-bar-label">${escapeHtml(operator)}</span>
+        <span class="stats-bar-track"><i style="width:${width}%"></i></span>
+        <b class="stats-bar-count">${count.toLocaleString('de-LU')}</b>
+      </div>`;
+    }).join('');
+    if(el.statsBreakdownMore){
+      const rest = list.length - shown.length;
+      el.statsBreakdownMore.hidden = rest <= 0;
+      el.statsBreakdownMore.textContent = rest > 0
+        ? `… und ${rest} weitere ${rest === 1 ? 'Unternehmen' : 'Unternehmen'}`
+        : '';
+    }
+  }
+  function renderStatsHourChart(s){
+    if(!el.statsHourChart || !el.statsHourBars) return;
+    if(!s || !Array.isArray(s.hours)){
+      el.statsHourChart.hidden = true;
+      return;
+    }
+    el.statsHourChart.hidden = false;
+    const max = Math.max(1, ...s.hours);
+    const nowHour = luxParts().h;
+    el.statsHourBars.innerHTML = s.hours.map((count, hour)=>{
+      const pct = Math.max(2, Math.round(count / max * 100));
+      const label = hour % 6 === 0 ? String(hour) : '';
+      const from = String(hour).padStart(2, '0') + ':00';
+      const to = String((hour + 1) % 24).padStart(2, '0') + ':00';
+      return `<div class="stats-hour${hour === nowHour ? ' now' : ''}" title="${from}–${to} · ${count.toLocaleString('de-LU')} Fahrten"><i style="height:${pct}%"></i><span>${label}</span></div>`;
+    }).join('');
+    if(el.statsHourNote){
+      const nowCount = s.hours[nowHour] || 0;
+      const peakFrom = String(s.peakHour).padStart(2, '0') + ':00';
+      const peakTo = String((s.peakHour + 1) % 24).padStart(2, '0') + ':00';
+      const nowFrom = String(nowHour).padStart(2, '0') + ':00';
+      const nowTo = String((nowHour + 1) % 24).padStart(2, '0') + ':00';
+      el.statsHourNote.textContent = `Meiste Fahrten ${peakFrom}–${peakTo}: ${s.peakCount.toLocaleString('de-LU')} · jetzt ${nowFrom}–${nowTo}: ${nowCount.toLocaleString('de-LU')}`;
+    }
+  }
+  function renderStatsPunctuality(){
+    if(!el.statsPunctChart || !el.statsPunctBars) return;
+    const today = statsHistory.days[luxDateKey(0)];
+    const punct = dayPunctuality(today);
+    if(!punct){
+      el.statsPunctChart.hidden = true;
+      return;
+    }
+    el.statsPunctChart.hidden = false;
+    const hours = (today && today.hours) || {};
+    el.statsPunctBars.innerHTML = Array.from({length:24}, (_, hour)=>{
+      const bucket = hours[hour];
+      const total = bucket ? Number(bucket.total) || 0 : 0;
+      const label = hour % 6 === 0 ? String(hour) : '';
+      const from = String(hour).padStart(2, '0') + ':00';
+      const to = String((hour + 1) % 24).padStart(2, '0') + ':00';
+      if(!total){
+        return `<div class="stats-hour no-data" title="${from}–${to} · keine Live-Daten"><i style="height:6%"></i><span>${label}</span></div>`;
+      }
+      const pct = Math.round((Number(bucket.ontime) || 0) / total * 100);
+      const cls = pct >= 85 ? 'good' : (pct >= 70 ? 'warn' : 'bad');
+      const avg = (Number(bucket.delaySum) || 0) / total;
+      const title = `${from}–${to} · ${pct} % pünktlich · ${total} ${total === 1 ? 'Abfahrt' : 'Abfahrten'} · Ø ${avg >= 0 ? '+' : ''}${avg.toLocaleString('de-LU', {minimumFractionDigits:1, maximumFractionDigits:1})} Min`;
+      return `<div class="stats-hour ${cls}" title="${title}"><i style="height:${Math.max(8, pct)}%"></i><span>${label}</span></div>`;
+    }).join('');
+    if(el.statsPunctNote){
+      const prev = dayPunctuality(statsHistory.days[luxDateKey(-1)]);
+      const parts = [
+        `Live-Stichprobe (wird beim Nutzen der App gesammelt)`,
+        `heute ${Math.round(punct.pct)} % pünktlich (≤ ${ONTIME_MAX_DELAY} Min)`,
+        `${punct.total.toLocaleString('de-LU')} ${punct.total === 1 ? 'Beobachtung' : 'Beobachtungen'}`
+      ];
+      if(prev) parts.push(`gestern ${Math.round(prev.pct)} %`);
+      else parts.push('Tagesvergleich ab morgen');
+      const avgTxt = punct.avg.toLocaleString('de-LU', {minimumFractionDigits:1, maximumFractionDigits:1});
+      parts.push(`Ø ${punct.avg >= 0 ? '+' : ''}${avgTxt} Min`);
+      el.statsPunctNote.textContent = parts.join(' · ');
+    }
+  }
+  function statsCompareItem(label, value, sub, delta, kind){
+    const rounded = Math.round(delta);
+    const good = kind !== 'fleet' && rounded > 0;
+    const bad = kind !== 'fleet' && rounded < 0;
+    const cls = good ? 'good' : (bad ? 'bad' : '');
+    let deltaText;
+    if(!rounded) deltaText = 'gleich';
+    else deltaText = (rounded > 0 ? '▲ +' : '▼ ') + Math.abs(rounded) + (kind === 'pp' ? ' Pp.' : '');
+    return `<div class="stats-compare-item"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b><em class="stats-compare-delta ${cls}">${escapeHtml(deltaText)} <small>${escapeHtml(sub)}</small></em></div>`;
+  }
+  function renderStatsComparison(){
+    if(!el.statsCompare || !el.statsCompareGrid) return;
+    const today = statsHistory.days[luxDateKey(0)];
+    const todayP = dayPunctuality(today);
+    const prev = statsHistory.days[luxDateKey(-1)];
+    const prevP = dayPunctuality(prev);
+    if(!todayP || !prevP){
+      el.statsCompare.hidden = true;
+      return;
+    }
+    const hour = luxParts().h;
+    const hourLabel = String(hour).padStart(2, '0') + ':00';
+    const fleetToday = (today.fleet && today.fleet[hour]) || computeActiveFleet();
+    const fleetPrev = prev.fleet && prev.fleet[hour];
+    const items = [
+      statsCompareItem('Pünktlichkeit heute', Math.round(todayP.pct) + ' %', 'gestern ' + Math.round(prevP.pct) + ' %', todayP.pct - prevP.pct, 'pp')
+    ];
+    if(fleetToday && fleetPrev && Number.isFinite(fleetToday.total) && Number.isFinite(fleetPrev.total)){
+      items.push(statsCompareItem(`Fahrzeuge ${hourLabel}`, fleetToday.total.toLocaleString('de-LU'), 'gestern ' + fleetPrev.total.toLocaleString('de-LU'), fleetToday.total - fleetPrev.total, 'fleet'));
+    }
+    el.statsCompare.hidden = false;
+    el.statsCompareGrid.innerHTML = items.join('');
+  }
+  function renderStatsTopDelays(){
+    if(!el.statsTopDelays || !el.statsDelayList) return;
+    const today = statsHistory.days[luxDateKey(0)];
+    if(!today || !today.lines || !Object.keys(today.lines).length){
+      el.statsTopDelays.hidden = true;
+      return;
+    }
+    const rows = Object.values(today.lines)
+      .filter(line=>line && line.count > 0)
+      .map(line=>({...line, avg: (Number(line.delaySum) || 0) / line.count}))
+      .filter(line=>line.avg >= 1)
+      .sort((a,b)=> b.avg - a.avg || b.max - a.max || b.count - a.count);
+    el.statsTopDelays.hidden = false;
+    if(!rows.length){
+      el.statsDelayList.innerHTML = '<div class="stats-delay-empty">Bisher keine Verspätungen über 1 Min im Schnitt.</div>';
+      return;
+    }
+    el.statsDelayList.innerHTML = rows.slice(0, 5).map(line=>{
+      const avgTxt = (line.avg > 0 ? '+' : '') + line.avg.toLocaleString('de-LU', {minimumFractionDigits:1, maximumFractionDigits:1});
+      const meta = [`max +${Math.round(line.max)} Min`, `${line.count} ${line.count === 1 ? 'Abfahrt' : 'Abfahrten'}`];
+      if(line.late) meta.push(`${line.late}× verspätet`);
+      return `<div class="stats-delay-row">
+        <span class="stats-delay-line">${escapeHtml(line.line || '?')}${line.operator ? ` <small>${escapeHtml(line.operator)}</small>` : ''}</span>
+        <span class="stats-delay-avg">${escapeHtml(avgTxt)} min</span>
+        <span class="stats-delay-meta">${escapeHtml(meta.join(' · '))}</span>
+      </div>`;
+    }).join('');
+  }
+  function renderStats(){
+    const fleet = computeActiveFleet();
+    if(el.statsSummaryText){
+      if(fleet){
+        el.statsSummaryText.textContent = `📊 Netz & Live · ${fleet.bus.toLocaleString('de-LU')} Busse unterwegs`;
+        el.statsSummaryText.title = `${fleet.total.toLocaleString('de-LU')} Fahrzeuge · ${fleet.lines.toLocaleString('de-LU')} Linien · ${fleet.train.toLocaleString('de-LU')} Züge · ${fleet.tram.toLocaleString('de-LU')} Trams (aus Fahrplan berechnet)`;
+      }else{
+        el.statsSummaryText.textContent = '📊 Netz & Live';
+        el.statsSummaryText.title = '';
+      }
+    }
+    if(!el.statsGrid || !el.statsDetails || !el.statsDetails.open) return;
+    const s = statsCache || (statsCache = computeGtfsStats());
+    const him = himState.items || [];
+    const important = him.filter(isHimImportant).length;
+    const favs = getFavorites().length;
+    const mutes = getHimMutes();
+    const stopMutes = Object.keys(mutes.stops).length;
+    const lineMutes = Object.keys(mutes.lines).length;
+    const live = computeLiveStats();
+    const upcoming = computeUpcomingDepartures();
+    const todayHistory = statsHistory.days[luxDateKey(0)];
+    const histTotal = daySampleTotal(todayHistory);
+    const histLines = todayHistory && todayHistory.lines ? Object.keys(todayHistory.lines).length : 0;
+    const fleetSig = fleet ? `${fleet.total}/${fleet.bus}/${fleet.train}/${fleet.tram}/${fleet.lines}` : '0';
+    const sig = [s ? s.stops : '', s ? s.routes : '', s ? s.trips : '', s ? s.agencies : '', him.length, important, favs, stopMutes, lineMutes,
+      fleetSig, upcoming ? upcoming.count : '0', luxParts().h, histTotal, histLines, live ? `${live.total}/${live.ontime}/${live.stops}` : '0'].join('|');
+    if(sig === statsSig) return;
+    statsSig = sig;
+    const tiles = [];
+    if(fleet){
+      tiles.push(['Fahrzeuge unterwegs', fleet.total.toLocaleString('de-LU')]);
+      tiles.push(['Busse unterwegs', fleet.bus.toLocaleString('de-LU')]);
+      tiles.push(['Züge unterwegs', fleet.train.toLocaleString('de-LU')]);
+      tiles.push(['Trams unterwegs', fleet.tram.toLocaleString('de-LU')]);
+      tiles.push(['Aktive Linien', fleet.lines.toLocaleString('de-LU')]);
+    }
+    if(upcoming){
+      tiles.push(['Abfahrten nächste 60 Min', upcoming.count.toLocaleString('de-LU')]);
+    }
+    if(s){
+      tiles.push(['Haltestellen', s.stops.toLocaleString('de-LU')]);
+      tiles.push(['Linien', s.routes.toLocaleString('de-LU')]);
+      tiles.push(['Fahrten heute', s.trips.toLocaleString('de-LU')]);
+      tiles.push(['Unternehmen', s.agencies.toLocaleString('de-LU')]);
+    }
+    tiles.push(['Live-Hinweise', String(him.length)]);
+    tiles.push(['davon wichtig', String(important)]);
+    if(live){
+      const pct = Math.round(live.ontime / live.total * 100);
+      tiles.push(['pünktlich (≤3 Min)', pct + ' %']);
+      const avgTxt = live.avg.toLocaleString('de-LU', {minimumFractionDigits: live.avg >= 10 ? 0 : 1, maximumFractionDigits: live.avg >= 10 ? 0 : 1});
+      tiles.push(['Ø Verspätung', (live.avg > 0 ? '+' : '') + avgTxt + ' min']);
+    }
+    tiles.push(['Favoriten', String(favs)]);
+    el.statsGrid.innerHTML = tiles.map(([label,value])=>
+      `<div class="stat-tile"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`
+    ).join('');
+    renderFleetBreakdown(fleet);
+    renderStatsHourChart(s);
+    renderStatsPunctuality();
+    renderStatsTopDelays();
+    renderStatsComparison();
+    if(el.statsNote){
+      const liveNote = himState.loadedAt
+        ? `Live-Stand ${new Date(himState.loadedAt).toLocaleTimeString('de-LU', {hour:'2-digit', minute:'2-digit'})}`
+        : 'Live-Hinweise werden geladen …';
+      el.statsNote.textContent = s
+        ? `Fahrplandaten Stand ${luxDisplayDate()} · ${liveNote}${live ? ` · ${live.total} Live-Abfahrten an ${live.stops} ${live.stops === 1 ? 'Haltestelle' : 'Haltestellen'}` : ''}${fleet ? ` · ${fleet.total.toLocaleString('de-LU')} Fahrzeuge jetzt unterwegs (ca., aus Fahrplan)` : ''}${upcoming ? ` · ${upcoming.count.toLocaleString('de-LU')} Abfahrten in der nächsten Stunde` : ''}`
+        : 'Fahrplandaten werden noch geladen …';
+    }
+    if(el.muteSummary){
+      const total = stopMutes + lineMutes;
+      el.muteSummary.hidden = total === 0;
+      if(total && el.muteSummaryText){
+        const parts = [];
+        if(stopMutes) parts.push(`${stopMutes} ${stopMutes === 1 ? 'Haltestelle' : 'Haltestellen'}`);
+        if(lineMutes) parts.push(`${lineMutes} ${lineMutes === 1 ? 'Linie' : 'Linien'}`);
+        el.muteSummaryText.textContent = `🔕 ${parts.join(' · ')} für 24 h stummgeschaltet`;
+      }
+    }
+  }
+  if(el.statsDetails){
+    el.statsDetails.addEventListener('toggle', ()=>{ if(el.statsDetails.open){ recordLiveSample(); renderStats(); } });
+  }
+  if(el.btnClearMutes){
+    el.btnClearMutes.addEventListener('click', ()=>{
+      try{ localStorage.removeItem(HIM_MUTE_KEY); }catch(_){}
+      statsSig = '';
+      renderStats();
+      refreshDepartureDisruptions();
+      refreshDisruptionBanner();
+      renderHomeMuteButton();
+      toast('Alle Stummschaltungen aufgehoben');
+    });
+  }
+
+  const favMoreOpen = new Set();
   function renderFavorites(){
     renderCommuteCard();
+    renderHomeMuteButton();
     const favs = getFavorites();
     el.favGrid.querySelectorAll('.fav-card').forEach(card=>card.remove());
     renderCurrentFavButton();
@@ -3734,15 +5038,40 @@
       const nameNorm = hafasNorm(name);
       const stopAlerts = dep
         ? disruptionsForDeparture(dep, name)
-        : (himState.items || []).filter(item=>
+        : (isStopMuted(name) ? [] : (himState.items || []).filter(item=>
             (item.stopNames || []).some(stop=>himNamesMatch(stop, name))
             || (nameNorm.length >= 4 && himItemTextNorm(item).includes(nameNorm))
-          );
+          ));
       const alertHeads = [...new Set(stopAlerts.map(item=>item.head))];
       const alertTitle = alertHeads.join(' | ');
+      const favLeave = dep && dep.secs != null && walkMinutes ? leaveInfo(dep.secs) : null;
       const detail = dep
         ? `<b>Linie ${escapeHtml(dep.line)}</b> · ${escapeHtml(dep.operatorFull || dep.operatorDisplay)}<br>Richtung ${escapeHtml(dep.dir)}${dep.tomorrow ? ' (morgen)' : ''}${dep.demo ? ' · ⚠️ Demo' : ''}`
         : 'Keine Abfahrten heute';
+      const extraDeps = getDeparturesForStop(id).filter(d=>d && d.line).slice(1, 4);
+      const extraByKey = new Map(extraDeps.map(d => [departureReminderKey(d, id), d]));
+      const extraOpen = favMoreOpen.has(id);
+      const extraLabel = `${extraOpen ? 'weniger anzeigen' : `+${extraDeps.length} weitere Abfahrt${extraDeps.length===1?'':'en'}`}`;
+      const extraHtml = extraDeps.length ? `
+        <button type="button" class="fav-more-btn" data-label="+${extraDeps.length} weitere Abfahrt${extraDeps.length===1?'':'en'}">${extraLabel}</button>
+        <div class="fav-more"${extraOpen ? '' : ' hidden'}>
+          ${extraDeps.map(d=>{
+            const leave = d.secs != null && walkMinutes ? leaveInfo(d.secs) : null;
+            const remindKey = departureReminderKey(d, id);
+            const remindActive = isDepartureReminderActive(d, id);
+            const canRemind = remindActive || (d.secs != null && d.secs > nowSecs() + 30);
+            const remind = canRemind
+              ? `<button type="button" class="fav-remind fav-more-remind${remindActive ? ' active' : ''}" data-reminder-key="${escapeHtml(remindKey)}" title="${remindActive ? 'Erinnerung entfernen' : `Erinnerung ${walkMinutes ? walkMinutes + ' Min vor Abfahrt' : 'zur Abfahrt'}`}" aria-label="Erinnerung">🔔</button>`
+              : '';
+            return `<div class="fav-more-row">
+              <span class="fav-line ${escapeHtml(d.mode || 'unknown')}">${escapeHtml(d.line)}</span>
+              <span class="fav-time">${escapeHtml(d.time)}</span>
+              ${leave ? `<span class="leave-note${leave.now ? ' now' : ''}" data-leave-secs="${d.secs}">${leave.text}</span>` : ''}
+              <span class="fav-dir">${escapeHtml(d.dir)}</span>
+              ${remind}
+            </div>`;
+          }).join('')}
+        </div>` : '';
       card.innerHTML = `
         <div class="fav-header">
           <div class="fav-name">${escapeHtml(name)}</div>
@@ -3754,12 +5083,14 @@
             <div class="fav-dep">
               <span class="fav-line ${lineMode} line-hint" data-tip="${escapeHtml(dep.operatorFull || dep.operatorDisplay)}">${escapeHtml(dep.line)}</span>${school ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
               <span class="fav-time">${escapeHtml(dep.time)}</span>
+              ${favLeave ? `<span class="leave-note${favLeave.now ? ' now' : ''}" data-leave-secs="${dep.secs}">${favLeave.text}</span>` : ''}
               <span class="fav-dir line-hint" data-tip="Linie ${escapeHtml(dep.line)}">${escapeHtml(dep.dir)}</span>
               <span class="fav-op">${escapeHtml(dep.operatorDisplay)}</span>
-              <span class="fav-remind ${reminderTimers[id]?'active':''}" title="Erinnerung setzen">🔔</span>
+              <span class="fav-remind ${isDepartureReminderActive(dep, id) ? 'active' : ''}" title="${isDepartureReminderActive(dep, id) ? 'Erinnerung entfernen' : `Erinnerung ${walkMinutes ? walkMinutes + ' Min vor Abfahrt' : 'zur Abfahrt'}`}">🔔</span>
             </div>
           ` : ''}
           <div class="fav-detail">${detail}</div>
+          ${extraHtml}
         </div>
       `;
       card.addEventListener('click', (e)=>{
@@ -3768,7 +5099,32 @@
           return;
         }
         if(e.target.classList.contains('fav-remove')){ removeFavorite(id); return; }
-        if(e.target.classList.contains('fav-remind')){ toggleReminder(id, dep); return; }
+        const moreRemind = e.target.closest('.fav-more-remind');
+        if(moreRemind){
+          const key = moreRemind.dataset.reminderKey || '';
+          const d = extraByKey.get(key);
+          if(d){
+            toggleDepartureReminder(d, name, id);
+          }else{
+            clearReminderKey(key);
+            renderFavorites();
+            refreshDepartureReminders();
+          }
+          return;
+        }
+        if(e.target.classList.contains('fav-remind')){ toggleReminder(id, dep, name); return; }
+        const moreBtn = e.target.closest('.fav-more-btn');
+        if(moreBtn){
+          const more = moreBtn.nextElementSibling;
+          if(more){
+            const open = !more.hidden;
+            more.hidden = open;
+            if(open) favMoreOpen.delete(id); else favMoreOpen.add(id);
+            moreBtn.textContent = open ? (moreBtn.dataset.label || 'weitere anzeigen') : 'weniger anzeigen';
+          }
+          return;
+        }
+        if(e.target.closest('.fav-more')) return;
         currentStopId = id; currentStopName = name;
         collapseSearch();
         showDepartures(id, name);
@@ -3810,14 +5166,72 @@
       if(currentStopId) showStopOnMap(currentStopId);
     });
   }
+  if(el.btnShareStop){
+    el.btnShareStop.addEventListener('click', ()=>{
+      if(currentStopId) shareCurrentStop();
+    });
+  }
+  if(el.btnHomeMute){
+    el.btnHomeMute.addEventListener('click', ()=>{
+      if(!currentStopId || !currentStopName) return;
+      const muted = isStopMuted(currentStopName);
+      setStopMuted(currentStopName, !muted);
+      renderHomeMuteButton();
+      refreshDepartureDisruptions();
+      refreshDisruptionBanner();
+      statsSig = '';
+      renderStats();
+      toast(!muted
+        ? `Hinweise für ${currentStopName} für 24 h stummgeschaltet`
+        : `Hinweise für ${currentStopName} wieder aktiviert`);
+    });
+  }
 
   if(el.btnHomeCommute){
-    el.btnHomeCommute.addEventListener('click', setCommuteFromCurrent);
+    el.btnHomeCommute.addEventListener('click', ()=>setCommuteFromCurrent('out'));
   }
   if(el.btnCommuteEdit){
     el.btnCommuteEdit.addEventListener('click', (e)=>{
       e.stopPropagation();
       setCommuteFromCurrent();
+    });
+  }
+  if(el.btnCommuteBack){
+    el.btnCommuteBack.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      setCommuteFromCurrent('back');
+    });
+  }
+  if(el.btnCommuteAlarm){
+    el.btnCommuteAlarm.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const c = getCommute();
+      if(!c){ toast('Lege zuerst eine Pendelstrecke an'); return; }
+      c.alarm = !c.alarm;
+      saveCommute(c);
+      if(c.alarm){
+        try{ localStorage.removeItem(COMMUTE_ALARM_DAY_KEY); }catch(_){}
+        toast('Pendelalarm aktiviert – werktags zur Losgehen-Zeit');
+      }else{
+        try{ localStorage.removeItem(COMMUTE_ALARM_DAY_KEY); }catch(_){}
+        readReminderStore()
+          .filter(r=>String(r.key || '').startsWith('commute-alarm|'))
+          .forEach(r=>clearReminderKey(r.key));
+        refreshDepartureReminders();
+        toast('Pendelalarm ausgeschaltet');
+      }
+      renderCommuteCard();
+    });
+  }
+  if(el.btnCommuteRemind){
+    el.btnCommuteRemind.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const c = getCommute();
+      if(!c) return;
+      const leg = activeCommuteLeg(c) || commuteLegs(c)[0];
+      const dep = (commuteDeparturesForLeg(leg) || [])[0];
+      if(dep) toggleDepartureReminder(dep, leg.stopName, leg.stopId);
+      renderCommuteCard();
     });
   }
   if(el.btnCommuteClear){
@@ -3850,41 +5264,187 @@
   }
 
   /* Reminders */
-  function toggleReminder(stopId, dep){
-    if(reminderTimers[stopId]){
-      clearReminder(stopId);
-      renderFavorites();
-      toast('Erinnerung entfernt');
-      return;
+  const REMINDER_KEY = 'luxbus_reminders_v1';
+  const REMINDER_MAX_AGE = 60*60*1000;
+
+  function readReminderStore(){
+    try{
+      const list = JSON.parse(localStorage.getItem(REMINDER_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(r=>r && r.key) : [];
+    }catch(_){ return []; }
+  }
+  function writeReminderStore(list){
+    try{ localStorage.setItem(REMINDER_KEY, JSON.stringify(list.slice(0, 20))); }catch(_){}
+  }
+  function departureReminderKey(dep, stopId){
+    if(!dep) return '';
+    const stableId = dep.tripId || dep.jid || ('t' + (dep.time || ''));
+    return [stopId || '', stableId, dep.line || '', dep.dir || ''].join('|');
+  }
+  function isDepartureReminderActive(dep, stopId){
+    const key = departureReminderKey(dep, stopId);
+    return !!key && !!reminderTimers[key];
+  }
+  function ensureNotificationPermission(){
+    if(!('Notification' in window)) return Promise.resolve(false);
+    if(Notification.permission === 'granted') return Promise.resolve(true);
+    if(Notification.permission === 'denied') return Promise.resolve(false);
+    try{
+      const result = Notification.requestPermission();
+      if(result && typeof result.then === 'function'){
+        return result.then(permission=>permission === 'granted').catch(()=>false);
+      }
+    }catch(_){}
+    return Promise.resolve(false);
+  }
+  function notifyDeparture(data){
+    if(!data) return;
+    const mins = data.depSecs != null ? Math.round((data.depSecs - nowSecs()) / 60) : null;
+    const title = data.walkMinutes > 0 ? '🚶 Jetzt los!' : '🚌 Abfahrt bald!';
+    const body = `${data.line} nach ${data.dir} um ${data.time}${mins !== null && mins > 0 ? ` · in ${mins} min` : ''}`;
+    const options = {body, icon:'./icon-192.png', badge:'./icon-192.png', tag:'luxbus-reminder-' + data.key};
+    const canNotify = 'Notification' in window && Notification.permission === 'granted';
+    if(canNotify){
+      const systemNotify = ()=>{
+        try{ new Notification(title, options); }catch(_){}
+      };
+      try{
+        if(navigator.serviceWorker && navigator.serviceWorker.ready){
+          navigator.serviceWorker.ready
+            .then(reg=>{
+              try{ reg.showNotification(title, options); }
+              catch(_){ systemNotify(); }
+            })
+            .catch(systemNotify);
+        }else systemNotify();
+      }catch(_){ systemNotify(); }
     }
-    if(!dep || !dep.secs){
+    toast(`${title} ${data.line} um ${data.time}`);
+    try{
+      if(navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive){
+        navigator.vibrate([120, 60, 120]);
+      }
+    }catch(_){}
+  }
+  function scheduleReminder(data){
+    if(!data || !data.key) return;
+    if(reminderTimers[data.key]) clearTimeout(reminderTimers[data.key].timeout);
+    const delay = Math.max(0, Math.min(2147000000, Number(data.targetAt) - Date.now()));
+    const timeout = setTimeout(()=>fireReminder(data.key), delay);
+    reminderTimers[data.key] = {data, timeout};
+  }
+  function syncDepartureReminder(dep, stopId){
+    if(!dep || dep.secs == null) return;
+    const key = departureReminderKey(dep, stopId);
+    const entry = reminderTimers[key];
+    if(!entry) return;
+    const leaveSecs = dep.secs - Math.max(0, walkMinutes) * 60;
+    const targetAt = Date.now() + Math.max(0, leaveSecs - nowSecs()) * 1000;
+    if(entry.data.depSecs === dep.secs && Math.abs(entry.data.targetAt - targetAt) < 30000) return;
+    const data = {...entry.data, time: dep.time || entry.data.time, dir: dep.dir || entry.data.dir, depSecs: dep.secs, leaveSecs, targetAt, walkMinutes};
+    writeReminderStore([...readReminderStore().filter(r=>r.key !== key), data]);
+    scheduleReminder(data);
+  }
+  function fireReminder(key){
+    const entry = reminderTimers[key];
+    if(!entry) return;
+    delete reminderTimers[key];
+    writeReminderStore(readReminderStore().filter(r=>r.key !== key));
+    notifyDeparture(entry.data);
+    renderFavorites();
+    refreshDepartureReminders();
+  }
+  function clearReminderKey(key){
+    if(reminderTimers[key]){
+      clearTimeout(reminderTimers[key].timeout);
+      delete reminderTimers[key];
+    }
+    writeReminderStore(readReminderStore().filter(r=>r.key !== key));
+  }
+  function toggleDepartureReminder(dep, stopNameValue, stopId){
+    if(!dep || dep.secs == null){
       toast('Keine Zeit für Erinnerung verfügbar');
       return;
     }
+    const key = departureReminderKey(dep, stopId);
+    if(reminderTimers[key]){
+      clearReminderKey(key);
+      renderFavorites();
+      refreshDepartureReminders();
+      toast('Erinnerung entfernt');
+      return;
+    }
     const now = nowSecs();
-    let diff = dep.secs - now;
-    if(diff < 0) diff += 86400;
-    const ms = diff * 1000;
-    if(ms <= 0){
+    if(dep.secs < now - 60){
       toast('Abfahrt ist bereits vorbei');
       return;
     }
-    reminderTimers[stopId] = setTimeout(()=>{
-      delete reminderTimers[stopId];
-      renderFavorites();
-      if(Notification.permission === 'granted'){
-        new Notification('🚌 Abfahrt bald!', {body: `${dep.line} nach ${dep.dir} um ${dep.time}`, icon:'./icon-192.png'});
-      }
-      toast(`Abfahrt ${dep.line} startet bald`);
-    }, ms);
+    const lead = Math.max(0, walkMinutes) * 60;
+    const leaveSecs = dep.secs - lead;
+    if(leaveSecs <= now){
+      toast(walkMinutes ? `Zu knapp – du müsstest schon los (${walkMinutes} Min Fußweg)` : 'Abfahrt ist bereits vorbei');
+      return;
+    }
+    const targetAt = Date.now() + Math.max(0, leaveSecs - now) * 1000;
+    const data = {
+      key,
+      stopId: stopId || '',
+      stopName: stopNameValue || stopName(stopId) || '',
+      line: dep.line || '',
+      dir: dep.dir || '',
+      time: dep.time || '',
+      depSecs: dep.secs,
+      leaveSecs,
+      walkMinutes,
+      targetAt,
+      createdAt: Date.now()
+    };
+    writeReminderStore([...readReminderStore().filter(r=>r.key !== key), data]);
+    scheduleReminder(data);
     renderFavorites();
-    toast('Erinnerung gesetzt ('+Math.round(ms/60000)+' Min)');
+    refreshDepartureReminders();
+    ensureNotificationPermission();
+    const minsToLeave = Math.round((leaveSecs - now) / 60);
+    if(minsToLeave <= 0) toast(`Jetzt los – ${dep.line} um ${dep.time}`);
+    else toast(`Erinnerung in ${minsToLeave} Min${walkMinutes ? ` (${walkMinutes} Min Fußweg)` : ''}`);
+  }
+  function refreshDepartureReminders(){
+    document.querySelectorAll('.dep-remind[data-reminder-key]').forEach(btn=>{
+      const active = !!reminderTimers[btn.dataset.reminderKey];
+      btn.classList.toggle('active', active);
+      btn.textContent = active ? '🔔' : '🔕';
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.title = active ? 'Erinnerung entfernen' : `Erinnerung ${walkMinutes ? walkMinutes + ' Min vor Abfahrt' : 'zur Abfahrt'}`;
+      btn.setAttribute('aria-label', active ? 'Erinnerung entfernen' : 'Erinnerung setzen');
+    });
+  }
+  function toggleReminder(stopId, dep, name){
+    toggleDepartureReminder(dep, name || stopName(stopId) || '', stopId);
   }
   function clearReminder(stopId){
-    if(reminderTimers[stopId]){ clearTimeout(reminderTimers[stopId]); delete reminderTimers[stopId]; }
+    if(!stopId) return;
+    const prefix = String(stopId) + '|';
+    for(const key of Object.keys(reminderTimers)){
+      if(key.indexOf(prefix) === 0){
+        clearTimeout(reminderTimers[key].timeout);
+        delete reminderTimers[key];
+      }
+    }
+    writeReminderStore(readReminderStore().filter(r=>r.stopId !== stopId));
+    refreshDepartureReminders();
   }
-  if('Notification' in window && Notification.permission !== 'granted' && Notification.permission !== 'denied'){
-    // nicht automatisch fragen, nur bei Bedarf
+  function restoreReminders(){
+    const now = Date.now();
+    const nowS = nowSecs();
+    const list = readReminderStore().filter(r=>{
+      if(!r || !r.key) return false;
+      if(Number(r.targetAt) < now - REMINDER_MAX_AGE) return false;
+      if(r.depSecs != null && Number(r.depSecs) < nowS - 600) return false;
+      return true;
+    });
+    writeReminderStore(list);
+    for(const entry of list) scheduleReminder(entry);
+    refreshDepartureReminders();
   }
 
   /* Share */
@@ -3941,6 +5501,7 @@
       });
       grid.appendChild(chip);
     });
+    el.suggestionsTitle.textContent = filterStops ? 'Treffer' : 'Vorschläge / Beispiele';
     el.suggestionsTitle.style.display = list.length ? 'block' : 'none';
     el.stopList.style.display='none';
     el.stopEmpty.style.display='none';
@@ -3995,13 +5556,22 @@
   }
 
   el.stopSearch.addEventListener('input', ()=>{
-    const q = el.stopSearch.value.trim().toLowerCase();
-    if(q===''){
+    const raw = el.stopSearch.value.trim();
+    if(raw===''){
+      hideSuggestions();
       renderSuggestions();
       return;
     }
-    const filtered = allStops().filter(s => (s.name||'').toLowerCase().includes(q) || (s.id||'').toLowerCase().includes(q));
-    renderSuggestions(filtered);
+    const matches = searchStops(raw, 30);
+    if(!matches.length){
+      el.suggestionsGrid.innerHTML = '<div class="home-quick-empty">Keine Haltestelle gefunden – andere Schreibweise versuchen.</div>';
+      el.suggestionsTitle.textContent = 'Keine Treffer';
+      el.suggestionsTitle.style.display = 'block';
+      el.stopList.style.display='none';
+      el.stopEmpty.style.display='none';
+      return;
+    }
+    renderSuggestions(matches);
   });
 
   /* Startseite: Schnellsuche */
@@ -4018,14 +5588,7 @@
       hideHomeQuick();
       return;
     }
-    const tokens = q.split(/\s+/).filter(Boolean);
-    const matches = [];
-    for(const stop of allStops()){
-      const hay = hafasNorm(stop.name);
-      if(!tokens.every(tok=>hay.includes(tok))) continue;
-      matches.push(stop);
-      if(matches.length >= 8) break;
-    }
+    const matches = searchStops(query, 8);
     el.homeQuickResults.innerHTML = '';
     if(!matches.length){
       el.homeQuickResults.innerHTML = '<div class="home-quick-empty">Keine Haltestelle gefunden.</div>';
@@ -4054,17 +5617,18 @@
       hideHomeQuick();
       return;
     }
-    const q = hafasNorm(query);
-    const matches = allStops().filter(stop=>hafasNorm(stop.name).includes(q));
-    if(matches.length === 1){
-      const stop = matches[0];
-      el.homeQuickSearch.value = stop.name;
-      hideHomeQuick();
-      showDepartures(stop.id, stop.name);
-      switchTab('home');
-      return;
-    }
-    if(matches.length > 1){
+    const matches = searchStops(query, 8);
+    if(matches.length){
+      const tokens = stopSearchTokens(query);
+      const top = matches[0];
+      if(matches.length === 1 || stopSearchScore(top, tokens) >= 120){
+        const stop = top;
+        el.homeQuickSearch.value = stop.name;
+        hideHomeQuick();
+        showDepartures(stop.id, stop.name);
+        switchTab('home');
+        return;
+      }
       renderHomeQuick(query);
       return;
     }
@@ -4102,17 +5666,127 @@
 
   /* Linienfilter für Abfahrten */
   el.homeDepFilter.addEventListener('input', ()=>{
-    currentLineFilter = el.homeDepFilter.value.trim();
+    setLineFilter(el.homeDepFilter.value, el.homeDepFilter);
+  });
+  function refreshDayFilter(){
+    const show = !!currentStopId;
+    document.querySelectorAll('.dep-day-filter').forEach(node=>{ node.hidden = !show; });
+    document.querySelectorAll('.day-chip').forEach(btn=>{
+      btn.classList.toggle('active', (Number(btn.dataset.day) || 0) === departuresDay);
+    });
+    document.querySelectorAll('.dep-view-toggle').forEach(node=>{ node.hidden = !show; });
+    document.querySelectorAll('.view-chip').forEach(btn=>{
+      btn.classList.toggle('active', (btn.dataset.view || 'list') === departuresView);
+    });
+  }
+  function setDeparturesDay(day){
+    const next = day === 1 || day === 2 ? day : 0;
+    departuresDay = next;
+    try{ sessionStorage.setItem(DEP_DAY_KEY, String(departuresDay)); }catch(_){}
+    if(departuresDay > 0 && liveOnlyFilter){
+      liveOnlyFilter = false;
+      document.querySelectorAll('.live-only-check').forEach(check=>{ check.checked = false; });
+    }
+    refreshDayFilter();
+    if(currentStopId){
+      renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+      renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+      renderDirectDestinations();
+    }
+    toast(departuresDay ? `Fahrplan für ${dayOffsetLabel(departuresDay)}` : 'Abfahrten für heute');
+  }
+  function setDepartureView(view){
+    departuresView = view === 'line' ? 'line' : 'list';
+    try{ localStorage.setItem(DEP_VIEW_KEY, departuresView); }catch(_){}
+    refreshDayFilter();
+    if(currentStopId){
+      renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+      renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+    }
+  }
+  function lineDisruption(line){
+    const target = hafasLineNorm(line);
+    if(!target) return null;
+    for(const item of (himState.items || [])){
+      if((item.severity ?? 3) > 1) continue;
+      if(isLineMuted(line) || himItemFullyMuted(item)) continue;
+      if((item.lines || []).some(l=>hafasLineNorm(l) === target)) return item;
+    }
+    return null;
+  }
+  function renderLineChips(host, entries){
+    if(!host) return;
+    if(!entries || entries.length < 2){
+      host.hidden = true;
+      host.innerHTML = '';
+      return;
+    }
+    const active = String(currentLineFilter || '').trim().toLowerCase();
+    const chip = (line, count, on)=>{
+      const warn = lineDisruption(line);
+      const warnHtml = warn ? `<span class="line-warn" data-disruption-key="${warn ? escapeHtml(himItemKey(warn)) : ''}" title="${escapeHtml(warn ? warn.head : '')}" aria-label="Wichtiger Hinweis: ${escapeHtml(warn ? warn.head : '')}" role="button" tabindex="0">⚠</span>` : '';
+      return `<button type="button" class="line-chip${on ? ' active' : ''}" data-line="${escapeHtml(line)}" aria-pressed="${on ? 'true' : 'false'}">${escapeHtml(line)}${warnHtml}<span class="line-count">${count}</span></button>`;
+    };
+    host.hidden = false;
+    host.innerHTML = `<button type="button" class="line-chip${!active ? ' active' : ''}" data-line="" aria-pressed="${!active ? 'true' : 'false'}">Alle</button>`
+      + entries.map(([line, count])=>chip(line, count, active && line.toLowerCase() === active)).join('');
+    host.querySelectorAll('.line-chip').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        if(e.target.closest('.line-warn')) return;
+        setLineFilter(btn.dataset.line || '');
+      });
+    });
+    host.querySelectorAll('.line-warn').forEach(node=>{
+      const open = ()=>{
+        const key = node.dataset.disruptionKey || '';
+        const item = (himState.items || []).find(x=>himItemKey(x) === key);
+        if(item) openDisruptionInBanner(item);
+      };
+      node.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); open(); });
+      node.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); e.stopPropagation(); open(); }
+      });
+    });
+  }
+  function setLineFilter(value, sourceEl){
+    currentLineFilter = String(value || '').trim();
+    [el.homeDepFilter, el.searchDepFilter].forEach(input=>{
+      if(input && input !== sourceEl) input.value = currentLineFilter;
+    });
     renderHomeCommuteButton();
     if(currentStopId){
       renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
-    }
-  });
-  el.searchDepFilter.addEventListener('input', ()=>{
-    currentLineFilter = el.searchDepFilter.value.trim();
-    if(currentStopId){
       renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
     }
+  }
+  document.querySelectorAll('.dep-day-filter .day-chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>setDeparturesDay(Number(btn.dataset.day) || 0));
+  });
+  document.querySelectorAll('.dep-view-toggle .view-chip').forEach(btn=>{
+    btn.addEventListener('click', ()=>setDepartureView(btn.dataset.view));
+  });
+  refreshDayFilter();
+
+  function applyWalkMinutes(){
+    if(el.walkMinutes) el.walkMinutes.value = String(walkMinutes);
+    try{ localStorage.setItem(WALK_KEY, String(walkMinutes)); }catch(_){}
+    if(currentStopId){
+      renderDeparturesList(el.homeDepartures, el.homeDepEmpty, currentStopId, currentStopName, el.homeDepUpdated, el.homeDemoNotice);
+      renderDeparturesList(el.searchDepartures, el.searchDepEmpty, currentStopId, currentStopName, el.searchDepUpdated, el.searchDemoNotice);
+    }
+    renderFavorites();
+    updateCountdownLabels();
+  }
+  if(el.walkMinutes){
+    el.walkMinutes.value = String(walkMinutes);
+    el.walkMinutes.addEventListener('change', ()=>{
+      const value = parseInt(el.walkMinutes.value, 10);
+      walkMinutes = Number.isFinite(value) ? Math.max(0, Math.min(30, value)) : 5;
+      applyWalkMinutes();
+    });
+  }
+  el.searchDepFilter.addEventListener('input', ()=>{
+    setLineFilter(el.searchDepFilter.value, el.searchDepFilter);
   });
 
   /* Filter chips (Abfahrten) */
@@ -4354,13 +6028,12 @@
     const v = String(value||'').trim();
     if(!v) return null;
     const stops = gtfsReady && gtfs ? [...gtfs.stops.values()] : STOPS;
-    const lower = v.toLowerCase();
-    return stops.find(s=>s.id===v)
-      || stops.find(s=>s.name===v)
-      || stops.find(s=>s.name.toLowerCase()===lower)
-      || stops.find(s=>s.name.toLowerCase().startsWith(lower))
-      || stops.find(s=>s.name.toLowerCase().includes(lower))
-      || null;
+    const byId = stops.find(s=>s.id===v);
+    if(byId) return byId;
+    const norm = hafasNorm(v);
+    const exact = stops.find(s=>stopNameNorm(s) === norm);
+    if(exact) return exact;
+    return searchStops(v, 1)[0] || null;
   }
 
   function routeMeters(a, b){
@@ -5056,6 +6729,76 @@
     });
   }
 
+  const ROUTE_RECENT_KEY = 'luxbus_route_recent_v1';
+  function getRecentRoutes(){
+    try{
+      const list = JSON.parse(localStorage.getItem(ROUTE_RECENT_KEY) || '[]');
+      return Array.isArray(list) ? list.filter(r=>r && r.from && r.to) : [];
+    }catch(_){ return []; }
+  }
+  function rememberRecentRoute(from, to, mode, time){
+    if(!from || !to) return;
+    const key = from + '|' + to;
+    const list = getRecentRoutes().filter(r=>(r.from + '|' + r.to) !== key);
+    list.unshift({from, to, mode: mode === 'arrive' ? 'arrive' : 'depart', time: time || '', at: Date.now()});
+    try{ localStorage.setItem(ROUTE_RECENT_KEY, JSON.stringify(list.slice(0,5))); }catch(_){}
+    renderRecentRoutes();
+    renderHomeRecentRoutes();
+  }
+  function renderHomeRecentRoutes(){
+    if(!el.homeRecentRoutes || !el.homeRecentChips) return;
+    const list = getRecentRoutes();
+    if(!list.length){
+      el.homeRecentRoutes.hidden = true;
+      el.homeRecentChips.innerHTML = '';
+      return;
+    }
+    el.homeRecentRoutes.hidden = false;
+    el.homeRecentChips.innerHTML = list.map((r,i)=>
+      `<button type="button" class="home-recent-chip" data-index="${i}" title="${escapeHtml(r.from)} → ${escapeHtml(r.to)}">${escapeHtml(r.from)} → ${escapeHtml(r.to)}</button>`
+    ).join('');
+    el.homeRecentChips.querySelectorAll('.home-recent-chip').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const entry = getRecentRoutes()[+btn.dataset.index];
+        if(!entry) return;
+        switchTab('route');
+        el.routeFrom.value = entry.from;
+        el.routeTo.value = entry.to;
+        setRouteMode(entry.mode);
+        if(entry.time && el.routeTime) el.routeTime.value = entry.time;
+        el.routeDay.value = '0';
+        calculateRoute();
+      });
+    });
+  }
+  function renderRecentRoutes(){
+    if(!el.routeRecent) return;
+    const list = getRecentRoutes();
+    if(!list.length){
+      el.routeRecent.hidden = true;
+      el.routeRecent.innerHTML = '';
+      return;
+    }
+    el.routeRecent.hidden = false;
+    el.routeRecent.innerHTML = '<div class="tiny-note" style="margin-bottom:5px">Zuletzt gesucht</div>' +
+      '<div class="route-actions">' + list.map((r,i)=>{
+        const when = r.time ? `${r.mode === 'arrive' ? 'an' : 'ab'} ${escapeHtml(r.time)}` : '';
+        return `<button type="button" class="ghost small route-recent" data-index="${i}" title="${escapeHtml(r.from)} → ${escapeHtml(r.to)}">${escapeHtml(r.from)} → ${escapeHtml(r.to)}${when ? ` <span class="muted">· ${when}</span>` : ''}</button>`;
+      }).join('') + '</div>';
+    el.routeRecent.querySelectorAll('.route-recent').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const entry = getRecentRoutes()[+btn.dataset.index];
+        if(!entry) return;
+        el.routeFrom.value = entry.from;
+        el.routeTo.value = entry.to;
+        setRouteMode(entry.mode);
+        if(entry.time && el.routeTime) el.routeTime.value = entry.time;
+        el.routeDay.value = '0';
+        calculateRoute();
+      });
+    });
+  }
+
   function setRouteMode(mode){
     routeState.mode = mode === 'arrive' ? 'arrive' : 'depart';
     const arrive = routeState.mode === 'arrive';
@@ -5120,6 +6863,7 @@
         ? `${countTxt} gefunden (Ankunft bis ${fmtHms(target % 86400)}) · ${dataNote}`
         : `${countTxt} gefunden · ${dataNote}`);
     renderRouteResult(results, from, to);
+    rememberRecentRoute(from.name, to.name, mode, el.routeTime.value);
     if(liveState.enabled) enrichRouteLive(results);
     else setRouteLiveStatus('', false);
     refreshDisruptionBanner();
@@ -5180,6 +6924,8 @@
   setRouteMode('depart');
   populateRouteOptions();
   renderRouteFavs();
+  renderRecentRoutes();
+  renderHomeRecentRoutes();
 
   function selectLine(key){
     const index = (gtfsReady && gtfs) ? buildLinesIndex() : buildFallbackLines();
@@ -5360,10 +7106,22 @@
 
   /* ---------- Karte (OpenStreetMap / Leaflet) ---------- */
   const mapState = {
-    map:null, L:null, stopLayer:null, routeLayer:null, markers:new Map(),
-    selectedStopId:null, leafletPromise:null
+    map:null, L:null, stopLayer:null, routeLayer:null, nearbyLayer:null, markers:new Map(),
+    stopById:new Map(), selectedStopId:null, leafletPromise:null,
+    nearbyIds:null, dirCache:new Map(), moveTimer:null, viewTimer:null,
+    filter:'all', popupDeps:[]
   };
   const MAP_CENTER = [49.6116, 6.1319];
+  const MAP_VIEW_KEY = 'luxbus_map_view';
+  const MAP_FILTER_KEY = 'luxbus_map_filter';
+  const MAP_FILTERS = ['all','bus','train','tram','soon','fav'];
+  const mapStopModeCache = new Map();
+  let mapSoonCache = {bucket:-1, ids:null};
+  try{
+    const savedFilter = localStorage.getItem(MAP_FILTER_KEY);
+    if(MAP_FILTERS.includes(savedFilter)) mapState.filter = savedFilter;
+  }catch(_){}
+  let pendingMapUrl = null;
 
   function injectLeafletCss(href){
     if(document.querySelector('link[data-map-leaflet]')) return;
@@ -5411,83 +7169,603 @@
     return Number.isFinite(lat) && Number.isFinite(lon) && (lat !== 0 || lon !== 0);
   }
 
-  function updateMapStatus(count){
+  function mapFavSet(){
+    return new Set(getFavorites().map(f=>f.id));
+  }
+
+  function mapStopModes(stopId){
+    const cached = mapStopModeCache.get(stopId);
+    if(cached) return cached;
+    const modes = new Set();
+    if(gtfsReady && gtfs){
+      const list = gtfs.stopTimes.get(stopId) || [];
+      for(const entry of list){
+        const routeId = gtfs.tripRoute.get(entry.t);
+        const route = routeId && gtfs.routes.get(routeId);
+        if(route) modes.add(modeOf(route.type));
+        if(modes.size >= 3) break;
+      }
+    }else{
+      modes.add('bus');
+    }
+    mapStopModeCache.set(stopId, modes);
+    return modes;
+  }
+
+  function mapSoonStopIds(){
+    const bucket = Math.floor(nowSecs()/60);
+    if(mapSoonCache.bucket === bucket && mapSoonCache.ids) return mapSoonCache.ids;
+    const ids = new Set();
+    if(gtfsReady && gtfs){
+      const active = gtfs.activeByDate.get(0);
+      const ns = nowSecs();
+      const until = ns + 1800;
+      if(active){
+        for(const [stopId, list] of gtfs.stopTimes){
+          for(const entry of list){
+            if(entry.s < ns - 60 || entry.s > until) continue;
+            const svc = gtfs.tripService.get(entry.t);
+            if(svc && active.has(svc)){ ids.add(stopId); break; }
+          }
+        }
+      }
+    }
+    mapSoonCache = {bucket, ids};
+    return ids;
+  }
+
+  function mapFilterLabel(value){
+    return value === 'fav' ? '⭐ Favoriten'
+      : value === 'soon' ? '🕒 <30 Min'
+      : value === 'all' ? 'Alle'
+      : modeLabel(value);
+  }
+
+  function mapStopsForFilter(){
+    const all = mapStops().filter(validMapStop);
+    if(mapState.filter === 'all') return all;
+    if(mapState.filter === 'fav'){
+      const favs = mapFavSet();
+      return all.filter(s=>favs.has(s.id));
+    }
+    if(!(gtfsReady && gtfs)) return all;
+    if(mapState.filter === 'soon'){
+      const ids = mapSoonStopIds();
+      return all.filter(s=>ids.has(s.id));
+    }
+    return all.filter(s=>mapStopModes(s.id).has(mapState.filter));
+  }
+
+  function syncMapFilterChips(){
+    const group = document.getElementById('mapFilterChips');
+    if(!group) return;
+    group.querySelectorAll('[data-map-filter]').forEach(btn=>{
+      const on = btn.dataset.mapFilter === mapState.filter;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setMapFilter(value){
+    const next = MAP_FILTERS.includes(value) ? value : 'all';
+    if(next === mapState.filter){ syncMapFilterChips(); return; }
+    mapState.filter = next;
+    try{ localStorage.setItem(MAP_FILTER_KEY, next); }catch(_){}
+    mapState.nearbyIds = null;
+    if(mapState.nearbyLayer) mapState.nearbyLayer.clearLayers();
+    if(mapState.selectedStopId && !mapStopsForFilter().some(s=>s.id === mapState.selectedStopId)){
+      mapState.selectedStopId = null;
+    }
+    syncMapFilterChips();
+    renderMapStopList();
+    if(mapState.map) renderMapStops();
+    updateMapStatus();
+  }
+
+  function mapStopStyle(s, favs, selected){
+    if(selected) return {radius:7, weight:3, color:'#d52b1e', fillColor:'#d52b1e', fillOpacity:0.95};
+    if(favs && favs.has(s.id)) return {radius:6, weight:2, color:'#b45309', fillColor:'#f59e0b', fillOpacity:0.95};
+    if(mapState.nearbyIds && mapState.nearbyIds.has(s.id)) return {radius:5, weight:1.5, color:'#0369a1', fillColor:'#0ea5e9', fillOpacity:0.9};
+    return {radius:3.5, weight:1, color:'#009edb', fillColor:'#009edb', fillOpacity:0.65};
+  }
+
+  function mapPopupDeparturesHtml(stopId){
+    let deps = [];
+    try{ deps = getDeparturesForStop(stopId, 0) || []; }catch(_){ deps = []; }
+    const ns = nowSecs();
+    deps = deps
+      .filter(d=>d && d.secs !== null && d.secs !== undefined && d.secs >= ns - 60)
+      .slice(0, 3);
+    mapState.popupDeps = deps;
+    if(!deps.length) return '<div class="map-popup-deps-empty">Keine Abfahrten in den nächsten Minuten.</div>';
+    return '<ul class="map-popup-deps">' + deps.map((d, index)=>{
+      const leave = leaveInfo(d.secs);
+      const delay = Number(d.delay) || 0;
+      const late = d.live && delay > 0 ? `<span class="mpd-late">+${delay} min</span>` : '';
+      const live = d.live ? '<span class="mpd-live">● Live</span>' : '';
+      const demo = d.demo ? '<span>Demo</span>' : '';
+      return `<li class="map-popup-dep" data-dep-index="${index}" role="button" tabindex="0" title="Fahrtverlauf anzeigen">
+        <span class="mpd-time">${escapeHtml(d.time || '')}</span>
+        <span class="line ${escapeHtml(d.mode || '')} mpd-line">${escapeHtml(d.line || '')}</span>
+        <span class="mpd-dir">${escapeHtml(d.dir || '')}</span>
+        <span class="mpd-meta">${live}${escapeHtml(leave.text)}${late ? ' · '+late : ''}${demo ? ' · '+demo : ''}</span>
+      </li>`;
+    }).join('') + '</ul>';
+  }
+
+  function mapPopupHtml(s, favs){
+    const fav = favs && favs.has(s.id);
+    return `<b>${escapeHtml(s.name)}</b><br><span class="stop-id">${escapeHtml(s.id)}</span>`
+      + mapPopupDeparturesHtml(s.id)
+      + `<div class="map-popup-actions">`
+      + `<button type="button" class="primary small map-dep-btn" data-stop-id="${escapeHtml(s.id)}">Abfahrten</button>`
+      + `<button type="button" class="ghost small map-route-btn" data-stop-id="${escapeHtml(s.id)}" data-route-role="from">Von hier</button>`
+      + `<button type="button" class="ghost small map-route-btn" data-stop-id="${escapeHtml(s.id)}" data-route-role="to">Nach hier</button>`
+      + `<button type="button" class="ghost small map-fav-btn" data-stop-id="${escapeHtml(s.id)}" aria-pressed="${fav?'true':'false'}">${fav?'⭐ Favorit':'☆ Favorit'}</button>`
+      + `</div>`;
+  }
+
+  function useMapStopInRoute(stopId, role){
+    const stop = mapStops().find(s=>s.id===stopId);
+    const name = stop ? stop.name : stopName(stopId);
+    if(mapState.map) mapState.map.closePopup();
+    switchTab('route');
+    if(role === 'to'){
+      if(el.routeFrom.value && hafasNorm(el.routeFrom.value) === hafasNorm(name)) el.routeFrom.value = '';
+      el.routeTo.value = name;
+    }else{
+      el.routeFrom.value = name;
+      if(el.routeTo.value && hafasNorm(el.routeTo.value) === hafasNorm(name)) el.routeTo.value = '';
+    }
+    if(el.routeFrom.value && el.routeTo.value){
+      setRouteMode('depart');
+      el.routeDay.value = '0';
+      setRouteTimeNow();
+      calculateRoute();
+    }else{
+      el.routeStatus.textContent = role === 'from'
+        ? 'Start gesetzt – jetzt Ziel wählen (z. B. „Nach hier“ an einer anderen Haltestelle).'
+        : 'Ziel gesetzt – jetzt Start wählen (z. B. „Von hier“ an einer anderen Haltestelle).';
+    }
+    toast(role === 'from' ? `Start: ${name}` : `Ziel: ${name}`);
+  }
+
+  function bindMapPopupActions(marker, stopId){
+    if(!marker || !stopId) return;
+    const popup = marker.getPopup();
+    const node = popup && popup.getElement();
+    if(!node || node.dataset.actionsBound === '1') return;
+    node.dataset.actionsBound = '1';
+    node.querySelectorAll('.map-dep-btn').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        e.stopPropagation();
+        showStopFromMap(stopId);
+      });
+    });
+    node.querySelectorAll('.map-route-btn').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        e.stopPropagation();
+        useMapStopInRoute(stopId, btn.dataset.routeRole || 'from');
+      });
+    });
+    node.querySelectorAll('.map-popup-dep[data-dep-index]').forEach(row=>{
+      const open = (e)=>{
+        if(e){ e.preventDefault(); e.stopPropagation(); }
+        const dep = mapState.popupDeps[+row.dataset.depIndex];
+        if(!dep) return;
+        if(mapState.map) mapState.map.closePopup();
+        openTripDetail(dep, stopId);
+      };
+      row.addEventListener('click', open);
+      row.addEventListener('keydown', (e)=>{
+        if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); open(e); }
+      });
+    });
+    node.querySelectorAll('.map-fav-btn').forEach(btn=>{
+      btn.addEventListener('click', (e)=>{
+        e.preventDefault();
+        e.stopPropagation();
+        toggleMapFavorite(stopId);
+      });
+    });
+  }
+
+  function updateMapStatus(visible){
     if(!el.mapStatus) return;
-    const total = (count==null) ? mapStops().filter(validMapStop).length : count;
+    const total = mapStopsForFilter().length;
+    const shown = visible == null ? (mapState.map ? visibleMapStops().length : total) : visible;
+    const countText = shown !== total ? `${shown} von ${total} sichtbar` : `${total} Haltestellen`;
     const route = (el.mapLineSelect.value && mapState.routeLayer && mapState.routeLayer.getLayers().length) ? ' · 1 Linienroute' : '';
+    const near = (mapState.nearbyIds && mapState.nearbyIds.size) ? ` · ${mapState.nearbyIds.size} in der Nähe` : '';
+    const filterText = mapState.filter === 'all' ? '' : ` · Filter ${mapFilterLabel(mapState.filter)}`;
     el.mapStatus.textContent = (gtfsReady ? '🟢 Fahrplandaten' : '🟡 Demo-Daten (offline)')
-      + ' · ' + total + ' Haltestellen auf der Karte' + route;
+      + ' · ' + countText + filterText + near + route;
   }
 
   function highlightMapStop(){
+    const favs = mapFavSet();
     mapState.markers.forEach((marker, id)=>{
-      const selected = id === mapState.selectedStopId;
-      marker.setStyle({
-        radius: selected ? 7 : 3.5,
-        weight: selected ? 3 : 1,
-        color: selected ? '#d52b1e' : '#009edb',
-        fillColor: selected ? '#d52b1e' : '#009edb',
-        fillOpacity: selected ? 0.95 : 0.65
-      });
-      if(selected) marker.bringToFront();
+      marker.setStyle(mapStopStyle(mapState.stopById.get(id) || {id}, favs, id === mapState.selectedStopId));
+      if(id === mapState.selectedStopId) marker.bringToFront();
     });
+  }
+
+  function visibleMapStops(){
+    const all = mapStopsForFilter();
+    if(!mapState.map) return all;
+    const bounds = mapState.map.getBounds().pad(0.12);
+    const visible = all.filter(s=>bounds.contains([+s.lat, +s.lon]));
+    const selected = all.find(s=>s.id === mapState.selectedStopId);
+    if(selected && !visible.some(s=>s.id === selected.id)) visible.push(selected);
+    return visible;
   }
 
   function renderMapStops(){
     const L = mapState.L;
     if(!L || !mapState.stopLayer) return;
+    let openStopId = null;
+    mapState.markers.forEach((marker, id)=>{
+      if(marker.isPopupOpen()) openStopId = id;
+    });
     mapState.stopLayer.clearLayers();
     mapState.markers.clear();
-    const stops = mapStops().filter(validMapStop);
+    mapState.stopById.clear();
+    const favs = mapFavSet();
+    const stops = visibleMapStops();
     const renderer = L.canvas({padding:0.5});
-    stops.forEach(s=>{
+    const zoom = mapState.map ? mapState.map.getZoom() : 8;
+    const useClusters = !!mapState.map && zoom <= 11 && stops.length > 80;
+
+    const renderIndividual = (s)=>{
       const selected = s.id === mapState.selectedStopId;
-      const marker = L.circleMarker([+s.lat, +s.lon], {
-        radius: selected ? 7 : 3.5,
-        color: selected ? '#d52b1e' : '#009edb',
-        weight: selected ? 3 : 1,
-        fillColor: selected ? '#d52b1e' : '#009edb',
-        fillOpacity: selected ? 0.95 : 0.65,
-        renderer
+      const marker = L.circleMarker([+s.lat, +s.lon], Object.assign(mapStopStyle(s, favs, selected), {renderer}));
+      marker.bindPopup(`<b>${escapeHtml(s.name)}</b>`, {maxWidth:300, minWidth:240, autoPan:true});
+      marker.bindTooltip(escapeHtml(s.name), {direction:'top', offset:[0,-4], opacity:0.9});
+      marker.on('popupopen', ()=>{
+        const stop = mapState.stopById.get(s.id) || s;
+        marker.setPopupContent(mapPopupHtml(stop, mapFavSet()));
+        bindMapPopupActions(marker, s.id);
       });
-      marker.bindPopup(
-        `<b>${escapeHtml(s.name)}</b><br><span class="stop-id">${escapeHtml(s.id)}</span>`
-        + `<br><button type="button" class="primary small map-dep-btn" data-stop-id="${escapeHtml(s.id)}">Abfahrten anzeigen</button>`,
-        {maxWidth:280}
-      );
       marker.on('click', ()=>{
         mapState.selectedStopId = s.id;
         highlightMapStop();
         syncMapStopListSelection();
+        marker.openPopup();
       });
       marker.addTo(mapState.stopLayer);
       mapState.markers.set(s.id, marker);
-    });
+      mapState.stopById.set(s.id, s);
+    };
+
+    if(useClusters){
+      const selected = stops.find(s=>s.id === mapState.selectedStopId);
+      const cells = new Map();
+      const grid = 56;
+      for(const s of stops){
+        if(s.id === mapState.selectedStopId) continue;
+        const p = mapState.map.latLngToContainerPoint([+s.lat, +s.lon]);
+        const key = Math.floor(p.x/grid) + '|' + Math.floor(p.y/grid);
+        let cell = cells.get(key);
+        if(!cell){
+          cell = {count:0, lat:0, lon:0, minLat:Infinity, minLon:Infinity, maxLat:-Infinity, maxLon:-Infinity, stops:[]};
+          cells.set(key, cell);
+        }
+        const lat = +s.lat, lon = +s.lon;
+        cell.count++;
+        cell.lat += lat; cell.lon += lon;
+        cell.minLat = Math.min(cell.minLat, lat); cell.maxLat = Math.max(cell.maxLat, lat);
+        cell.minLon = Math.min(cell.minLon, lon); cell.maxLon = Math.max(cell.maxLon, lon);
+        cell.stops.push(s);
+      }
+      cells.forEach(cell=>{
+        if(cell.count === 1){ renderIndividual(cell.stops[0]); return; }
+        const center = [cell.lat / cell.count, cell.lon / cell.count];
+        const size = cell.count >= 200 ? 50 : cell.count >= 50 ? 44 : cell.count >= 10 ? 38 : 32;
+        const marker = L.marker(center, {
+          icon: L.divIcon({className:'map-cluster', html:`<span>${cell.count}</span>`, iconSize:[size, size]}),
+          title: `${cell.count} Haltestellen – zum Vergrößern antippen`,
+          riseOnHover: true
+        });
+        marker.bindTooltip(`${cell.count} Haltestellen`, {direction:'top', offset:[0, -size/2], opacity:0.9});
+        marker.on('click', ()=>{
+          if(!mapState.map) return;
+          if(cell.maxLat === cell.minLat && cell.maxLon === cell.minLon){
+            mapState.map.setView(center, Math.min(16, zoom + 3), {animate:true});
+          }else{
+            const bounds = L.latLngBounds([cell.minLat, cell.minLon], [cell.maxLat, cell.maxLon]);
+            mapState.map.fitBounds(bounds.pad(0.2), {animate:true, maxZoom:Math.min(16, zoom + 3)});
+          }
+        });
+        marker.addTo(mapState.stopLayer);
+      });
+      if(selected) renderIndividual(selected);
+    }else{
+      stops.forEach(renderIndividual);
+    }
+
+    if(openStopId){
+      const marker = mapState.markers.get(openStopId);
+      if(marker) setTimeout(()=>{
+        if(marker && !marker.isPopupOpen()) marker.openPopup();
+      }, 0);
+    }
     updateMapStatus(stops.length);
+  }
+
+  function scheduleMapStopRender(){
+    if(mapState.moveTimer) clearTimeout(mapState.moveTimer);
+    mapState.moveTimer = setTimeout(()=>{
+      mapState.moveTimer = null;
+      renderMapStops();
+    }, 160);
+  }
+
+  function toggleMapFavorite(stopId){
+    if(!stopId) return;
+    const s = mapStops().find(x=>x.id === stopId);
+    const name = s ? s.name : stopId;
+    const favs = getFavorites();
+    const had = favs.some(f=>f.id === stopId);
+    if(had) saveFavorites(favs.filter(f=>f.id !== stopId));
+    else saveFavorites([...favs, {id:stopId, name}]);
+    renderFavorites();
+    renderCurrentFavButton();
+    const marker = mapState.markers.get(stopId);
+    if(marker && s){
+      const nextFavs = mapFavSet();
+      marker.setStyle(mapStopStyle(s, nextFavs, stopId === mapState.selectedStopId));
+      const popupNode = marker.getPopup() && marker.getPopup().getElement();
+      const btn = popupNode ? popupNode.querySelector('.map-fav-btn') : null;
+      if(btn){
+        btn.textContent = had ? '☆ Favorit' : '⭐ Favorit';
+        btn.setAttribute('aria-pressed', had ? 'false' : 'true');
+      }
+    }
+    if(mapState.filter === 'fav'){
+      if(had) mapState.selectedStopId = null;
+      renderMapStops();
+      renderMapStopList();
+      updateMapStatus();
+    }
+    toast(had ? `${name} aus Favoriten entfernt` : `${name} zu Favoriten hinzugefügt`);
+  }
+
+  function drawMapUserLocation(pos){
+    const L = mapState.L;
+    if(!L || !mapState.nearbyLayer) return;
+    mapState.nearbyLayer.clearLayers();
+    const lat = pos.coords.latitude, lon = pos.coords.longitude;
+    const accuracy = Math.max(30, Math.min(2000, Number(pos.coords.accuracy) || 80));
+    L.circle([lat, lon], {
+      radius: accuracy, color:'#0ea5e9', weight:1, opacity:0.5, fillColor:'#0ea5e9', fillOpacity:0.08
+    }).addTo(mapState.nearbyLayer);
+    L.circleMarker([lat, lon], {radius:7, weight:3, color:'#fff', fillColor:'#0284c7', fillOpacity:1})
+      .bindTooltip('Dein Standort')
+      .addTo(mapState.nearbyLayer);
+  }
+
+  function scrollMapIntoView(){
+    if(!window.matchMedia('(max-width:767px)').matches) return;
+    const node = document.getElementById('map');
+    if(node) setTimeout(()=>node.scrollIntoView({behavior:'smooth', block:'center'}), 220);
+  }
+
+  function readMapView(){
+    try{
+      const v = JSON.parse(localStorage.getItem(MAP_VIEW_KEY) || 'null');
+      if(v && Number.isFinite(v.lat) && Number.isFinite(v.lng) && Number.isFinite(v.zoom)) return v;
+    }catch(_){}
+    return null;
+  }
+
+  function saveMapView(){
+    if(!mapState.map) return;
+    const c = mapState.map.getCenter();
+    try{
+      localStorage.setItem(MAP_VIEW_KEY, JSON.stringify({lat:c.lat, lng:c.lng, zoom:mapState.map.getZoom()}));
+    }catch(_){}
+  }
+
+  function scheduleMapViewSave(){
+    if(mapState.viewTimer) clearTimeout(mapState.viewTimer);
+    mapState.viewTimer = setTimeout(()=>{
+      mapState.viewTimer = null;
+      saveMapView();
+    }, 250);
+  }
+
+  function parseMapUrlState(){
+    const params = new URLSearchParams(window.location.search);
+    if(params.get('tab') !== 'map') return null;
+    const line = params.get('line') || '';
+    const dir = params.get('dir') || '';
+    let center = null, zoom = null;
+    const centerRaw = params.get('center');
+    if(centerRaw){
+      const parts = centerRaw.split(',').map(Number);
+      if(parts.length === 2 && parts.every(Number.isFinite)) center = [parts[0], parts[1]];
+    }
+    const z = Number(params.get('z'));
+    if(Number.isFinite(z) && z >= 2 && z <= 19) zoom = Math.round(z);
+    if(!line && !center) return null;
+    return {line, dir, center, zoom, linePending:!!line, viewPending:!!center};
+  }
+
+  function applyMapUrlState(){
+    if(!pendingMapUrl || !mapState.map) return;
+    if(pendingMapUrl.viewPending){
+      const [lat, lng] = pendingMapUrl.center;
+      mapState.map.setView([lat, lng], pendingMapUrl.zoom || mapState.map.getZoom(), {animate:false});
+      pendingMapUrl.viewPending = false;
+    }
+    if(pendingMapUrl.linePending){
+      if(!(gtfsReady && gtfs)) return;
+      pendingMapUrl.linePending = false;
+      const hasLine = el.mapLineSelect && [...el.mapLineSelect.options].some(o=>o.value === pendingMapUrl.line);
+      if(hasLine){
+        el.mapLineSelect.value = pendingMapUrl.line;
+        renderMapRoute(pendingMapUrl.line);
+        const hasDir = pendingMapUrl.dir && el.mapDirectionSelect
+          && [...el.mapDirectionSelect.options].some(o=>o.value === pendingMapUrl.dir);
+        if(hasDir){
+          el.mapDirectionSelect.value = pendingMapUrl.dir;
+          renderMapRoute(pendingMapUrl.line);
+        }
+      }
+    }
+    if(!pendingMapUrl.viewPending && !pendingMapUrl.linePending) pendingMapUrl = null;
+  }
+
+  function mapShareUrl(){
+    const params = new URLSearchParams();
+    params.set('tab', 'map');
+    if(el.mapLineSelect && el.mapLineSelect.value){
+      params.set('line', el.mapLineSelect.value);
+      if(el.mapDirectionSelect && el.mapDirectionField && !el.mapDirectionField.hidden && el.mapDirectionSelect.value){
+        params.set('dir', el.mapDirectionSelect.value);
+      }
+    }
+    if(mapState.map){
+      const c = mapState.map.getCenter();
+      params.set('center', `${c.lat.toFixed(5)},${c.lng.toFixed(5)}`);
+      params.set('z', String(mapState.map.getZoom()));
+    }
+    const base = (location.origin && location.origin !== 'null')
+      ? location.origin + location.pathname
+      : location.href.split('?')[0].split('#')[0];
+    return base + '?' + params.toString();
+  }
+
+  async function shareMapView(){
+    const url = mapShareUrl();
+    const title = 'Karte – Bus Abfahrten Luxemburg';
+    const text = 'Kartenausschnitt und Linienroute – Bus Abfahrten Luxemburg';
+    if(navigator.share){
+      try{ await navigator.share({title, text, url}); return; }catch(_){}
+    }
+    try{
+      await navigator.clipboard.writeText(url);
+      toast('Karten-Link kopiert');
+    }catch(_){
+      let copied = false;
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }catch(_){ copied = false; }
+      toast(copied ? 'Karten-Link kopiert' : 'Teilen nicht möglich');
+    }
+  }
+
+  function mapRouteDirs(line){
+    if(!gtfsReady || !gtfs || !line) return {dirs:[], byDir:new Map()};
+    const cached = mapState.dirCache.get(line.key);
+    if(cached) return cached;
+    const byDir = new Map();
+    for(const tripId of line.tripIds){
+      let dir = (gtfs.tripHeadsign.get(tripId)||'').trim();
+      if(!dir){
+        const ls = gtfs.lastStop.get(tripId);
+        if(ls) dir = String((gtfs.stops.get(ls[1])||{}).name || '').trim();
+      }
+      dir = dir || 'Unbekannte Richtung';
+      if(!byDir.has(dir)) byDir.set(dir, []);
+      byDir.get(dir).push(tripId);
+    }
+    const dirs = [...byDir.keys()].sort((a,b)=>a.localeCompare(b,'de'));
+    const result = {dirs, byDir};
+    mapState.dirCache.set(line.key, result);
+    return result;
+  }
+
+  function mapClock(sec){
+    const total = ((Number(sec)||0) % 86400 + 86400) % 86400;
+    const h = Math.floor(total/3600), m = Math.floor((total%3600)/60);
+    return String(h).padStart(2,'0') + ':' + String(m).padStart(2,'0');
+  }
+
+  function renderMapRouteStops(stops){
+    if(!el.mapRouteStops) return;
+    if(!stops || stops.length < 2){
+      el.mapRouteStops.hidden = true;
+      el.mapRouteStops.innerHTML = '';
+      return;
+    }
+    el.mapRouteStops.hidden = false;
+    el.mapRouteStops.innerHTML = stops.map(s=>`
+      <li class="map-route-stop" data-stop-id="${escapeHtml(s.id||'')}" title="${escapeHtml(s.name)}">
+        <span class="rst-time">${mapClock(s.sec)}</span>
+        <span class="rst-name">${escapeHtml(s.name)}</span>
+      </li>`).join('');
+    el.mapRouteStops.querySelectorAll('.map-route-stop').forEach(li=>{
+      li.addEventListener('click', ()=>{
+        const stopId = li.dataset.stopId;
+        if(!stopId) return;
+        const stop = mapStops().find(s=>s.id === stopId);
+        if(stop) focusMapStop(stop);
+      });
+    });
   }
 
   function renderMapRoute(key){
     const L = mapState.L;
     if(!L || !mapState.routeLayer) return;
     mapState.routeLayer.clearLayers();
+    if(el.mapDirectionField) el.mapDirectionField.hidden = true;
+    renderMapRouteStops(null);
     if(!key || !(gtfsReady && gtfs)){ updateMapStatus(); return; }
     const index = buildLinesIndex();
     const line = index && index.byKey.get(key);
     if(!line){ updateMapStatus(); return; }
-    const tripId = (key === currentLineKey && currentLineTripKey) ? currentLineTripKey : line.tripIds[0];
+    const {dirs, byDir} = mapRouteDirs(line);
+    let dir = el.mapDirectionSelect ? el.mapDirectionSelect.value : '';
+    if(!byDir.has(dir)){
+      let tripDir = '';
+      if(key === currentLineKey && currentLineTripKey){
+        for(const [candidate, trips] of byDir){
+          if(trips.includes(currentLineTripKey)){ tripDir = candidate; break; }
+        }
+      }
+      dir = byDir.has(tripDir) ? tripDir : (dirs[0] || '');
+    }
+    if(el.mapDirectionSelect){
+      el.mapDirectionSelect.innerHTML = dirs.map(d=>
+        `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`
+      ).join('');
+      el.mapDirectionSelect.value = dir;
+    }
+    if(el.mapDirectionField) el.mapDirectionField.hidden = dirs.length < 2;
+    const candidates = byDir.get(dir) || [];
+    const tripId = (key === currentLineKey && currentLineTripKey && candidates.includes(currentLineTripKey))
+      ? currentLineTripKey
+      : (candidates[0] || line.tripIds[0]);
     if(!tripId){ updateMapStatus(); return; }
     const stops = stopListForTrip(tripId).map(s=>{
       const st = gtfs.stops.get(s.id);
-      return st ? {lat:+st.lat, lon:+st.lon, name:st.name} : null;
+      return st ? {id:s.id, lat:+st.lat, lon:+st.lon, name:st.name, sec:s.sec} : null;
     }).filter(s=>s && validMapStop(s));
     if(stops.length < 2){ updateMapStatus(); return; }
     const coords = stops.map(s=>[s.lat, s.lon]);
     L.polyline(coords, {color:'#7c3aed', weight:5, opacity:0.8}).addTo(mapState.routeLayer);
+    stops.forEach((s, i)=>{
+      if(i === 0 || i === stops.length - 1) return;
+      L.circleMarker([s.lat, s.lon], {radius:3, weight:1.5, color:'#7c3aed', fillColor:'#fff', fillOpacity:1})
+        .bindTooltip(escapeHtml(s.name)).addTo(mapState.routeLayer);
+    });
     L.circleMarker(coords[0], {radius:6, color:'#16a34a', fillColor:'#16a34a', fillOpacity:1})
       .bindTooltip('Start: '+escapeHtml(stops[0].name)).addTo(mapState.routeLayer);
     const last = coords[coords.length-1];
     L.circleMarker(last, {radius:6, color:'#d52b1e', fillColor:'#d52b1e', fillOpacity:1})
       .bindTooltip('Ziel: '+escapeHtml(stops[stops.length-1].name)).addTo(mapState.routeLayer);
+    renderMapRouteStops(stops);
     if(mapState.map) mapState.map.fitBounds(L.latLngBounds(coords), {padding:[45,45], maxZoom:15});
     updateMapStatus();
   }
@@ -5506,9 +7784,15 @@
   }
 
   function syncMapStopListSelection(){
+    let selectedNode = null;
     el.mapStopList.querySelectorAll('.stop-item').forEach(li=>{
-      li.classList.toggle('selected', li.dataset.stopId === mapState.selectedStopId);
+      const on = li.dataset.stopId === mapState.selectedStopId;
+      li.classList.toggle('selected', on);
+      if(on) selectedNode = li;
     });
+    if(selectedNode && selectedNode.scrollIntoView){
+      selectedNode.scrollIntoView({block:'nearest'});
+    }
   }
 
   function focusMapStop(s){
@@ -5516,22 +7800,39 @@
     mapState.selectedStopId = s.id;
     syncMapStopListSelection();
     mapState.map.setView([+s.lat, +s.lon], 15, {animate:true});
+    renderMapStops();
     highlightMapStop();
-    const marker = mapState.markers.get(s.id);
-    if(marker) setTimeout(()=>marker.openPopup(), 350);
+    const openPopup = ()=>{
+      const marker = mapState.markers.get(s.id);
+      if(marker && !marker.isPopupOpen()) marker.openPopup();
+    };
+    setTimeout(openPopup, 450);
+    setTimeout(openPopup, 900);
+    scrollMapIntoView();
+  }
+
+  function filteredMapStops(){
+    const q = el.mapStopSearch.value.trim().toLowerCase();
+    return mapStopsForFilter().filter(s=>
+      !q || s.name.toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q)
+    ).slice(0,40);
   }
 
   function renderMapStopList(list){
-    const q = el.mapStopSearch.value.trim().toLowerCase();
-    const stops = list || mapStops().filter(s=>validMapStop(s)
-      && (!q || s.name.toLowerCase().includes(q) || String(s.id).toLowerCase().includes(q))).slice(0,40);
+    const stops = list || filteredMapStops();
     el.mapStopList.innerHTML='';
+    const q = el.mapStopSearch.value.trim();
+    let emptyText = 'Keine Haltestellen gefunden.';
+    if(!q && mapState.filter === 'fav') emptyText = 'Keine Favoriten – ⭐ im Popup setzen.';
+    else if(!q && mapState.filter !== 'all') emptyText = `Keine Haltestellen mit ${mapFilterLabel(mapState.filter)} gefunden.`;
+    el.mapStopEmpty.textContent = emptyText;
     el.mapStopEmpty.style.display = stops.length ? 'none' : 'block';
     stops.forEach(s=>{
       const li = document.createElement('li');
       li.className = 'stop-item' + (s.id===mapState.selectedStopId ? ' selected' : '');
       li.dataset.stopId = s.id;
-      const dist = s.dist ? ' • ' + s.dist.toFixed(1) + ' km' : '';
+      const walk = s.dist ? Math.max(1, Math.round(s.dist / 0.08)) : null;
+      const dist = s.dist ? ` • ${s.dist.toFixed(1)} km · 🚶 ≈ ${walk} min` : '';
       li.innerHTML = `
         <div class="stop-info">
           <div class="name">${escapeHtml(s.name)}</div>
@@ -5551,7 +7852,11 @@
     try{
       const L = await loadLeaflet();
       mapState.L = L;
-      const map = L.map('map', {preferCanvas:true}).setView(MAP_CENTER, 8);
+      const savedView = readMapView();
+      const urlView = pendingMapUrl && pendingMapUrl.center;
+      const initialCenter = urlView ? urlView : (savedView ? [savedView.lat, savedView.lng] : MAP_CENTER);
+      const initialZoom = urlView && pendingMapUrl.zoom ? pendingMapUrl.zoom : (savedView ? savedView.zoom : 8);
+      const map = L.map('map', {preferCanvas:true}).setView(initialCenter, initialZoom);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom:19,
         attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende'
@@ -5559,9 +7864,17 @@
       mapState.map = map;
       mapState.stopLayer = L.layerGroup().addTo(map);
       mapState.routeLayer = L.layerGroup().addTo(map);
-      setTimeout(()=>map.invalidateSize(), 120);
+      mapState.nearbyLayer = L.layerGroup().addTo(map);
+      map.on('moveend zoomend', scheduleMapStopRender);
+      map.on('moveend zoomend', scheduleMapViewSave);
+      setTimeout(()=>{
+        map.invalidateSize();
+        renderMapStops();
+        updateMapStatus();
+      }, 160);
       renderMapStops();
       renderMapLineOptions();
+      applyMapUrlState();
       el.mapError.style.display='none';
       return true;
     }catch(e){
@@ -5573,7 +7886,11 @@
 
   function openMapTab(){
     renderMapStopList();
-    ensureMap().then(ok=>{ if(ok) updateMapStatus(); });
+    ensureMap().then(ok=>{
+      if(!ok) return;
+      renderMapStops();
+      updateMapStatus();
+    });
   }
 
   function showStopFromMap(stopId){
@@ -5623,6 +7940,7 @@
             <span class="tiny-note">Fahrplan aus HAFAS/Scotty (ATP) bzw. lokalem Gemeindefahrplan, Stand 12/2026</span></div>`
         : '');
     const fav = isFavLine(line.key);
+    const muted = isLineMuted(line.short);
     return `
       <span class="line ${line.mode} line-badge" style="font-size:1rem;padding:7px 13px">${escapeHtml(line.short)}</span>
       <div style="min-width:0;flex:1">
@@ -5630,6 +7948,7 @@
         <div class="meta">${facts.map(escapeHtml).join(' · ')}${line.school ? '<span class="schoolbus-tag">Schulbus</span>' : ''}</div>
         ${operatorInfo}
       </div>
+      <button type="button" class="line-mute-btn${muted?' active':''}" data-line-short="${escapeHtml(line.short)}" title="${muted?'Hinweise für diese Linie wieder anzeigen':'Hinweise für diese Linie 24 h ausblenden'}" aria-label="${muted?'Hinweise für diese Linie wieder anzeigen':'Hinweise für diese Linie stummschalten'}" aria-pressed="${muted?'true':'false'}">${muted?'🔔':'🔕'}</button>
       <button type="button" class="line-fav-btn${fav?' active':''}" data-line-key="${escapeHtml(line.key)}" title="${fav?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}" aria-label="${fav?'Aus Favoriten entfernen':'Zu Favoriten hinzufügen'}">${fav?'⭐':'☆'}</button>
     `;
   }
@@ -5837,19 +8156,64 @@
   });
   if(el.lineDetailHead){
     el.lineDetailHead.addEventListener('click', (event)=>{
+      const muteBtn = event.target.closest('.line-mute-btn');
+      if(muteBtn){
+        const lineShort = muteBtn.dataset.lineShort || '';
+        const muted = isLineMuted(lineShort);
+        setLineMuted(lineShort, !muted);
+        muteBtn.textContent = !muted ? '🔔' : '🔕';
+        muteBtn.classList.toggle('active', !muted);
+        muteBtn.setAttribute('aria-pressed', !muted ? 'true' : 'false');
+        muteBtn.title = !muted ? 'Hinweise für diese Linie wieder anzeigen' : 'Hinweise für diese Linie 24 h ausblenden';
+        refreshDepartureDisruptions();
+        refreshDisruptionBanner();
+        statsSig = '';
+        renderStats();
+        toast(!muted ? `Hinweise für Linie ${lineShort} für 24 h stummgeschaltet` : `Hinweise für Linie ${lineShort} wieder aktiviert`);
+        return;
+      }
       const btn = event.target.closest('.line-fav-btn');
       if(btn) toggleFavLine(btn.dataset.lineKey);
     });
   }
   el.companySearch.addEventListener('input', renderCompanyList);
   el.mapStopSearch.addEventListener('input', ()=>renderMapStopList());
-  el.mapLineSelect.addEventListener('change', ()=>renderMapRoute(el.mapLineSelect.value));
+  el.mapStopSearch.addEventListener('keydown', (e)=>{
+    if(e.key !== 'Enter') return;
+    e.preventDefault();
+    const first = filteredMapStops()[0];
+    if(first) focusMapStop(first);
+    else toast('Keine Haltestelle gefunden');
+  });
+  document.querySelectorAll('#mapFilterChips [data-map-filter]').forEach(btn=>{
+    btn.addEventListener('click', ()=>setMapFilter(btn.dataset.mapFilter));
+  });
+  syncMapFilterChips();
+  el.mapLineSelect.addEventListener('change', ()=>{
+    if(el.mapDirectionSelect) el.mapDirectionSelect.value = '';
+    renderMapRoute(el.mapLineSelect.value);
+    if(el.mapLineSelect.value) scrollMapIntoView();
+  });
+  if(el.mapDirectionSelect){
+    el.mapDirectionSelect.addEventListener('change', ()=>renderMapRoute(el.mapLineSelect.value));
+  }
+  const mapShareBtn = document.getElementById('mapShareBtn');
+  if(mapShareBtn) mapShareBtn.addEventListener('click', shareMapView);
   el.mapResetBtn.addEventListener('click', ()=>{
-    if(mapState.map) mapState.map.setView(MAP_CENTER, 8, {animate:true});
+    mapState.nearbyIds = null;
+    if(mapState.nearbyLayer) mapState.nearbyLayer.clearLayers();
+    if(mapState.map){
+      mapState.map.closePopup();
+      mapState.map.setView(MAP_CENTER, 8, {animate:true});
+    }
+    renderMapStops();
+    renderMapStopList();
   });
   document.getElementById('map').addEventListener('click', (e)=>{
-    const btn = e.target.closest('.map-dep-btn');
-    if(btn) showStopFromMap(btn.dataset.stopId);
+    const depBtn = e.target.closest('.map-dep-btn');
+    if(depBtn){ showStopFromMap(depBtn.dataset.stopId); return; }
+    const favBtn = e.target.closest('.map-fav-btn');
+    if(favBtn) toggleMapFavorite(favBtn.dataset.stopId);
   });
   el.mapBtnNearby.addEventListener('click', ()=>{
     if(!navigator.geolocation){ toast('Geolocation nicht verfügbar'); return; }
@@ -5858,11 +8222,26 @@
     navigator.geolocation.getCurrentPosition(pos=>{
       el.mapBtnNearby.textContent = '📍 In der Nähe suchen';
       el.mapBtnNearby.disabled = false;
-      const near = mapStops().filter(validMapStop)
+      const near = mapStopsForFilter()
         .map(s=>({...s, dist:haversine(pos.coords.latitude, pos.coords.longitude, +s.lat, +s.lon)}))
         .sort((a,b)=>a.dist-b.dist).slice(0,15);
+      mapState.nearbyIds = new Set(near.map(s=>s.id));
       renderMapStopList(near);
-      if(mapState.map) mapState.map.setView([pos.coords.latitude, pos.coords.longitude], 13, {animate:true});
+      if(mapState.map && mapState.L){
+        const L = mapState.L;
+        drawMapUserLocation(pos);
+        if(near.length){
+          const bounds = L.latLngBounds(near.map(s=>[+s.lat, +s.lon]));
+          bounds.extend([pos.coords.latitude, pos.coords.longitude]);
+          mapState.map.fitBounds(bounds.pad(0.18), {animate:true, maxZoom:15});
+        }else{
+          mapState.map.setView([pos.coords.latitude, pos.coords.longitude], 14, {animate:true});
+        }
+        setTimeout(renderMapStops, 320);
+        scrollMapIntoView();
+      }
+      updateMapStatus();
+      toast(near.length ? `${near.length} Haltestellen in der Nähe` : 'Keine Haltestellen für diesen Filter in der Nähe gefunden');
     }, ()=>{
       el.mapBtnNearby.textContent = '📍 In der Nähe suchen';
       el.mapBtnNearby.disabled = false;
@@ -5881,9 +8260,19 @@
   /* Departures */
   let currentLineFilter = '';
   function renderDeparturesList(container, empty, stopId, stopName, updatedEl, noticeEl){
-    let departures = getDeparturesForStop(stopId);
+    const isToday = departuresDay === 0;
+    let departures = getDeparturesForStop(stopId, departuresDay);
     departures = filterDeparturesByMode(departures);
     if(liveOnlyFilter) departures = departures.filter(d=>d.live);
+    const lineCounts = new Map();
+    for(const d of departures){
+      const line = String(d.line || '').trim();
+      if(!line) continue;
+      lineCounts.set(line, (lineCounts.get(line) || 0) + 1);
+    }
+    const chipsHost = container === el.homeDepartures ? el.homeLineChips
+      : container === el.searchDepartures ? el.searchLineChips : null;
+    renderLineChips(chipsHost, [...lineCounts.entries()]);
     if(currentLineFilter){
       const f = currentLineFilter.toLowerCase();
       departures = departures.filter(d =>
@@ -5899,19 +8288,21 @@
     if(noticeEl) noticeEl.hidden = !anyDemo;
     if(departures.length===0){
       const filtered = currentFilter!=='all' || currentLineFilter || liveOnlyFilter;
-      empty.textContent = liveOnlyFilter
-        ? `Keine Live-Abfahrten für "${stopName}" verfügbar. Lade Live-Daten oder deaktiviere den Filter.`
-        : filtered
-          ? `Keine Abfahrten für "${stopName}" mit diesem Filter.`
-          : `Keine Abfahrten für "${stopName}" hinterlegt.`;
+      empty.textContent = !isToday
+        ? `Keine Abfahrten für "${stopName}" ${dayOffsetLabel(departuresDay)} im Fahrplan.`
+        : liveOnlyFilter
+          ? `Keine Live-Abfahrten für "${stopName}" verfügbar. Lade Live-Daten oder deaktiviere den Filter.`
+          : filtered
+            ? `Keine Abfahrten für "${stopName}" mit diesem Filter.`
+            : `Keine Abfahrten für "${stopName}" hinterlegt.`;
       empty.style.display='block'; container.style.display='none'; return;
     }
     empty.style.display='none'; container.style.display='block';
     const ns = nowSecs();
-    departures.forEach(d=>{
+    const buildDepartureItem = (d)=>{
       const li = document.createElement('li');
       li.className='dep-item';
-      const mins = d.secs !== null ? Math.max(0, Math.ceil((d.secs - ns)/60)) : null;
+      const mins = isToday && d.secs !== null ? Math.max(0, Math.ceil((d.secs - ns)/60)) : null;
       const firmCls = (d.operator||'').toLowerCase().includes('rgtr')
         ? ((d.operatorDisplay||'').includes('unbekannt') ? 'rgtr-unknown' : 'rgtr')
         : d.operator==='TICE' ? 'tice'
@@ -5934,6 +8325,13 @@
       const liveMessages = d.live && d.messages && d.messages.length
         ? `<div class="live-msg">${escapeHtml(d.messages.join(' · '))}</div>`
         : '';
+      const leave = isToday && d.secs !== null && walkMinutes ? leaveInfo(d.secs) : null;
+      syncDepartureReminder(d, stopId);
+      const reminderKey = departureReminderKey(d, stopId);
+      const reminderOn = isDepartureReminderActive(d, stopId);
+      const reminderBtn = d.secs !== null
+        ? `<button type="button" class="dep-remind${reminderOn ? ' active' : ''}" data-reminder-key="${escapeHtml(reminderKey)}" title="${reminderOn ? 'Erinnerung entfernen' : `Erinnerung ${walkMinutes ? walkMinutes + ' Min vor Abfahrt' : 'zur Abfahrt'}`}" aria-label="${reminderOn ? 'Erinnerung entfernen' : 'Erinnerung setzen'}" aria-pressed="${reminderOn ? 'true' : 'false'}">${reminderOn ? '🔔' : '🔕'}</button>`
+        : '';
       const disruptions = disruptionsForDeparture(d, stopName);
       const departureLineKey = findLineKeyForDeparture(d);
       const lineLinkBadge = departureLineKey
@@ -5954,8 +8352,9 @@
             <span class="dd-count" aria-hidden="true">${disruptionHeads.length > 1 ? disruptionHeads.length : ''}</span>
           </button>`
         : '';
+      const dayTag = d.dayOffset === 1 ? 'morgen' : d.dayOffset === 2 ? 'übermorgen' : (d.tomorrow ? 'morgen' : '');
       li.innerHTML = `
-        <div class="time">${d.time}${d.tomorrow ? '<span class="tomorrow-tag">morgen</span>' : ''}${mins!==null ? `<div class="countdown" data-secs="${d.secs}">in ${mins} min</div>` : ''}${d.live ? '<div class="live-time-label">Echtzeit</div>' : ''}</div>
+        <div class="time">${d.time}${dayTag ? `<span class="tomorrow-tag">${dayTag}</span>` : ''}${mins!==null ? `<div class="countdown" data-secs="${d.secs}">in ${mins} min</div>` : ''}${leave ? `<div class="leave-note${leave.now ? ' now' : ''}" data-leave-secs="${d.secs}">${leave.text}</div>` : ''}${d.live ? '<div class="live-time-label">Echtzeit</div>' : ''}${reminderBtn}</div>
         <div class="line-badge-grp">
           <span class="line ${d.mode} line-hint" data-tip="${lineTip}">${escapeHtml(d.line)}</span>
           ${isSchool ? '<span class="schoolbus-tag">Schulbus</span>' : ''}
@@ -5973,7 +8372,7 @@
           ${liveMessages}
           ${lineLinkBadge}
           ${disruptionBadge}
-          <div class="dep-open-row"><span class="dep-open-hint">🚏 Fahrtverlauf &amp; Halte anzeigen ›</span></div>
+          <div class="dep-open-row"><button type="button" class="dep-share" data-share="1" title="Diese Abfahrt teilen">↗ Teilen</button><span class="dep-open-hint">🚏 Fahrtverlauf &amp; Halte anzeigen ›</span></div>
         </div>
       `;
       li.classList.add('dep-clickable');
@@ -6004,11 +8403,47 @@
         });
         btn.addEventListener('keydown', (event)=>event.stopPropagation());
       });
-      container.appendChild(li);
-    });
+      li.querySelectorAll('.dep-remind').forEach(btn=>{
+        btn.addEventListener('click', (event)=>{
+          event.stopPropagation();
+          toggleDepartureReminder(d, stopName, stopId);
+        });
+        btn.addEventListener('keydown', (event)=>event.stopPropagation());
+      });
+      li.querySelectorAll('.dep-share').forEach(btn=>{
+        btn.addEventListener('click', (event)=>{
+          event.stopPropagation();
+          shareDeparture(d, stopName);
+        });
+        btn.addEventListener('keydown', (event)=>event.stopPropagation());
+      });
+      return li;
+    };
+
+    if(departuresView === 'line'){
+      const groups = new Map();
+      for(const d of departures){
+        const key = d.line || '?';
+        if(!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(d);
+      }
+      for(const [line, list] of groups){
+        const head = document.createElement('li');
+        head.className = 'dep-group-head';
+        const first = list[0];
+        const dirs = [...new Set(list.map(d=>d.dir).filter(Boolean))];
+        head.innerHTML = `<span class="line ${first.mode || 'unknown'}">${escapeHtml(line)}</span>
+          <span class="dep-group-meta">${list.length} ${list.length === 1 ? 'Abfahrt' : 'Abfahrten'}${dirs.length ? ' · ' + escapeHtml(dirs.slice(0, 2).join(' / ')) + (dirs.length > 2 ? ' …' : '') : ''}</span>`;
+        container.appendChild(head);
+        for(const d of list) container.appendChild(buildDepartureItem(d));
+      }
+    } else {
+      departures.forEach(d=>container.appendChild(buildDepartureItem(d)));
+    }
+
     const p = luxParts();
-    const dataLabel = anyDemo ? '⚠️ Demo-Daten' : (anyLive ? 'Echtzeitdaten (mobiliteit.lu/CFL)' : 'Fahrplandaten');
-    updatedEl.textContent = `Berechnet für ${luxDisplayDate()} · ${String(p.h).padStart(2,'0')}:${String(p.m).padStart(2,'0')} (Luxemburg) · ${dataLabel}`;
+    const dataLabel = !isToday ? 'Fahrplan (kein Live)' : anyDemo ? '⚠️ Demo-Daten' : (anyLive ? 'Echtzeitdaten (mobiliteit.lu/CFL)' : 'Fahrplandaten');
+    updatedEl.textContent = `Berechnet für ${!isToday ? dayOffsetLabel(departuresDay) + ', ' : ''}${luxDisplayDate(departuresDay)} · ${String(p.h).padStart(2,'0')}:${String(p.m).padStart(2,'0')} (Luxemburg) · ${dataLabel}`;
     updatedEl.style.display='block';
   }
 
@@ -6018,6 +8453,8 @@
     currentStopName = stopName;
     rememberRecentStop(stopId, stopName);
     renderCurrentFavButton();
+    renderHomeMuteButton();
+    refreshDayFilter();
     el.homeDepTitle.textContent = stopName;
     el.homeDepEmpty.style.display='none';
     el.homeDepartures.style.display='none'; el.homeDepartures.innerHTML='';
@@ -6029,6 +8466,8 @@
     el.searchDepartures.style.display='none'; el.searchDepartures.innerHTML='';
     el.searchDepError.style.display='none'; el.searchDepUpdated.style.display='none';
     renderDeparturesList(el.searchDepartures, el.searchDepEmpty, stopId, stopName, el.searchDepUpdated, el.searchDemoNotice);
+    directDestCache = null;
+    renderDirectDestinations();
 
     renderFavorites();
     if(liveState.enabled) refreshLiveDepartures(stopId, stopName);
@@ -6345,6 +8784,41 @@
     return url.toString();
   }
 
+  async function shareDeparture(dep, stopNameValue){
+    if(!dep) return;
+    const stopId = currentStopId || '';
+    const boarding = stopNameValue || (stopId ? stopName(stopId) : '');
+    const bits = [
+      `Linie ${dep.line} nach ${dep.dir}`,
+      boarding ? `ab ${boarding}` : '',
+      dep.time ? `um ${dep.time}` : '',
+      dayOffsetLabel(departuresDay) !== 'heute' ? dayOffsetLabel(departuresDay) : ''
+    ].filter(Boolean);
+    const text = bits.join(' · ');
+    const url = tripShareUrl(stopId);
+    if(navigator.share){
+      try{ await navigator.share({title:`Abfahrt ${dep.line}`, text, url}); return; }catch(_){}
+    }
+    try{
+      await navigator.clipboard.writeText(text + '\n' + url);
+      toast('Abfahrt kopiert');
+    }catch(_){
+      let copied = false;
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = text + '\n' + url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }catch(_){ copied = false; }
+      toast(copied ? 'Abfahrt kopiert' : `${dep.line} · ${dep.time} · ${dep.dir}`);
+    }
+  }
+
   async function shareTripSheet(){
     const dep = tripSheetState.dep;
     if(!dep) return;
@@ -6435,6 +8909,35 @@
     toast('Kalender-Datei erstellt');
   }
 
+  async function shareCurrentStop(){
+    if(!currentStopId) return;
+    const name = currentStopName || stopName(currentStopId);
+    const url = tripShareUrl(currentStopId);
+    const title = `Haltestelle ${name}`;
+    const text = `${name} – Abfahrten bei Bus Abfahrten Luxemburg`;
+    if(navigator.share){
+      try{ await navigator.share({title, text, url}); return; }catch(_){}
+    }
+    try{
+      await navigator.clipboard.writeText(text + '\n' + url);
+      toast('Haltestellen-Link kopiert');
+    }catch(_){
+      let copied = false;
+      try{
+        const ta = document.createElement('textarea');
+        ta.value = text + '\n' + url;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(ta);
+      }catch(_){ copied = false; }
+      toast(copied ? 'Haltestellen-Link kopiert' : name);
+    }
+  }
+
   function refreshTripSheet(){
     if(!tripSheetState.open || !tripSheetState.dep) return;
     openTripDetail(tripSheetState.dep, tripSheetState.stopId);
@@ -6514,6 +9017,7 @@
   }
   function openTabFromUrl(){
     const tab = new URLSearchParams(window.location.search).get('tab');
+    pendingMapUrl = parseMapUrlState();
     if(['home','search','route','lines','companies','map'].includes(tab)) switchTab(tab);
   }
   openStopFromUrl();
@@ -6551,6 +9055,14 @@
     renderLocalInfo();
     renderCompanyList();
     renderCommuteCard();
+    statsCache = null;
+    statsSig = '';
+    fleetCache = {bucket:-1, data:null};
+    upcomingCache = {bucket:-1, count:0};
+    directDestCache = null;
+    renderDirectDestinations();
+    recordLiveSample();
+    renderStats();
     if(window._pendingRouteFromUrl){
       window._pendingRouteFromUrl = false;
       switchTab('route');
@@ -6563,6 +9075,7 @@
       renderMapStops();
       renderMapLineOptions();
       renderMapStopList();
+      applyMapUrlState();
     }
     if(gtfsReady && currentLineKey){
       if(linesIndex && linesIndex.byKey.has(currentLineKey)){
@@ -6701,6 +9214,10 @@
     );
   }
   btnNearby?.addEventListener('click', loadNearbyStops);
+
+  /* Gespeicherte Erinnerungen nach dem Laden wiederherstellen */
+  restoreReminders();
+  renderFavorites();
 })();
 </script>
 </body>
