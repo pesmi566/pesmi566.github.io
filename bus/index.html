@@ -149,6 +149,35 @@
   .commute-open{margin-left:auto;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);color:#fff}
   .commute-open:hover{background:rgba(255,255,255,.28)}
 
+  /* Reisebegleitung */
+  .follow-card{grid-column:1/-1;background:linear-gradient(135deg,#134e4a,#0f766e);color:#fff;border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px}
+  .follow-card[hidden]{display:none}
+  .follow-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .follow-kicker{font-size:0.68rem;text-transform:uppercase;letter-spacing:.7px;font-weight:800;opacity:.78}
+  .follow-title{font-size:1.1rem;font-weight:800;margin-top:3px;line-height:1.25}
+  .follow-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .follow-actions .ghost{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+  .follow-actions .ghost:hover{background:rgba(255,255,255,.24)}
+  .follow-main{font-size:1rem;font-weight:700;line-height:1.4}
+  .follow-main b{font-size:1.15rem;font-variant-numeric:tabular-nums}
+  .follow-main small{font-weight:600;opacity:.85}
+  .follow-alert{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:4px 10px;font-size:0.78rem;font-weight:800;width:fit-content;max-width:100%}
+  .follow-alert.now{background:#b91c1c;border-color:#fca5a5}
+  .follow-alert.soon{background:#a16207;border-color:#fcd34d}
+  .follow-alert[hidden]{display:none}
+  .follow-target{display:flex;align-items:center;gap:6px;font-size:0.74rem;font-weight:700;opacity:.92;flex-wrap:wrap}
+  .follow-target select{font:inherit;font-size:0.76rem;color:#0f172a;background:#fff;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 8px;max-width:min(240px,60vw)}
+  .follow-loading{opacity:.85;font-weight:600}
+  .follow-error{color:#fecaca;font-weight:600}
+  .follow-stale{margin-top:6px;font-size:0.72rem;font-weight:600;opacity:.8}
+  .follow-note{font-size:0.68rem;font-weight:600;opacity:.78;line-height:1.4}
+  @media(max-width:640px){
+    .follow-actions{width:100%;justify-content:flex-end}
+    .follow-main{font-size:0.95rem}
+    .follow-target{width:100%}
+    .follow-target select{max-width:100%;width:100%}
+  }
+
   /* Startseite: Schnellsuche */
   .home-quick{grid-column:1/-1;position:relative;margin:0 0 2px;z-index:30}
   .home-quick-row{display:flex;gap:8px;align-items:stretch}
@@ -773,6 +802,9 @@
   .dep-clickable:hover .dep-open-hint{text-decoration:underline}
   .dep-share{background:none;border:1px solid var(--border);color:var(--muted);font-size:0.7rem;font-weight:700;padding:3px 8px;border-radius:999px;cursor:pointer;white-space:nowrap}
   .dep-share:hover{border-color:var(--lux-blue);color:var(--lux-blue)}
+  .dep-follow{background:#ecfdf5;border:1px solid #6ee7b7;color:#047857;font-size:0.7rem;font-weight:800;padding:3px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+  .dep-follow:hover{background:#d1fae5}
+  .dep-follow.active{background:#047857;border-color:#047857;color:#fff}
 
   /* Fahrtverlauf / Live-Verlauf (Bottom-Sheet bzw. Dialog) */
   .trip-sheet{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;padding:0}
@@ -945,6 +977,24 @@
           <button type="button" id="btnCommuteRemind" class="ghost small commute-remind" hidden>🔔</button>
           <button type="button" id="btnCommuteOpen" class="ghost small commute-open">Abfahrten öffnen ›</button>
         </div>
+      </section>
+
+      <section class="follow-card" id="followCard" hidden>
+        <div class="follow-top">
+          <div class="follow-heading">
+            <div class="follow-kicker">▶ Reise begleiten</div>
+            <div class="follow-title" id="followTitle">—</div>
+          </div>
+          <div class="follow-actions">
+            <button type="button" id="btnFollowRefresh" class="ghost small" title="Live-Daten neu laden" aria-label="Live-Daten neu laden">🔄</button>
+            <button type="button" id="btnFollowOpen" class="ghost small">Fahrt öffnen ›</button>
+            <button type="button" id="btnFollowStop" class="ghost small" title="Reisebegleitung beenden" aria-label="Reisebegleitung beenden">✕</button>
+          </div>
+        </div>
+        <div class="follow-main" id="followMain">—</div>
+        <div class="follow-alert" id="followAlert" hidden></div>
+        <div class="follow-target"><label for="followTarget">Ziel:</label><select id="followTarget" aria-label="Aussteigehaltestelle festlegen"></select></div>
+        <div class="follow-note">🔔 Hinweis ca. 5 Min vor dem Ziel · Benachrichtigung nur bei geöffneter App</div>
       </section>
 
       <section class="card home-departures">
@@ -1385,6 +1435,7 @@
       </div>
       <div class="trip-sheet-tools">
         <button type="button" id="tripSheetCalendar" class="ghost small" title="Fahrt in den Kalender exportieren" aria-label="Fahrt in den Kalender exportieren">📅</button>
+        <button type="button" id="tripSheetFollow" class="ghost small" title="Reise begleiten" aria-label="Reise begleiten" aria-pressed="false">▶</button>
         <button type="button" id="tripSheetRefresh" class="ghost small" title="Fahrtverlauf neu laden" aria-label="Fahrtverlauf neu laden">🔄</button>
         <button type="button" id="tripSheetShare" class="ghost small" title="Fahrt teilen" aria-label="Fahrt teilen">↗</button>
       </div>
@@ -3612,6 +3663,14 @@
     homeQuickSearch: document.getElementById('homeQuickSearch'),
     btnHomeQuickSearch: document.getElementById('btnHomeQuickSearch'),
     homeQuickResults: document.getElementById('homeQuickResults'),
+    followCard: document.getElementById('followCard'),
+    followTitle: document.getElementById('followTitle'),
+    followMain: document.getElementById('followMain'),
+    followAlert: document.getElementById('followAlert'),
+    followTarget: document.getElementById('followTarget'),
+    btnFollowOpen: document.getElementById('btnFollowOpen'),
+    btnFollowStop: document.getElementById('btnFollowStop'),
+    btnFollowRefresh: document.getElementById('btnFollowRefresh'),
     homeDepControls: document.getElementById('homeDepControls'),
     walkMinutes: document.getElementById('walkMinutes'),
     statsDetails: document.getElementById('statsDetails'),
@@ -8372,7 +8431,7 @@
           ${liveMessages}
           ${lineLinkBadge}
           ${disruptionBadge}
-          <div class="dep-open-row"><button type="button" class="dep-share" data-share="1" title="Diese Abfahrt teilen">↗ Teilen</button><span class="dep-open-hint">🚏 Fahrtverlauf &amp; Halte anzeigen ›</span></div>
+          <div class="dep-open-row">${(d.live && d.jid) ? `<button type="button" class="dep-follow" data-follow="1" data-jid="${escapeHtml(d.jid)}" title="Live verfolgen und Aussteige-Hinweis erhalten">▶ Begleiten</button>` : ''}<button type="button" class="dep-share" data-share="1" title="Diese Abfahrt teilen">↗ Teilen</button><span class="dep-open-hint">🚏 Fahrtverlauf &amp; Halte anzeigen ›</span></div>
         </div>
       `;
       li.classList.add('dep-clickable');
@@ -8417,6 +8476,13 @@
         });
         btn.addEventListener('keydown', (event)=>event.stopPropagation());
       });
+      li.querySelectorAll('.dep-follow').forEach(btn=>{
+        btn.addEventListener('click', (event)=>{
+          event.stopPropagation();
+          startFollow(d, stopId);
+        });
+        btn.addEventListener('keydown', (event)=>event.stopPropagation());
+      });
       return li;
     };
 
@@ -8440,6 +8506,7 @@
     } else {
       departures.forEach(d=>container.appendChild(buildDepartureItem(d)));
     }
+    syncDepartureFollowButtons();
 
     const p = luxParts();
     const dataLabel = !isToday ? 'Fahrplan (kein Live)' : anyDemo ? '⚠️ Demo-Daten' : (anyLive ? 'Echtzeitdaten (mobiliteit.lu/CFL)' : 'Fahrplandaten');
@@ -8732,6 +8799,12 @@
     el.tripSheet.hidden = false;
     document.body.classList.add('trip-sheet-open');
     el.tripSheetTitle.textContent = dep.live ? 'Live-Fahrtverlauf' : 'Fahrtverlauf';
+    const followable = !!(dep.live && dep.jid);
+    const followBtn = document.getElementById('tripSheetFollow');
+    if(followBtn){
+      followBtn.hidden = !followable;
+      syncFollowButton();
+    }
     el.tripSheetMeta.innerHTML = `<span class="line ${dep.mode} line-badge">${escapeHtml(dep.line)}</span> <b>nach ${escapeHtml(dep.dir)}</b>
       <div>${escapeHtml(dep.operatorFull || dep.operatorDisplay || 'Firma unbekannt')}</div>`;
     el.tripSheetBody.innerHTML = '<div class="trip-sheet-loading">Fahrtverlauf wird geladen …</div>';
@@ -8775,6 +8848,325 @@
       try{ tripSheetState.lastFocus.focus({preventScroll:true}); }catch(_){}
     }
     tripSheetState.lastFocus = null;
+  }
+
+  /* ---------- Reisebegleitung ---------- */
+  const FOLLOW_KEY = 'luxbus_follow_v1';
+  const FOLLOW_REFRESH_MS = 30000;
+  const followState = {
+    active: false,
+    done: false,
+    dep: null,
+    stopId: '',
+    trip: null,
+    targetName: '',
+    token: 0,
+    timer: null,
+    lastFetch: 0,
+    alarmKey: ''
+  };
+
+  function followDepSnapshot(dep){
+    return {
+      jid: dep.jid || '',
+      line: dep.line || '?',
+      dir: dep.dir || '—',
+      operator: dep.operator || '',
+      operatorFull: dep.operatorFull || dep.operatorDisplay || dep.operator || '',
+      mode: dep.mode || 'bus',
+      planSecs: Number(dep.planSecs) || 0,
+      secs: Number(dep.secs) || 0,
+      time: dep.time || '',
+      live: true
+    };
+  }
+
+  function saveFollow(){
+    try{
+      if(!followState.active || !followState.dep || !followState.dep.jid){
+        localStorage.removeItem(FOLLOW_KEY);
+        return;
+      }
+      localStorage.setItem(FOLLOW_KEY, JSON.stringify({
+        v: 1,
+        dep: followState.dep,
+        stopId: followState.stopId,
+        targetName: followState.targetName,
+        savedAt: Date.now()
+      }));
+    }catch(_){}
+  }
+
+  function followStopAbs(stop, baseOffset){
+    const display = stop.displayReal !== null ? stop.displayReal : stop.displayPlan;
+    if(display === null || display === undefined) return null;
+    return display + baseOffset * 86400;
+  }
+
+  function followBoardIndex(trip, dep, stopId, baseOffset){
+    const boarding = stopId ? stopName(stopId) : '';
+    const plan = (Number(dep.planSecs) || 0);
+    const offset = Number(baseOffset) || 0;
+    let index = -1;
+    let best = Infinity;
+    trip.stops.forEach((stop, i)=>{
+      const abs = followStopAbs(stop, offset);
+      const nameOk = boarding ? himNamesMatch(stop.name, boarding) : true;
+      const diff = abs === null ? Infinity : Math.abs(abs - plan);
+      const score = (nameOk ? 0 : 100000) + diff;
+      if(score < best){
+        best = score;
+        index = i;
+      }
+    });
+    return index;
+  }
+
+  function followTargetIndex(trip, boardIndex){
+    if(followState.targetName){
+      const found = trip.stops.findIndex((stop, i)=> i > boardIndex && stop.name === followState.targetName);
+      if(found >= 0) return found;
+    }
+    return trip.stops.length - 1;
+  }
+
+  function followRemainingLabel(abs){
+    const mins = Math.round((abs - nowSecs()) / 60);
+    if(mins <= 0) return 'jetzt';
+    return `in ${mins} Min`;
+  }
+
+  function followNotify(title, body){
+    if(!('Notification' in window) || Notification.permission !== 'granted') return;
+    try{
+      new Notification(title, {body, tag: 'luxbus-follow', silent: false});
+    }catch(_){}
+  }
+
+  function syncFollowButton(){
+    const btn = document.getElementById('tripSheetFollow');
+    if(!btn) return;
+    const dep = tripSheetState.dep;
+    const pressed = !!(followState.active && dep && dep.jid && followState.dep && followState.dep.jid === dep.jid);
+    btn.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+    btn.textContent = pressed ? '■' : '▶';
+    btn.title = pressed ? 'Reisebegleitung beenden' : 'Reise begleiten';
+  }
+
+  function syncDepartureFollowButtons(){
+    document.querySelectorAll('li.dep-clickable .dep-follow').forEach(btn=>{
+      const active = !!(followState.active && followState.dep && followState.dep.jid && followState.dep.jid === btn.dataset.jid);
+      btn.classList.toggle('active', active);
+      btn.textContent = active ? '■ Aktiv' : '▶ Begleiten';
+    });
+  }
+
+  function updateFollowCard(){
+    if(!el.followCard) return;
+    syncFollowButton();
+    syncDepartureFollowButtons();
+    if(!followState.active){
+      el.followCard.hidden = true;
+      return;
+    }
+    el.followCard.hidden = false;
+    const dep = followState.dep || {};
+    el.followTitle.textContent = `Linie ${dep.line || '?'} nach ${dep.dir || '—'}`;
+
+    const trip = followState.trip;
+    if(!trip || !trip.stops || !trip.stops.length){
+      el.followMain.innerHTML = followState.done
+        ? 'Reise beendet.'
+        : '<span class="follow-loading">Live-Daten werden geladen …</span>';
+      el.followAlert.hidden = true;
+      if(el.followTarget && el.followTarget.options.length < 2){
+        el.followTarget.innerHTML = '<option value="">Ziel wird geladen …</option>';
+      }
+      return;
+    }
+
+    const baseOffset = hafasDateDiff(trip.baseDate, luxDateKey(0));
+    const nowAbs = nowSecs();
+    const boardIndex = Math.max(0, followBoardIndex(trip, dep, followState.stopId, baseOffset));
+    const targetIndex = Math.max(boardIndex, followTargetIndex(trip, boardIndex));
+    const target = trip.stops[targetIndex];
+    const targetAbs = followStopAbs(target, baseOffset);
+
+    // Zielauswahl aufbauen (nur Haltestellen nach dem Einstieg)
+    if(el.followTarget){
+      const options = trip.stops
+        .map((stop, i)=>({stop, i}))
+        .filter(x=> x.i > boardIndex && x.i < trip.stops.length)
+        .map(x=>`<option value="${escapeHtml(x.stop.name)}"${x.stop.name === target.name ? ' selected' : ''}>${escapeHtml(x.stop.name)}</option>`)
+        .join('');
+      if(options) el.followTarget.innerHTML = options;
+    }
+
+    let upcomingIndex = -1;
+    trip.stops.forEach((stop, i)=>{
+      if(i <= boardIndex) return;
+      const abs = followStopAbs(stop, baseOffset);
+      if(abs === null) return;
+      if(abs >= nowAbs - 45 && upcomingIndex < 0) upcomingIndex = i;
+    });
+    const finished = targetAbs !== null && nowAbs > targetAbs + 60;
+    const atTarget = upcomingIndex === targetIndex && targetAbs !== null && (targetAbs - nowAbs) <= 300;
+    if(finished && !followState.done){
+      followState.done = true;
+      if(followState.timer){ clearInterval(followState.timer); followState.timer = null; }
+      try{ localStorage.removeItem(FOLLOW_KEY); }catch(_){}
+    }
+
+    const delay = Number(target.delay) || 0;
+    const delayTxt = delay > 0 ? `+${delay} Min` : (delay < 0 ? `${delay} Min` : 'pünktlich');
+    const targetTime = targetAbs !== null ? fmtHms(targetAbs) : fmtHms(target.displayReal !== null ? target.displayReal : target.displayPlan);
+    const upcoming = upcomingIndex >= 0 ? trip.stops[upcomingIndex] : null;
+    const upcomingAbs = upcoming ? followStopAbs(upcoming, baseOffset) : null;
+
+    if(finished){
+      el.followMain.innerHTML = `Ziel <b>${escapeHtml(target.name)}</b> erreicht · Ankunft ${targetTime}`;
+    }else if(upcoming && upcomingAbs !== null){
+      el.followMain.innerHTML = `Nächster Halt <b>${escapeHtml(upcoming.name)}</b> · ${followRemainingLabel(upcomingAbs)}<br>
+        <small>Ziel ${escapeHtml(target.name)} · Ankunft ${targetTime} · ${delayTxt}</small>`;
+    }else{
+      el.followMain.innerHTML = `Ziel <b>${escapeHtml(target.name)}</b> · Ankunft ${targetTime} · ${delayTxt}`;
+    }
+
+    // Aussteige-Hinweis nur kurz vor dem Ziel
+    let alertText = '';
+    let alertClass = '';
+    if(finished){
+      alertText = 'Ziel erreicht · Reisebegleitung beendet';
+      alertClass = 'now';
+    }else if(atTarget){
+      const mins = Math.max(0, Math.round((targetAbs - nowAbs) / 60));
+      if(mins <= 1){
+        alertText = 'Jetzt aussteigen';
+        alertClass = 'now';
+      }else if(mins <= 5){
+        alertText = `Gleich aussteigen · noch ${mins} Min`;
+        alertClass = 'soon';
+      }
+    }
+    el.followAlert.hidden = !alertText;
+    el.followAlert.className = 'follow-alert' + (alertClass ? ' ' + alertClass : '');
+    el.followAlert.textContent = alertText;
+
+    if(alertText && !finished){
+      const key = [dep.jid, target.name, alertClass, alertText].join('|');
+      if(key !== followState.alarmKey){
+        followState.alarmKey = key;
+        followNotify(
+          alertClass === 'now' ? `Jetzt aussteigen: ${target.name}` : `Gleich aussteigen: ${target.name}`,
+          `Linie ${dep.line} nach ${dep.dir} · ${alertText}`
+        );
+      }
+    }
+    syncFollowButton();
+  }
+
+  async function refreshFollow(showLoading){
+    if(!followState.active || !followState.dep || !followState.dep.jid) return;
+    const token = ++followState.token;
+    const dep = followState.dep;
+    if(showLoading && el.followMain){
+      el.followMain.innerHTML = '<span class="follow-loading">Live-Daten werden geladen …</span>';
+    }
+    try{
+      const res = await hafasRequest('JourneyDetails', {jid: dep.jid, getPolyline: false});
+      if(token !== followState.token || !followState.active) return;
+      const trip = parseHafasJourney(res);
+      if(!trip.stops.length) throw new Error('keine Haltestellen');
+      followState.trip = trip;
+      followState.lastFetch = Date.now();
+      if(!followState.targetName){
+        followState.targetName = trip.stops[trip.stops.length - 1].name;
+        saveFollow();
+      }
+      updateFollowCard();
+    }catch(err){
+      if(token !== followState.token || !followState.active) return;
+      if(el.followMain && !followState.trip){
+        el.followMain.innerHTML = `<span class="follow-error">Live-Daten gerade nicht verfügbar.${err && err.message ? ' (' + escapeHtml(String(err.message)) + ')' : ''}</span>`;
+      }else if(el.followMain){
+        el.followMain.querySelectorAll('.follow-stale').forEach(node=>node.remove());
+        el.followMain.insertAdjacentHTML('beforeend', '<div class="follow-stale">↻ Aktualisierung gerade nicht möglich – letzter Stand bleibt sichtbar.</div>');
+      }
+    }
+  }
+
+  function startFollow(dep, stopId){
+    if(!dep || !dep.jid){
+      toast('Für diese Fahrt sind keine Live-Daten verfügbar');
+      return;
+    }
+    if(followState.active && followState.dep && followState.dep.jid === dep.jid){
+      stopFollow(true);
+      return;
+    }
+    if(followState.timer){ clearInterval(followState.timer); followState.timer = null; }
+    followState.active = true;
+    followState.done = false;
+    followState.dep = followDepSnapshot(dep);
+    followState.stopId = stopId || '';
+    followState.trip = null;
+    followState.targetName = '';
+    followState.alarmKey = '';
+    followState.token++;
+    if(el.followTarget) el.followTarget.innerHTML = '<option value="">Ziel wird geladen …</option>';
+    saveFollow();
+    if('Notification' in window && Notification.permission === 'default'){
+      try{ Notification.requestPermission().catch(()=>{}); }catch(_){}
+    }
+    updateFollowCard();
+    refreshFollow(true);
+    followState.timer = setInterval(()=>{
+      if(followState.active && !followState.done && !document.hidden) refreshFollow(false);
+    }, FOLLOW_REFRESH_MS);
+    toast(`Reisebegleitung aktiv · Linie ${dep.line}`);
+    if(el.followCard && el.followCard.scrollIntoView){
+      try{ el.followCard.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(_){}
+    }
+  }
+
+  function stopFollow(notifyUser){
+    if(followState.timer){ clearInterval(followState.timer); followState.timer = null; }
+    followState.active = false;
+    followState.done = false;
+    followState.trip = null;
+    followState.token++;
+    followState.alarmKey = '';
+    saveFollow();
+    if(el.followCard) el.followCard.hidden = true;
+    syncFollowButton();
+    syncDepartureFollowButtons();
+    if(notifyUser) toast('Reisebegleitung beendet');
+  }
+
+  function loadFollow(){
+    let stored = null;
+    try{ stored = JSON.parse(localStorage.getItem(FOLLOW_KEY) || 'null'); }catch(_){}
+    if(!stored || !stored.dep || !stored.dep.jid){
+      try{ localStorage.removeItem(FOLLOW_KEY); }catch(_){}
+      return;
+    }
+    const ageSecs = nowSecs() - (Number(stored.dep.planSecs) || 0);
+    if(ageSecs > 3 * 3600 || ageSecs < -6 * 3600){
+      try{ localStorage.removeItem(FOLLOW_KEY); }catch(_){}
+      return;
+    }
+    followState.active = true;
+    followState.done = false;
+    followState.dep = stored.dep;
+    followState.stopId = stored.stopId || '';
+    followState.targetName = stored.targetName || '';
+    followState.trip = null;
+    followState.alarmKey = '';
+    updateFollowCard();
+    refreshFollow(true);
+    followState.timer = setInterval(()=>{
+      if(followState.active && !followState.done && !document.hidden) refreshFollow(false);
+    }, FOLLOW_REFRESH_MS);
   }
 
   function tripShareUrl(stopId){
@@ -8948,6 +9340,37 @@
   if(tripCalendarBtn) tripCalendarBtn.addEventListener('click', exportTripIcs);
   if(el.tripSheetRefresh) el.tripSheetRefresh.addEventListener('click', refreshTripSheet);
   if(el.tripSheetShare) el.tripSheetShare.addEventListener('click', shareTripSheet);
+  const tripFollowBtn = document.getElementById('tripSheetFollow');
+  if(tripFollowBtn) tripFollowBtn.addEventListener('click', ()=>{
+    if(!tripSheetState.dep) return;
+    startFollow(tripSheetState.dep, tripSheetState.stopId || '');
+  });
+  if(el.btnFollowRefresh) el.btnFollowRefresh.addEventListener('click', ()=>refreshFollow(true));
+  if(el.btnFollowStop) el.btnFollowStop.addEventListener('click', ()=>stopFollow(true));
+  if(el.btnFollowOpen) el.btnFollowOpen.addEventListener('click', ()=>{
+    const dep = followState.dep;
+    if(!dep) return;
+    if(followState.active && followState.dep && followState.dep.jid === dep.jid){
+      openTripDetail(dep, followState.stopId || currentStopId || '');
+    }
+  });
+  if(el.followTarget) el.followTarget.addEventListener('change', ()=>{
+    followState.targetName = el.followTarget.value || '';
+    followState.alarmKey = '';
+    if(followState.timer){ clearInterval(followState.timer); followState.timer = null; }
+    if(followState.active && !followState.done){
+      followState.timer = setInterval(()=>{
+        if(followState.active && !followState.done && !document.hidden) refreshFollow(false);
+      }, FOLLOW_REFRESH_MS);
+    }
+    saveFollow();
+    updateFollowCard();
+  });
+  document.addEventListener('visibilitychange', ()=>{
+    if(!document.hidden && followState.active && !followState.done){
+      refreshFollow(false);
+    }
+  });
   if(el.tripSheet) el.tripSheet.addEventListener('click', (event)=>{
     if(event.target.closest('[data-trip-close]')) closeTripSheet();
   });
@@ -9024,6 +9447,7 @@
   openTabFromUrl();
   renderRecentStops();
   renderCommuteCard();
+  loadFollow();
 
   loadGtfs().then(()=>{
     if(gtfsReady && el.sourceChip){

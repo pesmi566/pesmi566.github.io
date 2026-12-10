@@ -1,4 +1,4 @@
-const CACHE_NAME = 'luxbus-v40';
+const CACHE_NAME = 'luxbus-v41';
 const TILE_CACHE = 'luxbus-map-tiles-v1';
 const LOCAL_ASSETS = [
   './',
