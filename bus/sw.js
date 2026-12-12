@@ -1,4 +1,4 @@
-const CACHE_NAME = 'luxbus-v41';
+const CACHE_NAME = 'luxbus-v45';
 const TILE_CACHE = 'luxbus-map-tiles-v1';
 const LOCAL_ASSETS = [
   './',
@@ -8,7 +8,6 @@ const LOCAL_ASSETS = [
   './icon-512.png'
 ];
 const CDN_ASSETS = [
-  'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css',
@@ -19,7 +18,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(LOCAL_ASSETS);
-    // Die App bleibt auch ohne CDN installierbar; JSZip wird bei Bedarf nachgeladen.
+    // Die App bleibt auch ohne CDN installierbar; Leaflet wird bei Bedarf nachgeladen.
     await Promise.allSettled(CDN_ASSETS.map((url) => cache.add(url)));
     await self.skipWaiting();
   })());
@@ -28,7 +27,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== TILE_CACHE && k !== 'luxbus-gtfs-zip-v1').map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== TILE_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

@@ -11,9 +11,8 @@
 <meta name="apple-mobile-web-app-title" content="Bus Abfahrten">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
-  if ('serviceWorker' in navigator) {
+  if ('serviceWorker' in navigator && !window.__LUXBUS_NATIVE__) {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       console.log('SW registered', reg.scope);
     }).catch((err) => console.log('SW error', err));
@@ -839,6 +838,30 @@
   .trip-stop .t small{display:block;font-size:0.62rem;color:var(--muted);font-weight:600;line-height:1.25}
   .trip-stop-day{font-size:0.62rem;font-weight:700;color:var(--muted);margin-left:3px}
   .trip-sheet-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+  /* Tagesfahrplan */
+  .day-sheet-toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+  #daySheetFilter{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:var(--surface-soft);color:var(--text);font:inherit;font-size:0.85rem}
+  #daySheetFilter:focus{outline:2px solid var(--lux-blue);outline-offset:1px}
+  .day-sheet-count{font-size:0.72rem;color:var(--muted);line-height:1.4}
+  .day-hour{margin-top:12px}
+  .day-hour-head{position:sticky;top:-14px;z-index:1;display:flex;align-items:center;gap:8px;background:var(--card);padding:6px 0 4px;font-size:0.74rem;font-weight:800;color:var(--muted);letter-spacing:0.4px}
+  .day-hour-head::after{content:'';flex:1;height:1px;background:var(--border)}
+  .day-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+  .day-row{display:grid;grid-template-columns:48px 64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+  .day-row:hover,.day-row:focus-visible{background:var(--surface-soft);border-color:var(--border);outline:none}
+  .day-row.live .day-time{color:#b91c1c;font-weight:800}
+  .day-time{font-variant-numeric:tabular-nums;font-weight:700;font-size:0.86rem;white-space:nowrap}
+  .day-daytag{display:inline-block;margin-left:3px;font-size:0.6rem;font-weight:700;color:var(--muted);vertical-align:middle}
+  .day-dir{font-size:0.84rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .day-op{font-size:0.68rem;font-weight:700;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+  .day-live-dot{font-size:0.6rem;font-weight:800;color:#b91c1c;text-transform:uppercase;letter-spacing:0.2px}
+  .day-empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:0.86rem;border:1px dashed var(--border);border-radius:10px;background:var(--surface-soft);margin-top:12px}
+  @media(max-width:640px){
+    .day-row{grid-template-columns:46px 56px minmax(0,1fr);gap:7px;padding:7px 6px}
+    .day-op{display:none}
+  }
+
   .disruption-none{padding:9px 11px;border:1px dashed #fcd34d;border-radius:8px;background:rgba(255,255,255,.55);color:#78350f;font-size:0.82rem;line-height:1.45}
   .disruption-none button{margin-left:6px}
   .disruption-group{display:flex;align-items:center;gap:8px;margin:8px 0 1px;padding:2px 2px;font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#92400e}
@@ -1000,6 +1023,7 @@
       <section class="card home-departures">
         <div class="card-header"><h2 id="homeDepTitle">Nächste Abfahrten</h2>
           <div class="dep-head-actions">
+            <button type="button" id="btnHomeDayPlan" class="ghost small" title="Tagesfahrplan anzeigen" aria-label="Tagesfahrplan anzeigen" hidden>🗓️</button>
             <button type="button" id="btnShareStop" class="ghost small" title="Haltestelle teilen" aria-label="Haltestelle teilen" hidden>↗</button>
             <button type="button" id="btnHomeMute" class="ghost small" title="Hinweise für diese Haltestelle 24 h ausblenden" aria-label="Hinweise für diese Haltestelle stummschalten" hidden>🔕</button>
             <button type="button" id="btnHomeCommute" class="ghost small" title="Aktuelle Haltestelle als Pendelstrecke speichern" aria-label="Als Pendelstrecke speichern" hidden>📌 Pendel</button>
@@ -1168,7 +1192,11 @@
       <button type="button" id="btnExpandSearch" class="search-expand-btn secondary full">🔍 Neu suchen</button>
 
       <section class="card">
-        <div class="card-header"><h2 id="searchDepTitle">Abfahrten</h2></div>
+        <div class="card-header"><h2 id="searchDepTitle">Abfahrten</h2>
+          <div class="dep-head-actions">
+            <button type="button" id="btnSearchDayPlan" class="ghost small" title="Tagesfahrplan anzeigen" aria-label="Tagesfahrplan anzeigen" hidden>🗓️</button>
+          </div>
+        </div>
         <div class="card-body">
           <div class="field" style="margin-top:8px;margin-bottom:8px">
             <label>Linien filtern</label>
@@ -1445,6 +1473,31 @@
   </section>
 </div>
 
+<div id="daySheet" class="trip-sheet day-sheet" hidden>
+  <div class="trip-sheet-backdrop" data-day-close="1"></div>
+  <section class="trip-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="daySheetTitle">
+    <div class="trip-sheet-head">
+      <div class="trip-sheet-heading">
+        <div class="trip-sheet-title" id="daySheetTitle">Tagesfahrplan</div>
+        <div class="trip-sheet-meta" id="daySheetMeta"></div>
+      </div>
+      <button type="button" id="daySheetClose" class="ghost small trip-sheet-close" aria-label="Tagesfahrplan schließen">✕</button>
+    </div>
+    <div class="trip-sheet-body">
+      <div class="day-sheet-toolbar">
+        <div class="dep-day-filter" id="daySheetDayFilter">
+          <button type="button" class="day-chip active" data-day="0">Heute</button>
+          <button type="button" class="day-chip" data-day="1">Morgen</button>
+          <button type="button" class="day-chip" data-day="2">Übermorgen</button>
+        </div>
+        <input type="search" id="daySheetFilter" placeholder="Linie, Ziel oder Firma filtern …" aria-label="Tagesfahrplan filtern" autocomplete="off">
+        <div class="day-sheet-count" id="daySheetCount"></div>
+      </div>
+      <div id="daySheetBody"></div>
+    </div>
+  </section>
+</div>
+
 <script>
 (function(){
   /* ---------- Konfiguration ---------- */
@@ -1649,6 +1702,282 @@
     return rows;
   }
 
+  /* Wandelt "7:42:00" bzw. "25:10:30" in Sekunden seit Mitternacht.
+     Bewusst ohne split(): stop_times.txt hat ~700.000 Zeilen. */
+  function hmsToSecs(hms){
+    if(!hms) return 0;
+    let h=0, m=0, s=0, i=0;
+    const n=hms.length;
+    let c;
+    while(i<n && (c=hms.charCodeAt(i))!==58){ h=h*10+(c-48); i++; }
+    i++;
+    while(i<n && (c=hms.charCodeAt(i))!==58){ m=m*10+(c-48); i++; }
+    i++;
+    while(i<n && (c=hms.charCodeAt(i))>=48 && c<=57){ s=s*10+(c-48); i++; }
+    return h*3600 + m*60 + s;
+  }
+
+  /* Kompakter Abfahrtsindex pro Haltestelle:
+     { ids:[tripId, …], secs:[sekunden, …] } statt eines Objekts je Eintrag.
+     Spart auf dem Handy mehrere zehn MB Arbeitsspeicher. */
+  function addStopTime(map, stopId, tripId, secs){
+    let entry = map.get(stopId);
+    if(!entry){ entry = {ids: [], secs: []}; map.set(stopId, entry); }
+    entry.ids.push(tripId);
+    entry.secs.push(secs);
+  }
+
+  /* FNV-1a-Hash über einen Textbereich. Damit lassen sich Haltestellen-
+     und Fahrt-IDs auflösen, ohne für jedes Feld einen String zu erzeugen. */
+  const FNV_OFFSET = 0x811c9dc5;
+  const FNV_PRIME = 0x01000193;
+  function hashChars(text, start, end){
+    let h = FNV_OFFSET;
+    for(let i=start; i<end; i++) h = Math.imul(h ^ text.charCodeAt(i), FNV_PRIME);
+    return h >>> 0;
+  }
+  function buildHashIndex(ids){
+    const map = new Map();
+    for(let i=0; i<ids.length; i++){
+      const h = hashChars(ids[i], 0, ids[i].length);
+      let list = map.get(h);
+      if(!list){ list = []; map.set(h, list); }
+      list.push(i);
+    }
+    return map;
+  }
+  function resolveHashField(hash, text, start, end, indexMap, ids){
+    while(end > start && text.charCodeAt(end-1) === 13) end--;
+    const list = indexMap.get(hash >>> 0);
+    if(!list) return -1;
+    for(let k=0; k<list.length; k++){
+      const idx = list[k];
+      const str = ids[idx];
+      if(end - start !== str.length) continue;
+      let same = true;
+      for(let i=0; i<str.length; i++){
+        if(text.charCodeAt(start+i) !== str.charCodeAt(i)){ same = false; break; }
+      }
+      if(same) return idx;
+    }
+    return -1;
+  }
+
+  /* Verarbeitet einen Block vollständiger stop_times-Zeilen. Die Felder
+     werden zeichenweise gescannt. Fahrt- und Haltestellen-IDs werden über
+     einen Hash auf die bereits vorhandenen kanonischen Strings abgebildet,
+     Uhrzeiten direkt in Sekunden umgerechnet. So entstehen pro Zeile
+     keine Wegwerf-Strings – auf iOS war genau dieser Müll der Grund,
+     warum der Tab bei ~1,4 GB Speicher neu laden musste. */
+  function scanStopTimesBlock(text, ctx){
+    const len = text.length;
+    if(!len) return;
+    const { cTrip, cArr, cDep, cStop, cSeq, onRow, tripIds, tripHashIndex, stopIds, stopHashIndex } = ctx;
+
+    let f = 0;
+    let fieldStart = 0;
+    let inQ = false;
+    let tripHash = FNV_OFFSET, stopHash = FNV_OFFSET;
+    let tripIdx = -1, stopIdx = -1;
+    let seq = 0;
+    let tH = 0, tM = 0, tS = 0, tPart = 0, tHas = false;
+    let arrSec = -1, depSec = -1;
+
+    for(let i=0; i<=len; i++){
+      const c = i < len ? text.charCodeAt(i) : 10;
+      if(inQ){
+        if(c === 34){
+          if(i+1 < len && text.charCodeAt(i+1) === 34) i++;
+          else inQ = false;
+        }
+        continue;
+      }
+      if(c === 34){ inQ = true; continue; }
+      if(c === 13) continue; // CRLF: Wagenrücklauf ignorieren
+
+      if(c !== 44 && c !== 10){
+        if(f === cTrip) tripHash = Math.imul(tripHash ^ c, FNV_PRIME);
+        else if(f === cStop) stopHash = Math.imul(stopHash ^ c, FNV_PRIME);
+        else if(f === cSeq) seq = seq * 10 + (c - 48);
+        else if(f === cArr || f === cDep){
+          if(c >= 48 && c <= 57){
+            tHas = true;
+            const d = c - 48;
+            if(tPart === 0) tH = tH*10 + d;
+            else if(tPart === 1) tM = tM*10 + d;
+            else tS = tS*10 + d;
+          }else if(c === 58) tPart++;
+        }
+        continue;
+      }
+
+      // Feldende (Komma oder Zeilenende): benötigte Spalte auswerten.
+      if(f === cTrip){
+        tripIdx = resolveHashField(tripHash, text, fieldStart, i, tripHashIndex, tripIds);
+        tripHash = FNV_OFFSET;
+      }else if(f === cStop){
+        stopIdx = resolveHashField(stopHash, text, fieldStart, i, stopHashIndex, stopIds);
+        stopHash = FNV_OFFSET;
+      }else if(f === cArr){
+        arrSec = tHas ? tH*3600 + tM*60 + tS : -1;
+        tH = tM = tS = tPart = 0; tHas = false;
+      }else if(f === cDep){
+        depSec = tHas ? tH*3600 + tM*60 + tS : -1;
+        tH = tM = tS = tPart = 0; tHas = false;
+      }
+      fieldStart = i + 1;
+
+      if(c === 10){
+        if(tripIdx >= 0 && stopIdx >= 0){
+          const a = arrSec >= 0 ? arrSec : (depSec >= 0 ? depSec : 0);
+          const d = depSec >= 0 ? depSec : a;
+          onRow(tripIds[tripIdx], stopIds[stopIdx], seq, a, d);
+        }
+        f = 0;
+        tripIdx = -1; stopIdx = -1; seq = 0;
+        arrSec = -1; depSec = -1;
+      }else{
+        f++;
+      }
+    }
+  }
+
+  /* Entpackt stop_times.txt blockweise aus dem ZIP. Der komplette
+     ~35-MB-Text wird nie als ein String gehalten und auch nicht in
+     zehntausende Zeilen-Arrays zerlegt – das war auf iOS der Grund,
+     warum der Tab bei ~1,4 GB Speicher neu geladen wurde. */
+
+  /* Minimaler ZIP-Leser für das GTFS-Archiv. JSZip musste das komplette
+     Archiv samt Verzeichnisstruktur in den Speicher laden (~100 MB in
+     WebKit). Hier wird nur das zentrale Verzeichnis gelesen und der
+     stop_times-Stream direkt über DecompressionStream entpackt. */
+  function zipRawStream(u8){
+    return new ReadableStream({
+      start(controller){ controller.enqueue(u8); controller.close(); }
+    });
+  }
+
+  class ZipArchive {
+    constructor(buffer){
+      this.bytes = new Uint8Array(buffer);
+      this.entries = new Map();
+      this._parse();
+    }
+    _u16(o){ return this.bytes[o] | (this.bytes[o+1] << 8); }
+    _u32(o){ return (this.bytes[o] | (this.bytes[o+1] << 8) | (this.bytes[o+2] << 16) | (this.bytes[o+3] << 24)) >>> 0; }
+    _parse(){
+      const b = this.bytes;
+      let eocd = -1;
+      const min = Math.max(0, b.length - 65558);
+      for(let i = b.length - 22; i >= min; i--){
+        if(b[i] === 0x50 && b[i+1] === 0x4b && b[i+2] === 0x05 && b[i+3] === 0x06){ eocd = i; break; }
+      }
+      if(eocd < 0) throw new Error('ZIP: Endverzeichnis nicht gefunden');
+      const count = this._u16(eocd + 10);
+      let pos = this._u32(eocd + 16);
+      const decoder = new TextDecoder('utf-8');
+      for(let n = 0; n < count; n++){
+        if(this._u32(pos) !== 0x02014b50) throw new Error('ZIP: defektes Verzeichnis');
+        const method = this._u16(pos + 10);
+        const compSize = this._u32(pos + 20);
+        const uncompSize = this._u32(pos + 24);
+        const nameLen = this._u16(pos + 28);
+        const extraLen = this._u16(pos + 30);
+        const commentLen = this._u16(pos + 32);
+        const localOff = this._u32(pos + 42);
+        const name = decoder.decode(b.subarray(pos + 46, pos + 46 + nameLen));
+        this.entries.set(name, {method, compSize, uncompSize, localOff});
+        pos += 46 + nameLen + extraLen + commentLen;
+      }
+    }
+    _data(entry){
+      const o = entry.localOff;
+      if(this._u32(o) !== 0x04034b50) throw new Error('ZIP: defekter Dateikopf');
+      const nameLen = this._u16(o + 26);
+      const extraLen = this._u16(o + 28);
+      const start = o + 30 + nameLen + extraLen;
+      return this.bytes.subarray(start, start + entry.compSize);
+    }
+    _reader(entry){
+      const data = this._data(entry);
+      if(entry.method === 0) return zipRawStream(data).getReader();
+      if(entry.method !== 8) throw new Error('ZIP: unbekannte Kompression');
+      return zipRawStream(data).pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    }
+    async text(name){
+      const entry = this.entries.get(name);
+      if(!entry) throw new Error('Datei nicht im Archiv: ' + name);
+      const reader = this._reader(entry);
+      const chunks = [];
+      let total = 0;
+      for(;;){
+        const {done, value} = await reader.read();
+        if(done) break;
+        chunks.push(value);
+        total += value.length;
+      }
+      // Erst am Ende dekodieren: ein einzelner String statt einer Kette
+      // aus Teilstrings (WebKit hielt die Zwischen-Ropes sonst fest).
+      const merged = new Uint8Array(total);
+      let pos = 0;
+      for(const c of chunks){ merged.set(c, pos); pos += c.length; }
+      chunks.length = 0;
+      const out = new TextDecoder('utf-8').decode(merged);
+      return out.charCodeAt(0) === 0xFEFF ? out.slice(1) : out;
+    }
+  }
+
+  /* Entpackt stop_times.txt als Stream. Der komplette ~35-MB-Text und
+     die 692.000 Zeilen-Arrays entstehen nie gleichzeitig im Speicher. */
+  async function ingestStopTimes(archive, ctx, onProgress){
+    const entry = archive.entries.get('stop_times.txt');
+    if(!entry) throw new Error('Datei nicht im Archiv: stop_times.txt');
+    const reader = archive._reader(entry);
+    const decoder = new TextDecoder('utf-8');
+    const setHeader = (line)=>{
+      const head = line.replace(/\r$/, '').split(',').map(x=>x.trim().replace(/^"|"$/g, ''));
+      const col = (name, fallback)=>{ const i = head.indexOf(name); return i >= 0 ? i : fallback; };
+      ctx.cTrip = col('trip_id', 0);
+      ctx.cArr = col('arrival_time', 6);
+      ctx.cDep = col('departure_time', 7);
+      ctx.cStop = col('stop_id', 1);
+      ctx.cSeq = col('stop_sequence', 2);
+    };
+
+    let carry = '';
+    let headerDone = false;
+    let total = 0;
+    for(;;){
+      const {done, value} = await reader.read();
+      if(done) break;
+      total += value.length;
+      let data = decoder.decode(value, {stream: true});
+      if(!headerDone){
+        data = carry + data;
+        const nl = data.indexOf('\n');
+        if(nl < 0){ carry = data; continue; }
+        setHeader(data.slice(0, nl));
+        headerDone = true;
+        data = data.slice(nl + 1);
+      }else{
+        data = carry + data;
+      }
+      const cut = data.lastIndexOf('\n');
+      if(cut < 0){
+        carry = data;
+      }else{
+        scanStopTimesBlock(data.slice(0, cut), ctx);
+        carry = data.slice(cut + 1);
+      }
+      if(onProgress) onProgress(Math.min(0.99, total / (entry.uncompSize || total)));
+      // Kurz Luft holen: erlaubt WebKit, den Block-Müll einzusammeln.
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+    const rest = carry + decoder.decode();
+    if(rest.trim()) scanStopTimesBlock(rest, ctx);
+    if(onProgress) onProgress(1);
+  }
+
   function luxParts(date=new Date()){
     const f = new Intl.DateTimeFormat('en-GB',{timeZone:TIME_ZONE,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
     const p = {};
@@ -1688,7 +2017,7 @@
   }
 
   async function loadGtfs(){
-    if(typeof JSZip === 'undefined'){
+    if(typeof DecompressionStream === 'undefined'){
       gtfsFailed = true;
       return;
     }
@@ -1714,37 +2043,24 @@
     }
 
     try{
-      let blob;
-      let zipCache = null;
-      let cached = null;
-      try{
-        if('caches' in window){
-          zipCache = await caches.open('luxbus-gtfs-zip-v1');
-          cached = await zipCache.match(zipUrl);
-        }
-      }catch(e){ /* cache unavailable */ }
+      // Bewusst ohne Cache-API: Das Ablegen der 17,5-MB-ZIP im Cache kostete
+      // im WebKit-Webprozess kurzzeitig ~150 MB zusätzlich und war damit
+      // auf dem iPhone gefährlicher als ein erneuter Download. Die
+      // versionierte ZIP-URL wird stattdessen vom normalen HTTP-Cache
+      // (ETag/Last-Modified) gehalten.
+      const res = await fetch(zipUrl);
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const buffer = await res.arrayBuffer();
 
-      if(cached){
-        blob = await cached.blob();
-      }else{
-        const res = await fetch(zipUrl);
-        if(!res.ok) throw new Error('HTTP '+res.status);
-        try{ if(zipCache) await zipCache.put(zipUrl, res.clone()); }catch(e){ /* quota */ }
-        blob = await res.blob();
-      }
-
-      const zip = new JSZip();
-      await zip.loadAsync(blob);
-      const get = (name)=>{
-        const f = zip.file(name);
-        if(!f) throw new Error('Datei nicht im Archiv: '+name);
-        return f.async('string');
-      };
-      const [stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt] = await Promise.all([
-        get('stops.txt'), get('routes.txt'), get('agency.txt'), get('calendar.txt'),
-        get('calendar_dates.txt').catch(()=>''), get('trips.txt'), get('stop_times.txt')
+      if(el.sourceChip) el.sourceChip.textContent = '⏳ Fahrplandaten werden entpackt …';
+      const archive = new ZipArchive(buffer);
+      const [stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt] = await Promise.all([
+        archive.text('stops.txt'), archive.text('routes.txt'), archive.text('agency.txt'),
+        archive.text('calendar.txt'), archive.text('calendar_dates.txt').catch(()=>''),
+        archive.text('trips.txt')
       ]);
-      buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt);
+      if(el.sourceChip) el.sourceChip.textContent = '⏳ Fahrplandaten werden vorbereitet …';
+      await buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, archive);
       linesIndex = null;
       try{ mapState.dirCache.clear(); }catch(_){}
       gtfsReady = true;
@@ -1755,7 +2071,7 @@
     }
   }
 
-  function buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, stopTimesTxt){
+  async function buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, archive){
     const column = (header, name, fallback)=>{
       const i = header.indexOf(name);
       return i >= 0 ? i : fallback;
@@ -1837,29 +2153,49 @@
       routeTrips.get(routeId).push(tripId);
     }
 
+   
     const stopTimes = new Map();
     const lastStop = new Map();
     const firstStop = new Map();
     const tripStops = new Map();
-    for(const r of csvParse(stopTimesTxt).slice(1)){
-      const t = r[0], sid = r[1], seq = +r[2];
-      const arrP = (r[6]||r[7]||'0:0:0').split(':');
-      const depP = (r[7]||r[6]||'0:0:0').split(':');
-      const arrSec = (+arrP[0]||0)*3600 + (+arrP[1]||0)*60 + (+arrP[2]||0);
-      const depSec = (+depP[0]||0)*3600 + (+depP[1]||0)*60 + (+depP[2]||0);
-      if(!stopTimes.has(sid)) stopTimes.set(sid, []);
-      stopTimes.get(sid).push({t, s: depSec});
-      const cur = lastStop.get(t);
-      if(cur===undefined || seq > cur[0]) lastStop.set(t, [seq, sid]);
-      const first = firstStop.get(t);
-      if(first===undefined || seq < first[0]) firstStop.set(t, [seq, sid, depSec]);
-      let flat = tripStops.get(t);
-      if(!flat){ flat = []; tripStops.set(t, flat); }
-      flat.push(stopIndex.has(sid) ? stopIndex.get(sid) : -1, arrSec, depSec, seq);
-    }
+    // Fahrt-IDs als Array + Hash-Index: So kann der stop_times-Scanner
+    // IDs ohne String-Erzeugung auflösen und liefert die kanonischen
+    // Strings aus trips.txt/stops.txt zurück.
+    const tripIds = [...tripService.keys()];
+    const tripHashIndex = buildHashIndex(tripIds);
+    const stopHashIndex = buildHashIndex(stopIds);
+    const ctx = {
+      onRow: (tripId, sid, seq, arrSec, depSec)=>{
+        addStopTime(stopTimes, sid, tripId, depSec);
+        const cur = lastStop.get(tripId);
+        if(cur===undefined || seq > cur[0]) lastStop.set(tripId, [seq, sid]);
+        const first = firstStop.get(tripId);
+        if(first===undefined || seq < first[0]) firstStop.set(tripId, [seq, sid, depSec]);
+        let flat = tripStops.get(tripId);
+        if(!flat){ flat = []; tripStops.set(tripId, flat); }
+        flat.push(stopIndex.has(sid) ? stopIndex.get(sid) : -1, arrSec, depSec, seq);
+      },
+      tripIds,
+      tripHashIndex,
+      stopIndex,
+      stopIds,
+      stopHashIndex
+    };
+    await ingestStopTimes(archive, ctx, (progress)=>{
+      if(el.sourceChip) el.sourceChip.textContent = `⏳ Fahrplandaten werden vorbereitet … ${Math.round(progress*100)} %`;
+    });
+   
+    ctx.onRow = null;
+    ctx.tripHashIndex = null;
+    ctx.stopHashIndex = null;
+
+    // Int32Array statt JS-Arrays: viermal kompakter und schneller zu durchlaufen.
+    for(const [tripId, flat] of tripStops) tripStops.set(tripId, Int32Array.from(flat));
+   
 
     gtfs = {stops, stopIds, stopIndex, routes, agencies, stopTimes, tripService, tripHeadsign, tripRoute, tripWheelchair, lastStop, firstStop, routeTrips, tripStops, activeByDate};
     mergeLocalBuses();
+   
   }
 
   /* Merged die eingebetteten lokalen Stadt-/Gemeindebusse in die GTFS-Strukturen.
@@ -1935,11 +2271,10 @@
             const sec = startSec + (pattern.offsets[i] || 0);
             lastSec = sec;
             const stopId = stopIds[i];
-            if(!gtfs.stopTimes.has(stopId)) gtfs.stopTimes.set(stopId, []);
-            gtfs.stopTimes.get(stopId).push({t: tripId, s: sec});
+            addStopTime(gtfs.stopTimes, stopId, tripId, sec);
             flat.push(gtfs.stopIndex.has(stopId) ? gtfs.stopIndex.get(stopId) : -1, sec, sec, i);
           }
-          gtfs.tripStops.set(tripId, flat);
+          gtfs.tripStops.set(tripId, Int32Array.from(flat));
           gtfs.firstStop.set(tripId, [0, stopIds[0], startSec]);
           gtfs.lastStop.set(tripId, [stopIds.length - 1, stopIds[stopIds.length - 1], lastSec]);
         }
@@ -2052,16 +2387,19 @@
     for(const offset of offsets){
       const active = gtfs.activeByDate.get(offset);
       if(!active) continue;
-      for(const e of list){
-        const svc = gtfs.tripService.get(e.t);
+      const ids = list.ids, secsList = list.secs;
+      for(let li=0; li<ids.length; li++){
+        const tripId = ids[li];
+        const chronoSecs = secsList[li];
+        const svc = gtfs.tripService.get(tripId);
         if(!svc || !active.has(svc)) continue;
-        const absoluteSecs = e.s + offset*86400;
+        const absoluteSecs = chronoSecs + offset*86400;
         if(!future && absoluteSecs < ns) continue;
-        const routeId = gtfs.tripRoute.get(e.t);
+        const routeId = gtfs.tripRoute.get(tripId);
         const rt = gtfs.routes.get(routeId);
-        let dir = gtfs.tripHeadsign.get(e.t)||'';
+        let dir = gtfs.tripHeadsign.get(tripId)||'';
         if(!dir){
-          const ls = gtfs.lastStop.get(e.t);
+          const ls = gtfs.lastStop.get(tripId);
           dir = ls ? (gtfs.stops.get(ls[1])||{}).name : '';
         }
         const agencyName = rt ? gtfs.agencies.get(rt.agency) : '—';
@@ -2069,7 +2407,7 @@
         let operatorDisplay = operatorAgency;
         let operatorDetail = operatorAgency;
         if(operatorAgency === 'RGTR' && rt){
-          const comp = rgtrOperatorForLine(rt.short, e.t);
+          const comp = rgtrOperatorForLine(rt.short, tripId);
           if(comp){
             operatorDisplay = comp + ' (RGTR)';
             operatorDetail = 'Linie ' + rt.short + ' • Betreiber: ' + comp + ' (RGTR) • laut NeTEx';
@@ -2079,7 +2417,7 @@
           }
         }
         out.push({
-          time: fmtHms(e.s),
+          time: fmtHms(chronoSecs),
           line: rt ? rt.short : '?',
           dir: dir || '—',
           operator: operatorAgency,
@@ -2089,9 +2427,9 @@
           routeType: rt ? rt.type : '3',
           routeLong: rt ? (rt.long||'') : '',
           secs: absoluteSecs,
-          tripId: e.t,
+          tripId: tripId,
           dayOffset: offset,
-          tomorrow: offset===1 || e.s>=86400,
+          tomorrow: offset===1 || chronoSecs>=86400,
           demo: false
         });
       }
@@ -2156,26 +2494,28 @@
     const ns = nowSecs();
     const originArea = destinationArea(stopName(stopId));
     const best = new Map();
-    for(const e of list){
-      const svc = gtfs.tripService.get(e.t);
+    const ids = list.ids, secsList = list.secs;
+    for(let li=0; li<ids.length; li++){
+      const tripId = ids[li];
+      const svc = gtfs.tripService.get(tripId);
       if(!svc || !active.has(svc)) continue;
-      const depAbs = e.s + dayOffset*86400;
+      const depAbs = secsList[li] + dayOffset*86400;
       if(dayOffset === 0 && depAbs < ns - 60) continue;
-      const flat = gtfs.tripStops.get(e.t);
+      const flat = gtfs.tripStops.get(tripId);
       if(!flat) continue;
       let pos = -1;
       for(let i=0; i<flat.length; i+=4){
         if(flat[i] === idx){ pos = i; break; }
       }
       if(pos < 0) continue;
-      const routeId = gtfs.tripRoute.get(e.t);
+      const routeId = gtfs.tripRoute.get(tripId);
       const rt = gtfs.routes.get(routeId);
       const line = rt ? rt.short : '?';
       const agencyName = rt ? gtfs.agencies.get(rt.agency) : '—';
       const operatorAgency = operatorShort(agencyName);
       let operatorDisplay = operatorAgency;
       if(operatorAgency === 'RGTR' && rt){
-        const comp = rgtrOperatorForLine(rt.short, e.t);
+        const comp = rgtrOperatorForLine(rt.short, tripId);
         operatorDisplay = comp ? comp + ' (RGTR)' : 'RGTR';
       }
       for(let i=pos+4; i<flat.length; i+=4){
@@ -2589,6 +2929,199 @@
       routeLiveState.boardCache.delete(key);
       throw err;
     });
+  }
+
+  /* ---------- Tagesfahrplan ---------- */
+  const daySheetState = {
+    open: false,
+    stopId: '',
+    stopName: '',
+    day: 0,
+    items: [],
+    cacheKey: '',
+    all: []
+  };
+
+  function dayDirMatch(a, b){
+    const na = hafasNorm(a);
+    const nb = hafasNorm(b);
+    if(!na || !nb) return false;
+    return na === nb || na.includes(nb) || nb.includes(na);
+  }
+
+  function applyLiveOverlayToDayList(list, stopId){
+    const live = liveDeparturesForStop(stopId);
+    if(!live || !live.length) return list;
+    const used = new Set();
+    return list.map(dep=>{
+      let best = -1;
+      let bestDiff = Infinity;
+      live.forEach((item, i)=>{
+        if(used.has(i)) return;
+        if(!himLineMatch(item.line, dep.line)) return;
+        if(!dayDirMatch(item.dir, dep.dir)) return;
+        const plan = Number.isFinite(item.planSecs) ? item.planSecs : item.secs;
+        if(!Number.isFinite(plan)) return;
+        const diff = Math.abs(plan - dep.secs);
+        if(diff <= 240 && diff < bestDiff){ best = i; bestDiff = diff; }
+      });
+      if(best < 0) return dep;
+      used.add(best);
+      const item = live[best];
+      return {
+        ...dep,
+        time: item.time,
+        planTime: item.planTime,
+        secs: item.secs,
+        planSecs: item.planSecs,
+        live: true,
+        liveSource: item.liveSource,
+        jid: item.jid || '',
+        delay: item.delay,
+        platform: item.platform || '',
+        platformPlan: item.platformPlan || '',
+        platformChanged: !!item.platformChanged,
+        operatorDisplay: item.operatorDisplay || dep.operatorDisplay,
+        operatorFull: item.operatorFull || dep.operatorFull,
+        messages: item.messages || []
+      };
+    }).sort((a,b)=>a.secs-b.secs);
+  }
+
+  function computeDayPlan(stopId, day){
+    if(!gtfsReady || !gtfs) return [];
+    let list = realDepartures(stopId, 1200, day);
+    if(!list.length){
+      const match = [...gtfs.stops.values()].find(s=>s.name === stopName(stopId));
+      if(match && match.id !== stopId) list = realDepartures(match.id, 1200, day);
+    }
+    if(day === 0) list = applyLiveOverlayToDayList(list, stopId);
+    return list;
+  }
+
+  function setDaySheetDay(day){
+    daySheetState.day = day === 1 || day === 2 ? day : 0;
+    daySheetState.cacheKey = '';
+    const host = document.getElementById('daySheetDayFilter');
+    if(host){
+      host.querySelectorAll('.day-chip').forEach(chip=>{
+        chip.classList.toggle('active', Number(chip.dataset.day) === daySheetState.day);
+      });
+    }
+    renderDaySheet();
+  }
+
+  function renderDaySheet(){
+    if(!daySheetState.open) return;
+    const body = document.getElementById('daySheetBody');
+    const countEl = document.getElementById('daySheetCount');
+    if(!body) return;
+    const day = daySheetState.day;
+    const key = daySheetState.stopId + '|' + day;
+    if(daySheetState.cacheKey !== key){
+      daySheetState.all = computeDayPlan(daySheetState.stopId, day);
+      daySheetState.cacheKey = key;
+    }
+    const qEl = document.getElementById('daySheetFilter');
+    const q = hafasNorm(qEl ? qEl.value : '');
+    const all = daySheetState.all;
+    const items = !q ? all : all.filter(dep=>
+      hafasNorm(dep.line).includes(q) ||
+      hafasNorm(dep.dir).includes(q) ||
+      hafasNorm(dep.operatorDisplay || dep.operator || '').includes(q) ||
+      hafasNorm(dep.operatorFull || '').includes(q)
+    );
+    daySheetState.items = items;
+
+    if(countEl){
+      const liveCount = items.filter(d=>d.live).length;
+      const dayLabel = day === 0 ? 'heute ab jetzt' : dayOffsetLabel(day);
+      countEl.textContent = items.length
+        ? `${items.length.toLocaleString('de-LU')} ${items.length === 1 ? 'Abfahrt' : 'Abfahrten'} ${dayLabel}${q ? ` · gefiltert aus ${all.length.toLocaleString('de-LU')}` : ''}${liveCount ? ` · ${liveCount} mit Live-Zeit` : ''} · Fahrplandaten`
+        : `${q ? 'Keine Treffer für den Filter' : 'Keine Abfahrten'} ${dayLabel} · Fahrplandaten`;
+    }
+
+    if(!items.length){
+      body.innerHTML = !gtfsReady || !gtfs
+        ? '<div class="day-empty">Fahrplandaten werden noch geladen …</div>'
+        : `<div class="day-empty">${q ? 'Für diesen Filter gibt es keine Abfahrten.' : 'Für diese Haltestelle liegen für diesen Tag keine Fahrplandaten vor.'}</div>`;
+      return;
+    }
+
+    const groups = new Map();
+    items.forEach((dep, index)=>{
+      const hour = String(Math.floor((dep.secs % 86400) / 3600)).padStart(2, '0');
+      if(!groups.has(hour)) groups.set(hour, []);
+      groups.get(hour).push({dep, index});
+    });
+
+    let html = '';
+    for(const [hour, rows] of groups){
+      html += `<section class="day-hour" data-hour="${hour}"><div class="day-hour-head">${hour}:00</div><ul class="day-list">`;
+      for(const {dep, index} of rows){
+        const dayTag = dep.tomorrow && day === 0 ? '<span class="day-daytag">morgen</span>' : '';
+        const lineMode = dep.mode || 'unknown';
+        const op = dep.operatorDisplay || dep.operator || '';
+        html += `<li class="day-row${dep.live ? ' live' : ''}" data-day-index="${index}" role="button" tabindex="0" aria-label="Linie ${escapeHtml(dep.line)} nach ${escapeHtml(dep.dir)} um ${escapeHtml(dep.time)}">
+          <span class="day-time">${escapeHtml(dep.time)}${dayTag}</span>
+          <span class="line ${lineMode} line-badge">${escapeHtml(dep.line)}</span>
+          <span class="day-dir" title="${escapeHtml(dep.dir)}">${escapeHtml(dep.dir)}</span>
+          <span class="day-op">${escapeHtml(op)}${dep.live ? '<span class="day-live-dot">● Live</span>' : ''}</span>
+        </li>`;
+      }
+      html += '</ul></section>';
+    }
+    body.innerHTML = html;
+
+    if(day === 0 && !q){
+      const nowHour = String(luxParts().h).padStart(2, '0');
+      const target = body.querySelector(`.day-hour[data-hour="${nowHour}"]`) || body.querySelector('.day-hour');
+      if(target && target.scrollIntoView){
+        setTimeout(()=>{ try{ target.scrollIntoView({block:'start', behavior:'auto'}); }catch(_){} }, 50);
+      }
+    }
+  }
+
+  function openDaySheet(stopId, stopNameValue){
+    if(!stopId){
+      toast('Bitte zuerst eine Haltestelle wählen');
+      return;
+    }
+    const sheet = document.getElementById('daySheet');
+    if(!sheet) return;
+    daySheetState.open = true;
+    daySheetState.stopId = stopId;
+    daySheetState.stopName = stopNameValue || stopName(stopId);
+    daySheetState.day = (departuresDay === 1 || departuresDay === 2) ? departuresDay : 0;
+    daySheetState.items = [];
+    daySheetState.cacheKey = '';
+    const title = document.getElementById('daySheetTitle');
+    const meta = document.getElementById('daySheetMeta');
+    if(title) title.textContent = '🗓️ ' + daySheetState.stopName;
+    if(meta) meta.textContent = 'Tagesfahrplan · alle Abfahrten mit Linie, Richtung und Firma';
+    const filter = document.getElementById('daySheetFilter');
+    if(filter) filter.value = '';
+    const host = document.getElementById('daySheetDayFilter');
+    if(host){
+      host.querySelectorAll('.day-chip').forEach(chip=>{
+        chip.classList.toggle('active', Number(chip.dataset.day) === daySheetState.day);
+      });
+    }
+    sheet.hidden = false;
+    document.body.classList.add('trip-sheet-open');
+    renderDaySheet();
+    const closeBtn = document.getElementById('daySheetClose');
+    if(closeBtn && closeBtn.focus) closeBtn.focus({preventScroll:true});
+  }
+
+  function closeDaySheet(){
+    if(!daySheetState.open) return;
+    daySheetState.open = false;
+    daySheetState.items = [];
+    daySheetState.cacheKey = '';
+    const sheet = document.getElementById('daySheet');
+    if(sheet) sheet.hidden = true;
+    document.body.classList.remove('trip-sheet-open');
   }
 
   function matchLiveDeparture(items, targetSecs, line, dir){
@@ -3553,6 +4086,7 @@
         const now = luxParts();
         setLiveStatus(`● Live: mobiliteit.lu/CFL (HAFAS) · ${String(now.h).padStart(2,'0')}:${String(now.m).padStart(2,'0')} · Echtzeit-Verspätungen und Gleise, inoffizielle API`, false);
         if(currentStopId === stopId) renderCurrentDepartures();
+        if(daySheetState.open && daySheetState.stopId === stopId){ daySheetState.cacheKey = ''; renderDaySheet(); }
         renderStats();
         return items;
       }catch(err){
@@ -3716,6 +4250,8 @@
     btnHomeFav: document.getElementById('btnHomeFav'),
     btnHomeMute: document.getElementById('btnHomeMute'),
     btnHomeMap: document.getElementById('btnHomeMap'),
+    btnHomeDayPlan: document.getElementById('btnHomeDayPlan'),
+    btnSearchDayPlan: document.getElementById('btnSearchDayPlan'),
     btnHomeCommute: document.getElementById('btnHomeCommute'),
     commuteCard: document.getElementById('commuteCard'),
     commuteTitle: document.getElementById('commuteTitle'),
@@ -4484,6 +5020,8 @@
     if(!el.btnHomeFav) return;
     if(el.btnHomeMap) el.btnHomeMap.hidden = !currentStopId;
     if(el.btnShareStop) el.btnShareStop.hidden = !currentStopId;
+    if(el.btnHomeDayPlan) el.btnHomeDayPlan.hidden = !currentStopId;
+    if(el.btnSearchDayPlan) el.btnSearchDayPlan.hidden = !currentStopId;
     if(!currentStopId){ el.btnHomeFav.hidden = true; return; }
     const fav = getFavorites().some(f=>f.id === currentStopId);
     el.btnHomeFav.hidden = false;
@@ -4801,9 +5339,11 @@
     const until = ns + 3600;
     let count = 0;
     for(const list of gtfs.stopTimes.values()){
-      for(const entry of list){
-        if(entry.s < ns || entry.s > until) continue;
-        const service = gtfs.tripService.get(entry.t);
+      const ids = list.ids, secsList = list.secs;
+      for(let i=0; i<secsList.length; i++){
+        const sec = secsList[i];
+        if(sec < ns || sec > until) continue;
+        const service = gtfs.tripService.get(ids[i]);
         if(service && active.has(service)) count++;
       }
     }
@@ -5362,6 +5902,14 @@
     const title = data.walkMinutes > 0 ? '🚶 Jetzt los!' : '🚌 Abfahrt bald!';
     const body = `${data.line} nach ${data.dir} um ${data.time}${mins !== null && mins > 0 ? ` · in ${mins} min` : ''}`;
     const options = {body, icon:'./icon-192.png', badge:'./icon-192.png', tag:'luxbus-reminder-' + data.key};
+    if(window.LuxBusNative && window.LuxBusNative.notify){
+      try{
+        window.LuxBusNative.notify(title, body, options.tag);
+        toast(`${title} ${data.line} um ${data.time}`);
+        if(window.LuxBusNative.haptic) window.LuxBusNative.haptic('warning');
+        return;
+      }catch(_){}
+    }
     const canNotify = 'Notification' in window && Notification.permission === 'granted';
     if(canNotify){
       const systemNotify = ()=>{
@@ -6128,30 +6676,26 @@
     const departures = new Map();
     const sequences = new Map();
     const LIMIT = 259200; // Ende des übernächsten Tages
+    // Kompakt: sequences verweist nur auf die ohnehin vorhandenen
+    // Int32Array-Haltefolgen (kein Kopieren in Objektlisten). Ereignisse
+    // sind schlanke {trip, meta, depSec}-Objekte; meta = (index<<2)|offset.
     for(let offset=0; offset<=2; offset++){
       const active = gtfs.activeByDate.get(offset) || new Set();
+      const dayShift = offset*86400;
       for(const [tripId, service] of gtfs.tripService){
         if(!active.has(service)) continue;
-        const raw = gtfs.tripStops.get(tripId) || [];
-        const items = [];
-        for(let i=0; i<raw.length; i+=4){
-          const stopId = raw[i] >= 0 ? gtfs.stopIds[raw[i]] : null;
-          if(stopId) items.push({
-            stopId,
-            arr: raw[i+1] + offset*86400,
-            dep: raw[i+2] + offset*86400,
-            seq: raw[i+3]
-          });
-        }
-        if(items.length < 2) continue;
-        items.sort((a,b)=>a.seq-b.seq);
-        const key = tripId + '@' + offset;
-        const seq = items.map(x=>({stopId:x.stopId, arr:x.arr, dep:x.dep}));
-        sequences.set(key, seq);
-        for(let i=0; i<seq.length-1; i++){
-          if(seq[i].dep > LIMIT) continue;
-          if(!departures.has(seq[i].stopId)) departures.set(seq[i].stopId, []);
-          departures.get(seq[i].stopId).push({key, tripId, i, depSec:seq[i].dep});
+        const raw = gtfs.tripStops.get(tripId);
+        if(!raw || raw.length < 8) continue; // mindestens zwei Halte
+        sequences.set(tripId, raw);
+        for(let i=0; i+4 < raw.length; i+=4){
+          const stopIdx = raw[i];
+          if(stopIdx < 0) continue;
+          const depSec = raw[i+2] + dayShift;
+          if(depSec > LIMIT) continue;
+          const stopId = gtfs.stopIds[stopIdx];
+          let list = departures.get(stopId);
+          if(!list){ list = []; departures.set(stopId, list); }
+          list.push({trip: tripId, meta: (i<<2)|offset, depSec});
         }
       }
     }
@@ -6208,19 +6752,23 @@
       for(const ev of (ride.departures.get(stopId) || [])){
         if(ev.depSec > LIMIT) break;
         if(ev.depSec < minBoard) continue;
-        if(blocked && blocked.has(ev.tripId)) continue;
-        const seq = ride.sequences.get(ev.key);
-        if(!seq) continue;
-        for(let i=ev.i+1; i<seq.length; i++){
-          const arr = seq[i].arr;
+        if(blocked && blocked.has(ev.trip)) continue;
+        const raw = ride.sequences.get(ev.trip);
+        if(!raw) continue;
+        const offset = ev.meta & 3;
+        const dayShift = offset*86400;
+        const startIdx = ev.meta >> 2;
+        for(let j=startIdx+4; j<raw.length; j+=4){
+          const dIdx = raw[j];
+          if(dIdx < 0) continue;
+          const arr = raw[j+1] + dayShift;
           if(arr > LIMIT) break;
-          const dest = seq[i].stopId;
+          const dest = gtfs.stopIds[dIdx];
           if(arr >= (best.get(dest) ?? Infinity)) continue;
           best.set(dest, arr);
           parent.set(dest, {
-            type:'ride', from:stopId, to:dest, tripId:ev.tripId,
-            dep:ev.depSec, arr, boardIndex:ev.i, alightIndex:i,
-            stops:seq.length
+            type:'ride', from:stopId, to:dest, tripId:ev.trip,
+            dep:ev.depSec, arr
           });
           heap.push([arr, dest]);
         }
@@ -6305,23 +6853,29 @@
     let best = null;
     for(const [origin, info] of origins){
       for(const ev of (ride.departures.get(origin) || [])){
-        if(ev.depSec < info.dep || used.has(ev.tripId)) continue;
-        const seq = ride.sequences.get(ev.key);
-        if(!seq) continue;
-        let target = null;
-        for(let i=ev.i+1; i<seq.length; i++){
-          if(seq[i].stopId === toId && seq[i].arr >= info.dep){ target = i; break; }
+        if(ev.depSec < info.dep || used.has(ev.trip)) continue;
+        const raw = ride.sequences.get(ev.trip);
+        if(!raw) continue;
+        const offset = ev.meta & 3;
+        const dayShift = offset*86400;
+        const startIdx = ev.meta >> 2;
+        let targetArr = -1;
+        for(let j=startIdx+4; j<raw.length; j+=4){
+          const dIdx = raw[j];
+          if(dIdx < 0) continue;
+          if(gtfs.stopIds[dIdx] === toId){
+            const a = raw[j+1] + dayShift;
+            if(a >= info.dep){ targetArr = a; break; }
+          }
         }
-        if(target === null) continue;
-        const arr = seq[target].arr;
-        if(best && arr >= best.arrival) continue;
+        if(targetArr < 0) continue;
+        if(best && targetArr >= best.arrival) continue;
         const legs = info.legs.slice();
         legs.push({
-          type:'ride', from:origin, to:toId, tripId:ev.tripId,
-          dep:ev.depSec, arr, boardIndex:ev.i, alightIndex:target,
-          stops:seq.length
+          type:'ride', from:origin, to:toId, tripId:ev.trip,
+          dep:ev.depSec, arr:targetArr
         });
-        best = {same:false, legs, start:startSec, arrival:arr};
+        best = {same:false, legs, start:startSec, arrival:targetArr};
       }
     }
     return best;
@@ -6362,15 +6916,19 @@
     const seen = new Set();
     for(const [origin, walkSec] of origins){
       for(const ev of (ride.departures.get(origin) || [])){
-        const dep = Math.max(ev.depSec, 0 + walkSec);
         if(ev.depSec < walkSec) continue;
-        const seq = ride.sequences.get(ev.key);
-        if(!seq) continue;
-        for(let i=ev.i+1; i<seq.length; i++){
-          if(seq[i].stopId !== toId) continue;
-          const arr = seq[i].arr;
+        const raw = ride.sequences.get(ev.trip);
+        if(!raw) continue;
+        const offset = ev.meta & 3;
+        const dayShift = offset*86400;
+        const startIdx = ev.meta >> 2;
+        for(let j=startIdx+4; j<raw.length; j+=4){
+          const dIdx = raw[j];
+          if(dIdx < 0) continue;
+          if(gtfs.stopIds[dIdx] !== toId) continue;
+          const arr = raw[j+1] + dayShift;
           if(arr > arriveSec) continue;
-          const sig = ev.tripId + '|' + origin + '|' + toId;
+          const sig = ev.trip + '|' + origin + '|' + toId;
           if(seen.has(sig)) continue;
           seen.add(sig);
           const legs = [];
@@ -6378,7 +6936,7 @@
             const wSec = origins.get(origin) || 0;
             legs.push({type:'walk', from:fromId, to:origin, dep:ev.depSec-wSec, arr:ev.depSec, sec:wSec});
           }
-          legs.push({type:'ride', from:origin, to:toId, tripId:ev.tripId, dep:ev.depSec, arr, boardIndex:ev.i, alightIndex:i, stops:seq.length});
+          legs.push({type:'ride', from:origin, to:toId, tripId:ev.trip, dep:ev.depSec, arr});
           found.push({same:false, legs, start:legs[0].dep, arrival:arr});
         }
       }
@@ -7237,12 +7795,14 @@
     if(cached) return cached;
     const modes = new Set();
     if(gtfsReady && gtfs){
-      const list = gtfs.stopTimes.get(stopId) || [];
-      for(const entry of list){
-        const routeId = gtfs.tripRoute.get(entry.t);
-        const route = routeId && gtfs.routes.get(routeId);
-        if(route) modes.add(modeOf(route.type));
-        if(modes.size >= 3) break;
+      const list = gtfs.stopTimes.get(stopId);
+      if(list){
+        for(const tripId of list.ids){
+          const routeId = gtfs.tripRoute.get(tripId);
+          const route = routeId && gtfs.routes.get(routeId);
+          if(route) modes.add(modeOf(route.type));
+          if(modes.size >= 3) break;
+        }
       }
     }else{
       modes.add('bus');
@@ -7261,9 +7821,11 @@
       const until = ns + 1800;
       if(active){
         for(const [stopId, list] of gtfs.stopTimes){
-          for(const entry of list){
-            if(entry.s < ns - 60 || entry.s > until) continue;
-            const svc = gtfs.tripService.get(entry.t);
+          const ids = list.ids, secsList = list.secs;
+          for(let i=0; i<secsList.length; i++){
+            const sec = secsList[i];
+            if(sec < ns - 60 || sec > until) continue;
+            const svc = gtfs.tripService.get(ids[i]);
             if(svc && active.has(svc)){ ids.add(stopId); break; }
           }
         }
@@ -8937,6 +9499,12 @@
   }
 
   function followNotify(title, body){
+    try{
+      if(window.LuxBusNative && window.LuxBusNative.notify){
+        window.LuxBusNative.notify(title, body, 'luxbus-follow-' + ((followState.dep && followState.dep.jid) || ''));
+        return;
+      }
+    }catch(_){}
     if(!('Notification' in window) || Notification.permission !== 'granted') return;
     try{
       new Notification(title, {body, tag: 'luxbus-follow', silent: false});
@@ -9115,7 +9683,9 @@
     followState.token++;
     if(el.followTarget) el.followTarget.innerHTML = '<option value="">Ziel wird geladen …</option>';
     saveFollow();
-    if('Notification' in window && Notification.permission === 'default'){
+    if(window.LuxBusNative && window.LuxBusNative.requestNotifications){
+      try{ window.LuxBusNative.requestNotifications(); }catch(_){}
+    }else if('Notification' in window && Notification.permission === 'default'){
       try{ Notification.requestPermission().catch(()=>{}); }catch(_){}
     }
     updateFollowCard();
@@ -9124,6 +9694,7 @@
       if(followState.active && !followState.done && !document.hidden) refreshFollow(false);
     }, FOLLOW_REFRESH_MS);
     toast(`Reisebegleitung aktiv · Linie ${dep.line}`);
+    try{ if(window.LuxBusNative && window.LuxBusNative.haptic) window.LuxBusNative.haptic('success'); }catch(_){}
     if(el.followCard && el.followCard.scrollIntoView){
       try{ el.followCard.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(_){}
     }
@@ -9170,6 +9741,15 @@
   }
 
   function tripShareUrl(stopId){
+    const nativeBase = window.LuxBusNative && window.LuxBusNative.publicBaseURL;
+    if(nativeBase){
+      try{
+        const nativeUrl = new URL(nativeBase);
+        if(stopId) nativeUrl.searchParams.set('stop', stopId);
+        return nativeUrl.toString();
+      }catch(_){}
+    }
+    if(window.location.protocol === 'file:') return '';
     const url = new URL(window.location.href);
     if(stopId) url.searchParams.set('stop', stopId);
     else url.searchParams.delete('stop');
@@ -9188,11 +9768,16 @@
     ].filter(Boolean);
     const text = bits.join(' · ');
     const url = tripShareUrl(stopId);
+    if(window.LuxBusNative && window.LuxBusNative.share){
+      try{ window.LuxBusNative.share(text, url, `Abfahrt ${dep.line}`); return; }catch(_){}
+    }
     if(navigator.share){
-      try{ await navigator.share({title:`Abfahrt ${dep.line}`, text, url}); return; }catch(_){}
+      const shareData = {title:`Abfahrt ${dep.line}`, text};
+      if(url) shareData.url = url;
+      try{ await navigator.share(shareData); return; }catch(_){}
     }
     try{
-      await navigator.clipboard.writeText(text + '\n' + url);
+      await navigator.clipboard.writeText(url ? text + '\n' + url : text);
       toast('Abfahrt kopiert');
     }catch(_){
       let copied = false;
@@ -9224,11 +9809,16 @@
     ].filter(Boolean);
     const text = bits.join(' · ');
     const url = tripShareUrl(stopId);
+    if(window.LuxBusNative && window.LuxBusNative.share){
+      try{ window.LuxBusNative.share(text, url, `Fahrt ${dep.line}`); return; }catch(_){}
+    }
     if(navigator.share){
-      try{ await navigator.share({title:`Fahrt ${dep.line}`, text, url}); return; }catch(_){}
+      const shareData = {title:`Fahrt ${dep.line}`, text};
+      if(url) shareData.url = url;
+      try{ await navigator.share(shareData); return; }catch(_){}
     }
     try{
-      await navigator.clipboard.writeText(text + '\n' + url);
+      await navigator.clipboard.writeText(url ? text + '\n' + url : text);
       toast('Fahrt-Link kopiert');
     }catch(_){
       prompt('Fahrt-Link kopieren:', url);
@@ -9307,11 +9897,16 @@
     const url = tripShareUrl(currentStopId);
     const title = `Haltestelle ${name}`;
     const text = `${name} – Abfahrten bei Bus Abfahrten Luxemburg`;
+    if(window.LuxBusNative && window.LuxBusNative.share){
+      try{ window.LuxBusNative.share(text, url, title); return; }catch(_){}
+    }
     if(navigator.share){
-      try{ await navigator.share({title, text, url}); return; }catch(_){}
+      const shareData = {title, text};
+      if(url) shareData.url = url;
+      try{ await navigator.share(shareData); return; }catch(_){}
     }
     try{
-      await navigator.clipboard.writeText(text + '\n' + url);
+      await navigator.clipboard.writeText(url ? text + '\n' + url : text);
       toast('Haltestellen-Link kopiert');
     }catch(_){
       let copied = false;
@@ -9376,6 +9971,46 @@
   });
   document.addEventListener('keydown', (event)=>{
     if(event.key === 'Escape' && tripSheetState.open) closeTripSheet();
+  });
+  if(el.btnHomeDayPlan) el.btnHomeDayPlan.addEventListener('click', ()=>openDaySheet(currentStopId, currentStopName));
+  if(el.btnSearchDayPlan) el.btnSearchDayPlan.addEventListener('click', ()=>openDaySheet(currentStopId, currentStopName));
+  const daySheetEl = document.getElementById('daySheet');
+  if(daySheetEl){
+    daySheetEl.addEventListener('click', (event)=>{
+      if(event.target.closest('[data-day-close]')) closeDaySheet();
+    });
+    const dayCloseBtn = document.getElementById('daySheetClose');
+    if(dayCloseBtn) dayCloseBtn.addEventListener('click', closeDaySheet);
+    const dayFilterHost = document.getElementById('daySheetDayFilter');
+    if(dayFilterHost) dayFilterHost.addEventListener('click', (event)=>{
+      const chip = event.target.closest('.day-chip');
+      if(chip) setDaySheetDay(Number(chip.dataset.day));
+    });
+    const dayFilterInput = document.getElementById('daySheetFilter');
+    if(dayFilterInput) dayFilterInput.addEventListener('input', renderDaySheet);
+    const dayBody = document.getElementById('daySheetBody');
+    const openDayRow = (row)=>{
+      if(!row) return;
+      const dep = daySheetState.items[Number(row.dataset.dayIndex)];
+      if(!dep) return;
+      const stopId = daySheetState.stopId;
+      closeDaySheet();
+      openTripDetail(dep, stopId);
+    };
+    if(dayBody){
+      dayBody.addEventListener('click', (event)=>{
+        const row = event.target.closest('.day-row');
+        if(row) openDayRow(row);
+      });
+      dayBody.addEventListener('keydown', (event)=>{
+        if(event.key !== 'Enter' && event.key !== ' ') return;
+        const row = event.target.closest('.day-row');
+        if(row){ event.preventDefault(); openDayRow(row); }
+      });
+    }
+  }
+  document.addEventListener('keydown', (event)=>{
+    if(event.key === 'Escape' && daySheetState.open) closeDaySheet();
   });
 
   /* Tastaturkürzel */
@@ -9471,13 +10106,17 @@
         showDepartures(savedStop, currentStopName);
       }
     }
+   
     renderSuggestions();
     populateRouteOptions();
+   
     routeState.rideGraph = null;
     routeState.walkGraph = null;
     renderLineList();
+   
     renderLocalInfo();
     renderCompanyList();
+   
     renderCommuteCard();
     statsCache = null;
     statsSig = '';
@@ -9487,6 +10126,7 @@
     renderDirectDestinations();
     recordLiveSample();
     renderStats();
+   
     if(window._pendingRouteFromUrl){
       window._pendingRouteFromUrl = false;
       switchTab('route');
@@ -9558,7 +10198,7 @@
 
   /* Service-Worker-Update-Hinweis */
   const updateBanner = document.getElementById('updateBanner');
-  if('serviceWorker' in navigator && updateBanner){
+  if('serviceWorker' in navigator && updateBanner && !window.__LUXBUS_NATIVE__){
     const hadController = !!navigator.serviceWorker.controller;
     const showUpdate = ()=>{
       if(hadController) updateBanner.hidden = false;
