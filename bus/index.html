@@ -2248,30 +2248,254 @@
     document.body.setAttribute('aria-busy', 'true');
   }
 
-  async function loadGtfs(){
-    if(typeof DecompressionStream === 'undefined'){
-      gtfsFailed = true;
-      return;
+  /* ---------- Schnellstart: geparste Fahrplandaten lokal halten ---------- */
+  /* Beim ersten erfolgreichen Laden wird der fertig geparste Fahrplan in
+     IndexedDB abgelegt. Beim nächsten Start entfallen Download, Entpacken
+     und Parsen – die App ist dann sofort da. Passt der gespeicherte Stand
+     nicht mehr zur aktuellen ZIP-Version (oder fehlt IndexedDB, z. B. bei
+     file://), läuft alles wie bisher über den normalen Download. */
+  const GTFS_SNAPSHOT_DB = 'luxbus_gtfs_cache_v1';
+  const GTFS_SNAPSHOT_STORE = 'snapshots';
+  const GTFS_SNAPSHOT_KEY = 'current';
+  const GTFS_SNAPSHOT_SCHEMA = 1;
+
+  function gtfsSnapshotDb(){
+    return new Promise((resolve, reject)=>{
+      if(typeof indexedDB === 'undefined'){ reject(new Error('IndexedDB nicht verfügbar')); return; }
+      let req;
+      try{ req = indexedDB.open(GTFS_SNAPSHOT_DB, 1); }
+      catch(e){ reject(e); return; }
+      req.onupgradeneeded = ()=>{
+        const db = req.result;
+        if(!db.objectStoreNames.contains(GTFS_SNAPSHOT_STORE)) db.createObjectStore(GTFS_SNAPSHOT_STORE);
+      };
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>reject(req.error || new Error('IndexedDB-Fehler'));
+      req.onblocked = ()=>reject(new Error('IndexedDB blockiert'));
+    });
+  }
+
+  async function readGtfsSnapshot(){
+    let db = null;
+    try{
+      db = await gtfsSnapshotDb();
+      return await new Promise((resolve, reject)=>{
+        const tx = db.transaction(GTFS_SNAPSHOT_STORE, 'readonly');
+        const req = tx.objectStore(GTFS_SNAPSHOT_STORE).get(GTFS_SNAPSHOT_KEY);
+        req.onsuccess = ()=>resolve(req.result || null);
+        req.onerror = ()=>reject(req.error || new Error('Snapshot-Lesefehler'));
+      });
+    }catch(e){
+      return null;
+    }finally{
+      try{ if(db) db.close(); }catch(_){}
     }
+  }
+
+  async function writeGtfsSnapshot(snapshot){
+    let db = null;
+    try{
+      db = await gtfsSnapshotDb();
+      await new Promise((resolve, reject)=>{
+        const tx = db.transaction(GTFS_SNAPSHOT_STORE, 'readwrite');
+        tx.objectStore(GTFS_SNAPSHOT_STORE).put(snapshot, GTFS_SNAPSHOT_KEY);
+        tx.oncomplete = ()=>resolve();
+        tx.onerror = ()=>reject(tx.error || new Error('Snapshot-Schreibfehler'));
+        tx.onabort = ()=>reject(tx.error || new Error('Snapshot abgebrochen'));
+      });
+    }catch(e){
+      /* Ohne IndexedDB läuft die App ganz normal weiter. */
+    }finally{
+      try{ if(db) db.close(); }catch(_){}
+    }
+  }
+
+  function buildGtfsSnapshot(zipUrl){
+    if(!gtfs) return null;
+    const tripIds = [...gtfs.tripService.keys()];
+    const tripIndex = new Map();
+    for(let i=0; i<tripIds.length; i++) tripIndex.set(tripIds[i], i);
+
+    /* stopTimes ist der größte Brocken: Fahrt-IDs werden zu Indizes,
+       Uhrzeiten in dichten Int32-Arrays abgelegt. */
+    const stopTimeStops = [];
+    const stopTimeTripIdxs = [];
+    const stopTimeSecs = [];
+    for(const [stopId, entry] of gtfs.stopTimes){
+      const len = entry.ids.length;
+      const idxs = new Uint32Array(len);
+      const secs = new Int32Array(len);
+      for(let i=0; i<len; i++){
+        const ti = tripIndex.get(entry.ids[i]);
+        idxs[i] = ti === undefined ? 0xFFFFFFFF : ti;
+        secs[i] = entry.secs[i];
+      }
+      stopTimeStops.push(stopId);
+      stopTimeTripIdxs.push(idxs);
+      stopTimeSecs.push(secs);
+    }
+
+    return {
+      schema: GTFS_SNAPSHOT_SCHEMA,
+      zipUrl,
+      savedAt: Date.now(),
+      stops: gtfs.stops,
+      stopIds: gtfs.stopIds,
+      routes: gtfs.routes,
+      agencies: gtfs.agencies,
+      tripIds,
+      tripService: gtfs.tripService,
+      tripHeadsign: gtfs.tripHeadsign,
+      tripRoute: gtfs.tripRoute,
+      tripWheelchair: gtfs.tripWheelchair,
+      lastStop: gtfs.lastStop,
+      firstStop: gtfs.firstStop,
+      routeTrips: gtfs.routeTrips,
+      tripStops: gtfs.tripStops,
+      activeByDate: gtfs.activeByDate,
+      stopTimeStops,
+      stopTimeTripIdxs,
+      stopTimeSecs
+    };
+  }
+
+  function restoreGtfsSnapshot(snapshot){
+    if(!snapshot || snapshot.schema !== GTFS_SNAPSHOT_SCHEMA) return false;
+    if(!snapshot.stops || !snapshot.tripService || !snapshot.stopTimeStops) return false;
+    try{
+      const stopIds = snapshot.stopIds || [];
+      const stopIndex = new Map();
+      for(let i=0; i<stopIds.length; i++) stopIndex.set(stopIds[i], i);
+
+      const tripIds = snapshot.tripIds || [];
+      const stopTimes = new Map();
+      const keys = snapshot.stopTimeStops;
+      for(let k=0; k<keys.length; k++){
+        const idxs = snapshot.stopTimeTripIdxs[k];
+        let secs = snapshot.stopTimeSecs[k];
+        let unknown = false;
+        for(let i=0; i<idxs.length; i++) if(idxs[i] === 0xFFFFFFFF){ unknown = true; break; }
+        let ids;
+        if(unknown){
+          ids = []; const cleanSecs = [];
+          for(let i=0; i<idxs.length; i++){
+            if(idxs[i] === 0xFFFFFFFF) continue;
+            ids.push(tripIds[idxs[i]]);
+            cleanSecs.push(secs[i]);
+          }
+          secs = cleanSecs;
+        }else{
+          ids = new Array(idxs.length);
+          for(let i=0; i<idxs.length; i++) ids[i] = tripIds[idxs[i]];
+        }
+        stopTimes.set(keys[k], {ids, secs});
+      }
+
+      gtfs = {
+        stops: snapshot.stops,
+        stopIds,
+        stopIndex,
+        routes: snapshot.routes,
+        agencies: snapshot.agencies,
+        stopTimes,
+        tripService: snapshot.tripService,
+        tripHeadsign: snapshot.tripHeadsign,
+        tripRoute: snapshot.tripRoute,
+        tripWheelchair: snapshot.tripWheelchair,
+        lastStop: snapshot.lastStop,
+        firstStop: snapshot.firstStop,
+        routeTrips: snapshot.routeTrips,
+        tripStops: snapshot.tripStops,
+        activeByDate: snapshot.activeByDate
+      };
+      return true;
+    }catch(e){
+      console.warn('GTFS-Schnellstart fehlgeschlagen:', e);
+      gtfs = null;
+      return false;
+    }
+  }
+
+  function markGtfsReady(){
+    linesIndex = null;
+    try{ mapState.dirCache.clear(); }catch(_){}
+    gtfsReady = true;
+    try{ localStorage.setItem('luxbus_gtfs_seen_v1','1'); }catch(_){}
+  }
+
+  async function saveGtfsSnapshot(zipUrl){
+    const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    try{
+      const snapshot = buildGtfsSnapshot(zipUrl);
+      if(!snapshot) return;
+      await writeGtfsSnapshot(snapshot);
+      const ms = Math.round(((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now()) - t0);
+      console.info('GTFS-Schnellstart gespeichert (' + ms + ' ms)');
+    }catch(e){
+      console.warn('GTFS-Schnellstart konnte nicht gespeichert werden:', e);
+    }
+  }
+
+  async function loadGtfs(){
+    const snapshot = await readGtfsSnapshot();
 
     let zipUrl = GTFS_ZIP_FALLBACK;
     let meta = null;
     try{ meta = JSON.parse(localStorage.getItem(GTFS_CACHE_KEY)||'null'); }catch(e){}
-    const metaFresh = meta && meta.url && (Date.now() - (meta.checkedAt||0) < 12*60*60*1000);
+    const metaFresh = !!(meta && meta.url && (Date.now() - (meta.checkedAt||0) < 12*60*60*1000));
+    let urlKnown = false;
 
     if(metaFresh){
       zipUrl = meta.url;
+      urlKnown = true;
     }else{
       try{
-        const r = await fetch(GTFS_API, {mode:'cors'});
+        /* Mit vorhandenem Schnellstart nicht ewig auf die API warten. */
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(()=>ctrl.abort(), snapshot ? 2500 : 10000) : null;
+        let r;
+        try{
+          r = await fetch(GTFS_API, {mode:'cors', signal: ctrl ? ctrl.signal : undefined});
+        }finally{
+          if(timer) clearTimeout(timer);
+        }
         if(r.ok){
           const d = await r.json();
           const zips = (d.resources||[]).filter(x => (x.format||'').toLowerCase()==='zip');
           zips.sort((a,b) => String(b.last_modified||'').localeCompare(String(a.last_modified||'')));
-          if(zips[0] && zips[0].url) zipUrl = zips[0].url;
+          if(zips[0] && zips[0].url){
+            zipUrl = zips[0].url;
+            urlKnown = true;
+          }
           localStorage.setItem(GTFS_CACHE_KEY, JSON.stringify({url:zipUrl, checkedAt:Date.now()}));
         }
-      }catch(e){ /* keep fallback */ }
+      }catch(e){ /* offline oder API nicht erreichbar */ }
+    }
+
+    /* 1) Gespeicherter Stand passt exakt zur aktuellen ZIP-Version. */
+    if(snapshot && urlKnown && snapshot.zipUrl === zipUrl){
+      if(restoreGtfsSnapshot(snapshot)){
+        markGtfsReady();
+        return;
+      }
+    }
+
+    /* 2) Ohne bekannte aktuelle URL (offline): letzter Stand ist besser
+          als Beispieldaten. */
+    if(snapshot && !urlKnown){
+      if(restoreGtfsSnapshot(snapshot)){
+        markGtfsReady();
+        return;
+      }
+    }
+
+    if(typeof DecompressionStream === 'undefined'){
+      if(snapshot && restoreGtfsSnapshot(snapshot)){
+        markGtfsReady();
+        return;
+      }
+      gtfsFailed = true;
+      return;
     }
 
     try{
@@ -2296,11 +2520,20 @@
       setBootStatus('Fahrplandaten werden vorbereitet …');
       setBootProgress(4);
       await buildGtfs(stopsTxt, routesTxt, agencyTxt, calendarTxt, calendarDatesTxt, tripsTxt, archive);
-      linesIndex = null;
-      try{ mapState.dirCache.clear(); }catch(_){}
-      gtfsReady = true;
-      try{ localStorage.setItem('luxbus_gtfs_seen_v1','1'); }catch(_){}
+      markGtfsReady();
+      /* Einmalig ~0,1 s: danach startet die App ohne Download und Parsen.
+         Mit Zeitlimit, damit ein hängendes IndexedDB den Start nie blockiert. */
+      await Promise.race([
+        saveGtfsSnapshot(zipUrl),
+        new Promise(resolve => setTimeout(resolve, 2500))
+      ]);
     }catch(e){
+      /* Download/Parsen fehlgeschlagen: vorhandenen Stand weiterverwenden. */
+      if(snapshot && restoreGtfsSnapshot(snapshot)){
+        markGtfsReady();
+        console.warn('GTFS-Download fehlgeschlagen – nutze gespeicherten Stand:', e);
+        return;
+      }
       gtfsFailed = true;
       localStorage.removeItem(GTFS_CACHE_KEY);
       console.warn('GTFS-Download fehlgeschlagen, verwende eingebaute Beispieldaten:', e);
